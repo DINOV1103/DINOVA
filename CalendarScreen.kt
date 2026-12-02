@@ -69,7 +69,6 @@ import uz.dinova.app.data.TaskEntity
 import uz.dinova.app.ui.AccentIconButton
 import uz.dinova.app.ui.ConfirmDialog
 import uz.dinova.app.ui.Dn
-import uz.dinova.app.ui.DnFab
 import uz.dinova.app.ui.DnTextField
 import uz.dinova.app.ui.DnTopBar
 import uz.dinova.app.ui.Dot
@@ -245,7 +244,10 @@ fun CalendarScreen() {
                         keyboardActions = KeyboardActions(onDone = { vm.quickAdd(quick, selected); quick = "" }),
                     )
                     Spacer(Modifier.width(10.dp))
-                    AccentIconButton(Icons.Rounded.Add, s.add, onClick = { vm.quickAdd(quick, selected); quick = "" }, size = 56.dp)
+                    // Matn bo'lsa — tezkor qo'shish, bo'sh bo'lsa — to'liq muharrir (tanlangan sana bilan)
+                    AccentIconButton(Icons.Rounded.Add, s.newTask, onClick = {
+                        if (quick.isBlank()) { editorFor = null; editorOpen = true } else { vm.quickAdd(quick, selected); quick = "" }
+                    }, size = 56.dp)
                 }
             }
             if (dayTasks.isEmpty()) {
@@ -272,7 +274,6 @@ fun CalendarScreen() {
             }
         }
 
-        DnFab(Icons.Rounded.Add, s.newTask, onClick = { editorFor = null; editorOpen = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp))
     }
 
     if (editorOpen) {

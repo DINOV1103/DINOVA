@@ -84,6 +84,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -591,21 +592,35 @@ fun CardLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
             Spacer(Modifier.width(8.dp))
         }
         // Uzun yorliqlar (masalan, "ПРОДУКТИВНОСТЬ") kesilmasligi uchun shrift o'lchami moslashadi
-        var style by remember(text) { mutableStateOf(HudLabel) }
-        Text(
-            text.uppercase(),
-            style = style,
-            color = color,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            onTextLayout = { r ->
-                if (r.hasVisualOverflow && style.fontSize.value > 8.5f) {
-                    style = style.copy(fontSize = (style.fontSize.value - 0.5f).sp, letterSpacing = (style.letterSpacing.value * 0.85f).sp)
-                }
-            }
-        )
+        FitText(text.uppercase(), HudLabel, color)
     }
+}
+
+/**
+ * Bir qatorli matn: joyga sig'masa shrift o'lchami bosqichma-bosqich kichrayadi (kesilmaydi).
+ * Uzun tarjimalar (rus, o'zbek) uchun — pastki menyu va karta yorliqlari.
+ */
+@Composable
+fun FitText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, minFontSize: Float = 8.5f) {
+    var st by remember(text, style) { mutableStateOf(style) }
+    Text(
+        text,
+        style = st,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        modifier = modifier,
+        onTextLayout = { r ->
+            if (r.hasVisualOverflow && st.fontSize.isSp && st.fontSize.value > minFontSize) {
+                val ls = st.letterSpacing
+                st = st.copy(
+                    fontSize = (st.fontSize.value - 0.5f).sp,
+                    letterSpacing = if (ls.isSp && ls.value > 0f) (ls.value * 0.85f).sp else ls
+                )
+            }
+        }
+    )
 }
 
 @Composable

@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -338,27 +337,13 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
                             Icon(item.selectedIcon, contentDescription = null, tint = if (c.isDark) Color(0xFF3AA0FF) else c.primary, modifier = Modifier.size(22.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(
-                                item.label,
-                                color = c.text,
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, letterSpacing = 0.sp),
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            FitText(item.label, MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, letterSpacing = 0.sp), c.text)
                         }
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(item.icon, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(23.dp))
                             Spacer(Modifier.height(3.dp))
-                            Text(
-                                item.label,
-                                color = c.textSecondary,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, letterSpacing = 0.sp),
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            FitText(item.label, MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, letterSpacing = 0.sp), c.textSecondary, minFontSize = 8f)
                         }
                     }
                 }
