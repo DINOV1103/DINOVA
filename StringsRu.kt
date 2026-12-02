@@ -214,7 +214,7 @@ object RuStrings : Strings {
     override val feelsLike = "Ощущается как"
     override val humidity = "Влажность"
     override val wind = "Ветер"
-    override val pressure = "Давление (мм рт. ст.)"
+    override val pressure = "Давление"
     override val sunrise = "Восход"
     override val sunset = "Закат"
     override val precipitation = "Вероятность осадков"

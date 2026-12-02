@@ -216,7 +216,7 @@ object UzStrings : Strings {
     override val feelsLike = "Sezilishi"
     override val humidity = "Namlik"
     override val wind = "Shamol"
-    override val pressure = "Bosim (mm sim. ust.)"
+    override val pressure = "Bosim"
     override val sunrise = "Quyosh chiqishi"
     override val sunset = "Quyosh botishi"
     override val precipitation = "Yogʻin ehtimoli"
