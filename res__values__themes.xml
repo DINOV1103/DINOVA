@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dinova_bg">#FF080713</color>
+    <color name="dinova_purple">#FF8B35FF</color>
+
+    <!-- Asosiy oyna mavzusi (Compose o'zi chizadi) -->
+    <style name="Theme.Dinova" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dinova_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/dinova_purple</item>
+    </style>
+
+    <!-- Splash ekran (Android 12+ SplashScreen API, eski versiyalar uchun compat) -->
+    <style name="Theme.Dinova.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dinova_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Dinova</item>
+    </style>
+
+    <!-- Bildirishnoma tugmasi -->
+    <style name="DinovaNotifButton">
+        <item name="android:layout_height">36dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#FFA66BFF</item>
+        <item name="android:background">@drawable/notif_button_bg</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+</resources>

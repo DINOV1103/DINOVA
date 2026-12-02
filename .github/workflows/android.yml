@@ -1,0 +1,58 @@
+# DINOVA — APK yig'uvchi (Kotlin + Jetpack Compose, native)
+# Tekis repo fayllari assemble.sh orqali Android loyihasiga yig'iladi,
+# release APK (R8) yig'ilib Actions artifact va "latest" Release'ga qo'yiladi.
+name: DINOVA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md', '**.svg', '**.png' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Loyiha tuzilmasini yig'ish
+        run: bash assemble.sh build-project
+
+      - name: Release APK yig'ish
+        working-directory: build-project
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: APK nomlash
+        run: cp build-project/app/build/outputs/apk/release/app-release.apk DINOVA.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DINOVA-apk
+          path: DINOVA.apk
+
+      - name: Release (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest DINOVA.apk \
+            --title "DINOVA — oxirgi versiya" \
+            --notes "Avtomatik yig'ilgan APK. Commit: ${GITHUB_SHA::7}" \
+            --target "$GITHUB_SHA"
