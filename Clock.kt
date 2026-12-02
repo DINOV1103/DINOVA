@@ -63,7 +63,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -81,7 +83,9 @@ fun rememberClockTime(zone: ZoneId): State<ZonedDateTime> {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 state.value = ZonedDateTime.now(zone)
-                delay(1000L - System.currentTimeMillis() % 1000L + 4L)
+                // Kutish real vaqt bo'yicha (kadr soatiga bog'liq emas) — testlarda virtual vaqt cheksiz
+                // oldinga surilib ketmaydi, ilovada esa xatti-harakat bir xil.
+                withContext(Dispatchers.Default) { delay(1000L - System.currentTimeMillis() % 1000L + 4L) }
             }
         }
     }

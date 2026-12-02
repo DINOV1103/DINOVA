@@ -400,9 +400,9 @@ private fun <T> ChoiceDialog(
     val s = LocalStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.card,
+        containerColor = if (c.isDark) c.elevated else c.card,
         shape = RoundedCornerShape(28.dp),
-        title = { Text(title) },
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 options.forEach { o ->
@@ -414,7 +414,7 @@ private fun <T> ChoiceDialog(
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = o == selected, onClick = { onPick(o); onDismiss() }, colors = RadioButtonDefaults.colors(selectedColor = c.primary))
+                        RadioButton(selected = o == selected, onClick = { onPick(o); onDismiss() }, colors = RadioButtonDefaults.colors(selectedColor = c.accent, unselectedColor = c.textSecondary))
                         Text(label(o), color = c.text, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -513,6 +513,15 @@ fun AboutScreen(onBack: () -> Unit) {
                 GlassCard {
                     Text(s.dataSourcesText, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 }
+            }
+            item {
+                Text(
+                    "Montserrat — © The Montserrat Project Authors, SIL Open Font License 1.1",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.textMuted,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
             }
             item {
                 Text("© 2026 DINOVA", style = MaterialTheme.typography.labelSmall, color = c.textMuted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

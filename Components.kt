@@ -60,7 +60,9 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +89,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import uz.dinova.app.AppContainer
 import uz.dinova.app.core.LocalStrings
 import uz.dinova.app.data.AppSettings
@@ -587,7 +590,21 @@ fun CardLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
             Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text.uppercase(), style = HudLabel, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Uzun yorliqlar (masalan, "ПРОДУКТИВНОСТЬ") kesilmasligi uchun shrift o'lchami moslashadi
+        var style by remember(text) { mutableStateOf(HudLabel) }
+        Text(
+            text.uppercase(),
+            style = style,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            onTextLayout = { r ->
+                if (r.hasVisualOverflow && style.fontSize.value > 8.5f) {
+                    style = style.copy(fontSize = (style.fontSize.value - 0.5f).sp, letterSpacing = (style.letterSpacing.value * 0.85f).sp)
+                }
+            }
+        )
     }
 }
 
@@ -732,7 +749,7 @@ fun EmptyIllustration(icon: ImageVector, modifier: Modifier = Modifier, size: Dp
 }
 
 @Composable
-fun EmptyState(icon: ImageVector, title: String, subtitle: String? = null, modifier: Modifier = Modifier) {
+fun EmptyState(icon: ImageVector, title: String, subtitle: String?, modifier: Modifier = Modifier) {
     val c = Dn.c
     Column(
         modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 16.dp),

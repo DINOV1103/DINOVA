@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.AlarmOff
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.LocalDrink
 import androidx.compose.material.icons.rounded.Pause
@@ -192,7 +193,7 @@ fun WaterScreen(onBack: () -> Unit) {
                         listOf(150, 250, 500).forEach { ml ->
                             SoftButton("+${s.ml(ml)}", { vm.add(ml) }, Modifier.weight(1f), color = c.accent)
                         }
-                        SoftButton("…", { custom = true }, color = c.primary)
+                        SoftButton("", { custom = true }, icon = Icons.Rounded.Edit, color = c.accent)
                     }
                 }
             }

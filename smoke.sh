@@ -49,13 +49,22 @@ HAVE_SQL=0; adb shell "which sqlite3" >/dev/null 2>&1 && HAVE_SQL=1
 log "sqlite3 on device: $HAVE_SQL"
 
 # ---------------------------------------------------------------- 0) Instrumented testlar
-log "== 0) connectedDebugAndroidTest"
-( cd build-project && timeout 1200 gradle connectedDebugAndroidTest --no-daemon --stacktrace ) > "$OUT/connected.log" 2>&1
-log "connected tests exit code: $?"
-mkdir -p "$OUT/androidTest"
-cp -r build-project/app/build/outputs/androidTest-results/connected/. "$OUT/androidTest/" 2>/dev/null || true
-cp -r build-project/app/build/reports/androidTests/connected "$OUT/androidTest/html" 2>/dev/null || true
+# Ikki bosqich: (A) ma'lumot/eslatma/migratsiya testlari, (B) Compose UI navigatsiya testi.
+# Har bosqichning o'z vaqt chegarasi bor — bittasi osilib qolsa, ikkinchisining natijasi yo'qolmaydi.
+run_connected() {  # $1 = nom, $2 = vaqt (s), $3 = runner argumenti
+  log "== 0$1) connectedDebugAndroidTest $3"
+  rm -rf build-project/app/build/outputs/androidTest-results/connected
+  ( cd build-project && timeout "$2" gradle connectedDebugAndroidTest --no-daemon --stacktrace "$3" ) > "$OUT/connected_$1.log" 2>&1
+  local code=$?
+  log "connected tests ($1) exit code: $code$([ $code = 124 ] && echo ' (TIMEOUT)')"
+  mkdir -p "$OUT/androidTest_$1"
+  cp -r build-project/app/build/outputs/androidTest-results/connected/. "$OUT/androidTest_$1/" 2>/dev/null || true
+  grep -E "Tests [0-9]+/[0-9]+ completed|tests completed|FAILED|Finished" "$OUT/connected_$1.log" | tail -5 | tee -a "$SUM"
+}
+run_connected A 900 "-Pandroid.testInstrumentationRunnerArguments.notClass=uz.dinova.app.NavigationTest"
+run_connected B 420 "-Pandroid.testInstrumentationRunnerArguments.class=uz.dinova.app.NavigationTest"
 adb uninstall $PKG.debug >/dev/null 2>&1 || true
+adb uninstall $PKG.debug.test >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- 1) Yangilash testlari
 upgrade_test() {  # $1 = eski apk, $2 = yorliq
@@ -178,11 +187,24 @@ if tap "+10 daq"; then log "notification button '+10 daq' tapped"; else log "not
 sleep 3
 adb shell cmd statusbar collapse
 [ "$HAVE_SQL" = 1 ] && log "after snooze: $(sql "SELECT title, datetime(remindAt/1000,'unixepoch','+5 hours'), notifiedAt IS NOT NULL, completed FROM tasks WHERE title LIKE 'Uchrashuv%';")"
-adb shell date "$(mk_time 10)"
-sleep 15
-adb shell cmd statusbar expand-notifications
-shot 31_reminder_after_snooze 3
-if tap "Bajarildi"; then log "notification button 'Bajarildi' tapped"; else log "notification button 'Bajarildi' NOT found"; fi
+# Kechiktirilgan vaqt bazadan olinadi (tugma bosilgan soniyaga bog'liq) va undan 20 s keyinga suriladi
+SNOOZE_AT=""
+[ "$HAVE_SQL" = 1 ] && SNOOZE_AT=$(sql "SELECT remindAt FROM tasks WHERE title LIKE 'Uchrashuv%';")
+if [ -n "$SNOOZE_AT" ]; then
+  T2=$(python3 -c "import datetime as d; print(d.datetime.fromtimestamp(($SNOOZE_AT + 20000) / 1000, d.timezone(d.timedelta(hours=5))).strftime('%m%d%H%M%Y.%S'))")
+else
+  T2=$(mk_time 11)
+fi
+log "snoozed remindAt=$SNOOZE_AT -> device time $T2"
+adb shell date "$T2"
+FOUND=0
+for i in $(seq 1 10); do
+  sleep 4
+  adb shell cmd statusbar expand-notifications; sleep 2
+  if has "Bajarildi"; then FOUND=1; break; fi
+done
+shot 31_reminder_after_snooze 1
+if [ "$FOUND" = 1 ] && tap "Bajarildi"; then log "notification button 'Bajarildi' tapped (snoozed reminder re-appeared)"; else log "notification button 'Bajarildi' NOT found"; fi
 sleep 3
 adb shell cmd statusbar collapse
 [ "$HAVE_SQL" = 1 ] && log "after done: $(sql "SELECT title, completed FROM tasks WHERE title LIKE 'Uchrashuv%';")"
@@ -198,15 +220,19 @@ tap "Oʻchirish" || back
 
 # ---- Qayta yuklash: signallar tiklanishi
 adb shell dumpsys alarm > "$OUT/alarms_before_reboot.txt"
-log "alarms before reboot (our package): $(grep -c "$PKG" "$OUT/alarms_before_reboot.txt")"
+python3 smoke_alarms.py "$OUT/alarms_before_reboot.txt" $PKG > "$OUT/alarms_before.list"
+log "pending alarms before reboot: $(wc -l < "$OUT/alarms_before.list")"; cat "$OUT/alarms_before.list" | tee -a "$SUM"
 log "== reboot"
 adb reboot
 wait_boot && log "boot completed"
 adb root >/dev/null 2>&1; sleep 5; adb wait-for-device
 sleep 25
 adb shell dumpsys alarm > "$OUT/alarms_after_reboot.txt"
-log "alarms after reboot (our package): $(grep -c "$PKG" "$OUT/alarms_after_reboot.txt")"
-grep -E "uz.dinova.app.action|$PKG" "$OUT/alarms_after_reboot.txt" | head -20 >> "$SUM"
+python3 smoke_alarms.py "$OUT/alarms_after_reboot.txt" $PKG > "$OUT/alarms_after.list"
+log "pending alarms after reboot: $(wc -l < "$OUT/alarms_after.list")"; cat "$OUT/alarms_after.list" | tee -a "$SUM"
+log "device clock after reboot: $(adb shell date | tr -d '\r')"
+MISSING=$(comm -23 <(sort "$OUT/alarms_before.list") <(sort "$OUT/alarms_after.list"))
+if [ -z "$MISSING" ]; then log "RESULT reboot: all pending alarms restored"; else log "RESULT reboot: MISSING after reboot:"; echo "$MISSING" | tee -a "$SUM"; fi
 adb shell settings put global auto_time 0 || true
 
 # ---- Rus tili + kunduzgi mavzu

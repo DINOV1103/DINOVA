@@ -1,93 +1,128 @@
-# DINOVA — Brend qo'llanmasi
+# DINOVA — Brend qo'llanmasi (3.0 Signature Edition)
 
 ## 1. Nom va shior
 
-- **Rasmiy nom:** DINOVA
-- **To'liq nom:** DINOVA Smart Life Assistant
+- **Rasmiy nom:** DINOVA · **To'liq nom:** DINOVA Smart Life Assistant
 - **Shior:** One App. Everything in Control. · *Bitta ilova. Hammasi nazoratda.* · *Одно приложение. Всё под контролем.*
-- **Yozilishi:** har doim katta harflarda — `DINOVA`. "Dinova", "DiNova" emas.
+- **Yozilishi:** har doim katta harflarda — `DINOVA`.
 
 ## 2. Brend xarakteri
 
-Futuristik · Aqlli · Premium · Minimal · Innovatsion · Ishonchli.
-Ovoz ohangi: qisqa, aniq, do'stona, maqtanchoqliksiz. Ilova "aqlli yordamchi" sifatida gapiradi: *"Bugun 3 ta vazifa qoldi. Keyingisi: «Uchrashuv» — 14:30."*
+Obsidian Dark · Electric Blue Glass · Futuristik hashamat · Premium minimalizm · Boshqaruv markazi.
+Ovoz ohangi: qisqa, aniq, do'stona. Ilova "aqlli yordamchi" sifatida gapiradi:
+*"Bugun 3 ta vazifa qoldi. Keyingisi: «Uchrashuv» — 14:30."*
 
-## 3. Logotip
+## 3. Logotip — "Split D"
 
-**Belgi** uch qismdan iborat:
+**G'oya.** Geometrik "D" harfi flip-soat plitkasi kabi gorizontal tirqish bilan ikki yarimga bo'lingan.
+Tirqish DINOVA'ning imzo soatidagi mexanik bo'linish chizig'ini takrorlaydi: belgi — vaqt, o'zgarish
+lahzasi va "keyingi qadam" ramzi. Yulduz, orbita, soya va murakkab effektlar yo'q.
 
-1. **Geometrik "D"** — to'g'ri ustun + aniq yarim doira, ichida bir xil qalinlikdagi bo'shliq. Kobalt → elektr havorang gradient (chap-yuqoridan o'ng-pastga).
-2. **Orbital halqa** — D atrofida −28° qiyalikdagi ellips. Orqa yarmi D ortidan (40% shaffoflik), old yarmi D ustidan o'tadi — hajm hissi.
-3. **Yulduz** — o'ng yuqorida 4 nurli kichik yulduz, havorang nur bilan. "Yangi g'oya, uchqun" ramzi.
+**Qurilish (balandlik H ga nisbatan):**
+
+| Parametr | Qiymat |
+|---|---|
+| Umumiy proporsiya (kenglik : balandlik) | 0.80 : 1 |
+| Chiziq qalinligi (ustun va yoy) | 0.20 H — hamma joyda bir xil |
+| Gorizontal tirqish | 0.075 H, aniq o'rtada |
+| Yuqori/pastki to'g'ri qism | 0.30 H (chapdan yoy markazigacha) |
+| Yoy | tashqi radius 0.5 H, ichki radius 0.3 H |
+
+Geometriya bitta manbada: `Charts.kt → DinovaMarkGeometry`. SVG, launcher ikonkasi va ilova ichidagi
+belgi shu formuladan yasalgan (`dinova_symbol*.svg`, `res__drawable__ic_launcher_*.xml`).
+
+**Ranglar:** yuqori yarim — elektr havorang `#00C8FF`, pastki yarim — elektr ko'k `#007BFF`
+(plitka yuqoridan yoritilgan kabi). Gradient ishlatilmaydi.
 
 | Fayl | Qo'llanilishi |
 |---|---|
-| `dinova_logo_primary.svg/.png` | Asosiy: belgi + DINOVA yozuvi + shior (gorizontal) |
-| `dinova_logo_secondary.svg/.png` | Ikkilamchi: belgi + yozuv (vertikal, kvadrat) |
-| `dinova_logo_icon.svg`, `dinova_icon_512.png` | Ilova ikonkasi, Play Market 512×512 |
-| `res__drawable__ic_launcher_foreground.xml` + `_background` | Android adaptive icon (108dp, xavfsiz zona 66dp) |
-| `res__drawable__ic_launcher_monochrome.xml` | Android 13+ "themed icon" |
-| `res__drawable__ic_notification.xml` | Bildirishnoma kichik ikonkasi (oq siluet) |
-| `Charts.kt → DinovaLogo()` | Ilova ichidagi animatsiyali logotip (yulduz miltillaydi) |
+| `dinova_logo_primary.svg/.png` | Asosiy: belgi + DINOVA so'z belgisi (gorizontal, to'q fon uchun) |
+| `dinova_logo_secondary.svg/.png` | Vertikal: belgi + so'z belgisi, to'q fonda |
+| `dinova_logo_icon.svg` | Belgi (ikki rangli) |
+| `dinova_symbol_mono.svg` · `_white.svg` · `_blue.svg` | Monoxrom: qora, oq, elektr ko'k |
+| `dinova_wordmark.svg` | Faqat so'z belgisi (harflar konturga aylantirilgan) |
+| `dinova_icon_512.png` | Ilova ikonkasi (do'kon/ko'rgazma), 512×512 |
+| `res__drawable__ic_launcher_foreground.xml` + `_background` | Android adaptive icon (108dp, belgi 48 birlik, xavfsiz zona r=33) |
+| `res__drawable__ic_launcher_monochrome.xml` | Android 13+ themed icon |
+| `res__drawable__ic_notification.xml` | Bildirishnoma kichik ikonkasi (oq) |
+| `res__values__themes.xml → Theme.Dinova.Starting` | Splash: `#030B17` fon, markazda belgi |
 
-**Bo'sh joy:** logotip atrofida kamida "D" ustuni kengligiga teng bo'sh maydon qoldiring.
-**Minimal o'lcham:** belgi — 24 px; yozuvli logotip — 96 px kenglik.
+**So'z belgisi:** Montserrat Bold, harflar orasi +0.14 em (ilovada `letterSpacing = 2.6.sp` @ 19sp).
+Belgi balandligi so'z bosh harfidan ~1.6 baravar katta, oraliq — belgi balandligining 0.38 qismi.
 
-**Qilmang:** ranglarni almashtirmang, orbitani olib tashlamang, logotipni cho'zmang/aylantirmang, och fon ustiga to'q-binafsha D'ni qo'ymang (o'rniga monoxrom versiya), soya va boshqa effektlar qo'shmang.
+**Bo'sh joy:** belgi atrofida kamida bitta ustun qalinligi (0.2 H). **Minimal o'lcham:** belgi 16 px,
+so'z belgisi bilan 96 px kenglik. **Qilmang:** cho'zish, aylantirish, gradient/soya/nur qo'shish,
+tirqishni olib tashlash, yarimlarning ranglarini almashtirish, och fonda havorang yuqori yarmni ishlatish
+(och fonda — monoxrom ko'k).
 
-## 4. Ranglar (2.0 — Obsidian / Titanium)
+## 4. Ranglar (3.0 — yagona palitra)
 
 | Nom | HEX | Qo'llanilishi |
 |---|---|---|
-| Primary background | `#080B10` | Asosiy fon, splash, ikonka foni |
-| Secondary background | `#0D131C` | Fon gradienti, varaqlar |
-| Card | `#121923` | Oddiy kartalar |
-| Elevated | `#1B2533` | Ko'tarilgan sirtlar: asosiy kartalar, tanlangan menyu, chiplar |
-| Cobalt | `#2563EB` | Asosiy amal (tugmalar, FAB, tanlangan kun), logotip D boshlanishi |
-| Electric cyan | `#00C8FF` | HUD yorug'ligi: soniya yoyi, indikatorlar, havolalar, yulduz nuri |
-| Primary text | `#E8EDF5` | Asosiy matn |
-| Secondary text | `#94A3B8` | Ikkinchi darajali matn, HUD yorliqlari |
-| Success | `#10B981` | Bajarildi, o'sish |
-| Warning | `#F59E0B` | O'rta muhimlik, ogohlantirish |
-| Error | `#EF4444` | Yuqori muhimlik, xato, pasayish |
+| Primary background | `#030B17` | Asosiy fon, splash, ikonka foni |
+| Secondary background | `#061525` | Fon gradienti, varaqlar |
+| Card | `#081C30` | Shisha kartalar (80–88% shaffoflik bilan) |
+| Elevated | `#10283D` | Ko'tarilgan sirtlar, dialoglar, menyular |
+| Primary blue | `#007BFF` | Asosiy amallar, tanlangan holat, belgining pastki yarmi |
+| Electric cyan | `#00C8FF` | Urg'u: soniya chizig'i, ikki nuqta, belgilar, havolalar |
+| Border blue | `#168DCA` | Karta chegaralari, ajratgichlar |
+| Primary text | `#F1F5F9` | Asosiy matn, flip raqamlar |
+| Secondary text | `#94B0C8` | Ikkinchi darajali matn, yorliqlar |
+| Success | `#10B981` | **Faqat holat:** bajarildi, kurs o'sishi |
+| Warning | `#F59E0B` | **Faqat holat:** qolgan vazifalar, o'rta muhimlik, kesh ma'lumoti |
+| Error | `#EF4444` | **Faqat holat:** yuqori muhimlik, muddati o'tgan, xato, kurs pasayishi |
 
-**Qoida:** binafsha, pushti va ko'p rangli gradientlar ishlatilmaydi. Gradient (`#2563EB → #00C8FF`) faqat kichik
-urg'ularda — progress chiziqlari, logotip. Yorug'lik effekti yaxlit rang + nozik havorang chiziq bilan beriladi.
+**Qoidalar:** binafsha, pushti, kamalak va boshqa urg'u ranglar ishlatilmaydi. Yashil/sariq/qizil —
+faqat ma'noli holat ko'rsatkichlari (ob-havo ikonkalari, odat/qayd yorliqlari, menyu ikonkalari ham ko'k oilada).
+Yorqin nur faqat asosiy bloklarda (imzo soat, unumdorlik kartasi, faol menyu) — hamma kartalar porlamaydi.
 
-Kunduzgi mavzu: fon `#F3F6FA`, karta `#FFFFFF`, ko'tarilgan `#EEF2F7`, matn `#0B1220` / `#475569`,
-kobalt `#2563EB`, havorang `#0891B2` (kontrast uchun to'qroq).
+**Kunduzgi mavzu** — o'sha ko'k identitet: fon `#EEF4FA`, karta `#FFFFFF`, ko'tarilgan `#E6EEF7`,
+chegara `#D3E1EE`, matn `#0A1A2F` / `#46617C`, ko'k `#007BFF`, havorang `#0087C2` (kontrast uchun to'qroq).
+Flip plitkalar ikkala mavzuda ham to'q metall.
 
 ## 5. Tipografiya
 
-Tizim shrifti (Roboto / One UI Sans) — har qanday qurilmada tez va o'qiluvchan.
+**Montserrat** (variable, SIL OFL 1.1, lotin + kirill to'plami, ~150 KB) — ilova va brendning yagona shrifti.
+`res__font__montserrat.ttf`, litsenziya: `OFL-Montserrat.txt`.
 
-| Daraja | O'lcham | Og'irlik |
+| Uslub | O'lcham / vazn | Qo'llanilishi |
 |---|---|---|
-| Display (soat, harorat) | 44–56 sp | Bold, −1 letter-spacing, gradient |
-| Headline | 22–30 sp | Bold |
-| Title | 14–20 sp | SemiBold / Bold |
-| Body | 12–16 sp | Regular |
-| Label | 11–14 sp | Medium / SemiBold |
+| Flip raqamlar | plitka balandligining 66%, Bold, tabular | Imzo soat |
+| headlineMedium | 24sp Bold | Salomlashuv ("Xayrli kun, **DINOV** 👋") |
+| headlineSmall | 21sp Bold | Ekran sarlavhalari |
+| titleMedium / titleSmall | 15 / 13.5sp SemiBold | Bo'lim va karta sarlavhalari |
+| bodyLarge / Medium / Small | 15 / 13.5 / 12sp | Matn |
+| HudLabel | 11.5sp SemiBold, +1.4sp, KATTA HARF | Karta yorliqlari ("UNUMDORLIK", "OB-HAVO") |
+| NumberStyle | Bold, tabular, −0.5sp | Harorat, kurs, foiz, hisoblagichlar |
 
-Yozuvli logotipda: Montserrat/Poppins ExtraBold, 6–8% harf oralig'i.
+Raqamlar `fontFeatureSettings = "tnum"` bilan — soat va hisoblagichlar "sakramaydi".
 
-## 6. Shakl va oraliqlar
+## 6. Komponentlar
 
-- Burchaklar: karta 24dp, tugma 16dp, chip 50%, bottom bar 28dp.
-- Oraliqlar: 4 / 8 / 12 / 16 / 20 / 24dp tizimi; ekran chetlari 16–18dp.
-- Glass karta: fon `Cards` 82% + 1dp gradient chegara (oq 16% → 3%).
-- Animatsiyalar: 200–300ms fade/slide, tanlovlarda bouncy spring; ortiqcha effekt yo'q — o'qiluvchanlik birinchi.
+- **Kartalar:** 22dp burchak, shisha sirt (`#081C30` 80%), 1dp ko'k chegara (yuqorida yorqinroq).
+  Ajratilgan karta (`GlowCard`): 26dp, havorang chegara va yumshoq tashqi nur.
+- **Tugmalar:** asosiy — elektr ko'k (yuqoridan biroz yorug'), 16dp; ikkinchi darajali — shisha + rangli chegara.
+  Bosilganda 3% kichrayadi, muhim amallarda yengil tebranish (tizim sozlamasiga bo'ysunadi).
+- **Pastki menyu:** suzuvchi shisha panel, 28dp; faol bo'lim — ko'k kapsula, havorang chegara, belgi + yozuv.
+  Ikonkalar — Material Outlined (bir xil chiziq qalinligi), faolida to'ldirilgan versiya.
+- **Holatlar:** bo'sh holat — shisha plitkadagi belgi va ikki uchqun; yuklanish — skelet (animatsiya
+  tizimda o'chirilgan bo'lsa statik); kesh ma'lumoti — sariq nuqtali "Kesh · 12:40" yorlig'i.
 
-## 7. Ikonkalar
+## 7. Imzo soat — DinovaSignatureClock
 
-Material Symbols **Rounded** to'plami. Faol holat: oq ikonka gradient "pill" ichida; nofaol: `Secondary Text` rangida. Ikonkalar badge ichida — aksent rangning 16% fonida.
+Yagona, doimiy dizayn (tanlov yo'q, bosilganda o'zgarmaydi). `Clock.kt`.
 
-## 8. Splash ekran
+- To'rtta metall plitka (HH:MM), yuqori yarimda shisha aksi, ingichka ko'k chegara, o'rtada mexanik bo'linish
+  chizig'i va yon "ilmoqlar".
+- Raqam o'zgarganda haqiqiy flip: yuqori qanot pastga buriladi, yangi pastki yarim tushadi (640 ms).
+  Animatsiya faqat `graphicsLayer`da — ekranning qolgan qismi qayta chizilmaydi.
+- Kichik havorang ikki nuqta (statik nur), alohida soniya chizig'i + soniya raqami.
+- Mahalliy sana ("Chorshanba, 2-dekabr, 2026") va vaqt zonasi ("GMT+5 · TASHKENT").
+- Pastda uch qatlamli tog' silueti va ufqdagi havorang nur — bir marta chiziladi (kesh).
+- Taymer faqat ekran ko'rinib turganda ishlaydi; tizimda animatsiyalar o'chirilgan bo'lsa flip va
+  soniya chizig'i animatsiyasiz almashadi.
 
-Fon `#080B10`, markazda adaptive ikonka foreground'i (D + orbita + yulduz). Android 12+ SplashScreen API, eski versiyalarda compat kutubxona orqali bir xil ko'rinish.
+## 8. Fon
 
-## 9. DinovaClock
-
-Brendning imzo elementi. HUD rejimida: tashqi xira halqa, 60 ta belgi (o'tgan soniyalar havorang), havorang soniya yoyi
-dumi xiralashib boradi, ichki kobalt daqiqa halqasi, markazda ingichka (Light) katta raqamlar.
-Boshqa rejimlar — varaqlanuvchi va minimal. Soat hech qachon ko'p rangli bo'lmaydi: faqat matn rangi + kobalt + havorang.
+Chuqur ko'k gradient, yuqori o'ngda yorug'lik yoyi, pastda tepaliklar va nuqtali to'lqin. Hammasi Compose
+Canvas'da, rasm faylisiz; bir marta chiziladi va matn/tugmalardan uzoqda joylashgan.

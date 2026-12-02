@@ -52,10 +52,20 @@ jobs:
       - name: Imzolash (key rotation) va faqat-eski-kalit nusxasi
         env:
           DINOVA_SIGNING_PASSPHRASE: ${{ secrets.DINOVA_SIGNING_PASSPHRASE }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           UNSIGNED=build-project/app/build/outputs/apk/release/app-release-unsigned.apk
           mkdir -p smoke-out
-          if [ "$HAS_SIGNING_KEY" = "true" ]; then
+          VER=$(grep -m1 'versionName' app.build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
+          if gh release view "v$VER" --json body -q .body 2>/dev/null | grep -q "${GITHUB_SHA::7}" \
+             && gh release download "v$VER" -p DINOVA.apk -O DINOVA.apk 2>/dev/null; then
+            # Aynan shu commit uchun e'lon qilingan (haqiqiy kalit bilan imzolangan) APK sinovdan o'tkaziladi
+            echo "signing: PUBLISHED release v$VER APK (production key) for commit ${GITHUB_SHA::7}" | tee smoke-out/signing-mode.txt
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/apksigner" verify --verbose --print-certs DINOVA.apk > smoke-out/signing.txt 2>&1
+            "$BT/apksigner" lineage --in DINOVA.apk --print-certs -v >> smoke-out/signing.txt 2>&1 || true
+            git show "$V2_COMMIT:debug.keystore" > /tmp/old.jks
+          elif [ "$HAS_SIGNING_KEY" = "true" ]; then
             echo "signing: production key (secret)" | tee smoke-out/signing-mode.txt
             bash sign_release.sh "$UNSIGNED" DINOVA.apk > smoke-out/signing.txt 2>&1
             # Rollback testi uchun eski kalit (1.0/2.0 kaliti) — u git tarixida ochiq turadi

@@ -98,6 +98,7 @@ import uz.dinova.app.ui.InfoBanner
 import uz.dinova.app.ui.LocalAppSettings
 import uz.dinova.app.ui.NumberStyle
 import uz.dinova.app.ui.SectionHeader
+import uz.dinova.app.ui.SkeletonBox
 import uz.dinova.app.ui.SoftButton
 import uz.dinova.app.ui.WeatherGlyph
 import uz.dinova.app.ui.dinovaViewModel
@@ -258,8 +259,15 @@ fun WeatherScreen() {
                     item {
                         GlassCard {
                             if (loading) {
-                                Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = c.primary)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        SkeletonBox(Modifier.width(110.dp).height(14.dp))
+                                        Spacer(Modifier.height(12.dp))
+                                        SkeletonBox(Modifier.width(120.dp).height(52.dp))
+                                        Spacer(Modifier.height(12.dp))
+                                        SkeletonBox(Modifier.width(150.dp).height(14.dp))
+                                    }
+                                    SkeletonBox(Modifier.size(96.dp), corner = 48.dp)
                                 }
                             } else {
                                 EmptyState(Icons.Rounded.WbSunny, s.weatherUnavailable, s.checkInternet)

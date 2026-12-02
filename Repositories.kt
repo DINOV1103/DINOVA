@@ -192,7 +192,9 @@ class TaskRepository(
     suspend fun restoreMissed(now: Long = System.currentTimeMillis()): Int = reminderLock.withLock {
         val missed = dao.missedReminders(now - MISSED_WINDOW_MS, now)
         missed.forEach { t ->
-            notifier.showTaskReminder(t, missed = true)
+            // 2 daqiqadan kam kechikkan bo'lsa (masalan, soat o'zgarganda) — oddiy eslatma sifatida
+            val late = now - (t.remindAt ?: now) > LATE_LABEL_MS
+            notifier.showTaskReminder(t, missed = late)
             dao.markNotified(t.id, now)
         }
         missed.size
@@ -217,6 +219,7 @@ class TaskRepository(
     companion object {
         const val EARLY_TOLERANCE_MS = 60_000L
         const val MISSED_WINDOW_MS = 12 * 60 * 60_000L
+        const val LATE_LABEL_MS = 2 * 60_000L
 
         fun computeRemindAt(t: TaskEntity, zone: ZoneId): Long? {
             if (!t.reminderEnabled || t.completed) return null

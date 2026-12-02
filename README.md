@@ -1,4 +1,4 @@
-# DINOVA 2.0 — Smart Life Assistant
+# DINOVA 3.0 — Smart Life Assistant (Signature Edition)
 
 **Bitta ilova. Hammasi nazoratda.** · *One App. Everything in Control.*
 
@@ -11,13 +11,19 @@ Har bir `main` ga push qilinganda GitHub Actions avtomatik release APK yig'adi:
 - **Releases → `latest` → `DINOVA.apk`** — telefondan to'g'ridan-to'g'ri yuklab o'rnating.
 - Yoki **Actions → oxirgi ishga tushirish → Artifacts → `DINOVA-apk`**.
 
-APK doimiy kalit (`debug.keystore`) bilan imzolanadi, shuning uchun yangi versiya eskisining ustidan o'rnatiladi (ma'lumotlar saqlanadi).
+Release APK `sign_release.sh` bilan imzolanadi: maxfiy kalit repoda faqat shifrlangan `signing.enc` ko'rinishida turadi,
+ochish paroli GitHub Secret `DINOVA_SIGNING_PASSPHRASE`da. APK Signature Scheme v3 kalit almashtirish tufayli 1.0/2.0
+o'rnatilgan telefonlar ma'lumotni yo'qotmasdan 3.0 ga yangilanadi. Secret o'rnatilmagan bo'lsa, CI imzolanmagan APK
+yig'adi va Release'ni yangilamaydi.
+
+Secret qo'shish: **Settings → Secrets and variables → Actions → New repository secret** →
+`DINOVA_SIGNING_PASSPHRASE`.
 
 ## Imkoniyatlar
 
 | Bo'lim | Nimalar bor |
 |---|---|
-| **Bosh sahifa** | Boshqaruv markazi: DinovaClock (HUD / varaqlanuvchi / minimal), bento to'r — unumdorlik halqasi, keyingi vazifa va ortga sanoq, ob-havo, USD; tezkor vazifa, bugungi reja vaqt chizig'i, yaqin eslatmalar, bildirishnomalar markazi |
+| **Bosh sahifa** | Shaxsiy boshqaruv markazi: DinovaSignatureClock (yagona flip soat, tog' ufqi), ism bilan salomlashuv, unumdorlik + keyingi vazifa va ortga sanoq, ob-havo, USD/UZS mini grafik, tezkor vazifa, bugungi reja vaqt chizig'i (bajarish / kechiktirish / tahrirlash), yaqin eslatmalar |
 | **Vazifalar** | Yaratish/tahrirlash/o'chirish, sana va aniq vaqt, tavsif, muhimlik (past/o'rta/yuqori), eslatma (vaqtida / 5–60 daq oldin), takrorlash (har kuni/hafta/oy/maxsus kunlar), bajarildi, kechiktirish, boshqa sanaga ko'chirish |
 | **Eslatmalar** | AlarmManager (aniq vaqt, Doze'da ham), 4 tezkor tugma: *Bajarildi / +10 daq / +30 daq / Boshqa vaqt*, ovoz rejimi (ovoz/tebranish/ovozsiz + o'z ringtone), qayta yuklanganda tiklash |
 | **Kalendar** | Oylik to'r, nuqta-indikatorlar (muhimlik rangida), bugungi kun, swipe/strelka bilan oy almashtirish, kunlik reja, tezkor qo'shish |
@@ -25,6 +31,7 @@ APK doimiy kalit (`debug.keystore`) bilan imzolanadi, shuning uchun yangi versiy
 | **Ob-havo** | Open-Meteo: harorat, holat, sezilishi, namlik, shamol, bosim, quyosh chiqishi/botishi, 24 soatlik va 5 kunlik prognoz, shahar qidirish, ixtiyoriy joylashuv |
 | **Boshqalar** | Budilnik (to'liq ekran), qaydlar, kunlik maqsadlar, odatlar (streak), suv ichish (+eslatma), tug'ilgan kunlar, muhim sanalar, Pomodoro, xaridlar ro'yxati, statistika |
 | **Statistika** | Kunlik/haftalik/oylik grafiklar, bajarish foizi, o'tkazib yuborilganlar, ketma-ket kunlar, 16 haftalik faollik xaritasi |
+| **Profil** | Ism, jami bajarilgan vazifalar, ketma-ket kunlar, jami fokus, 30 kunlik bajarish foizi |
 | **Sozlamalar** | Til (uz/ru/en), mavzu (tungi/kunduzgi/tizim), bildirishnomalar va ruxsatlar, ovoz, 12/24 soat, vaqt zonasi (standart Asia/Tashkent), hafta boshi, joylashuv, zaxira nusxa/tiklash (JSON), ilova haqida, maxfiylik siyosati |
 
 ## Arxitektura
@@ -50,6 +57,9 @@ Telefondan GitHub'ga yuklash qulay bo'lishi uchun barcha fayllar repo ildizida:
 | Repo'dagi fayl | Android loyihadagi joyi |
 |---|---|
 | `*.kt` | `app/src/main/java/<package>/` (fayldagi `package` qatoriga ko'ra) |
+| `test__X.kt` | `app/src/test/java/<package>/X.kt` — JVM unit testlar |
+| `androidTest__X.kt` | `app/src/androidTest/java/<package>/X.kt` — emulator testlari |
+| `app.lint.xml` | `app/lint.xml` |
 | `res__<papka>__<fayl>` | `app/src/main/res/<papka>/<fayl>` |
 | `app.build.gradle.kts` | `app/build.gradle.kts` |
 | `AndroidManifest.xml`, `proguard-rules.pro` | `app/src/main/`, `app/` |
@@ -66,6 +76,16 @@ gradle wrapper --gradle-version 8.11.1   # (bir marta, agar gradlew kerak bo'lsa
 ```
 
 Yoki `build-project` papkasini Android Studio'da **Open** qiling. Talablar: JDK 17, Android SDK 35.
+
+Testlar va lint:
+
+```bash
+./gradlew testReleaseUnitTest lintRelease      # JVM testlar + release lint
+./gradlew connectedDebugAndroidTest            # emulator/telefon ulangan bo'lsa
+```
+
+Mahalliy `assembleRelease` imzolanmagan APK beradi (`app-release-unsigned.apk`); imzolash uchun
+`DINOVA_SIGNING_PASSPHRASE=... bash ../sign_release.sh app/build/outputs/apk/release/app-release-unsigned.apk DINOVA.apk`.
 
 ## Ruxsatlar
 

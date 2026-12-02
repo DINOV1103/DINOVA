@@ -301,14 +301,14 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
                 .background(if (c.isDark) Color(0xF2061A2E) else c.card.copy(alpha = 0.97f))
                 .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (c.isDark) 0.05f else 0f), Color.Transparent)))
                 .border(1.dp, c.glassBorder, shape)
-                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .padding(horizontal = 5.dp, vertical = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
                 val selected = current == item.route
                 val weight by animateFloatAsState(
-                    if (selected) 1.8f else 1f,
+                    if (selected) 2.2f else 1f,
                     if (reduced) snap() else spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
                     label = "w"
                 )
@@ -335,13 +335,13 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     if (selected) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-                            Icon(item.selectedIcon, contentDescription = null, tint = if (c.isDark) Color(0xFF3AA0FF) else c.primary, modifier = Modifier.size(24.dp))
-                            Spacer(Modifier.width(7.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
+                            Icon(item.selectedIcon, contentDescription = null, tint = if (c.isDark) Color(0xFF3AA0FF) else c.primary, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 item.label,
                                 color = c.text,
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.5.sp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, letterSpacing = 0.sp),
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis

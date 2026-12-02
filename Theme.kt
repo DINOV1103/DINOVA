@@ -129,14 +129,15 @@ object Dn {
         @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 }
 
-/** Brend shrifti: Montserrat (variable, SIL OFL 1.1), lotin + kirill to'plami. */
+/**
+ * Brend shrifti: Montserrat (SIL OFL 1.1), lotin + kirill to'plami. Har bir vazn alohida statik fayl —
+ * variable shrift o'qi barcha qurilmalarda ham qo'llanmagani uchun (standart nusxasi Thin 100).
+ */
 val Montserrat = FontFamily(
-    Font(R.font.montserrat, FontWeight.Light),
-    Font(R.font.montserrat, FontWeight.Normal),
-    Font(R.font.montserrat, FontWeight.Medium),
-    Font(R.font.montserrat, FontWeight.SemiBold),
-    Font(R.font.montserrat, FontWeight.Bold),
-    Font(R.font.montserrat, FontWeight.ExtraBold),
+    Font(R.font.montserrat_regular, FontWeight.Normal),
+    Font(R.font.montserrat_medium, FontWeight.Medium),
+    Font(R.font.montserrat_semibold, FontWeight.SemiBold),
+    Font(R.font.montserrat_bold, FontWeight.Bold),
 )
 
 /** Raqamlar bir xil kenglikda (soat va hisoblagichlar sakramasligi uchun). */

@@ -72,6 +72,13 @@ jobs:
           ls -l build-project/app/build/outputs/apk/release/ > $R/apk-files.txt 2>/dev/null || true
           [ -f DINOVA.apk ] && stat -c '%s DINOVA.apk' DINOVA.apk >> $R/apk-files.txt || true
           echo "${GITHUB_SHA}" > $R/commit.txt
+          # Kalit yo'q bo'lsa: imzolanmagan APK va apksigner — egasi uni mahalliy kompyuterda imzolashi uchun
+          if [ ! -f DINOVA.apk ]; then
+            cp build-project/app/build/outputs/apk/release/app-release-unsigned.apk $R/ 2>/dev/null || true
+            mkdir -p $R/tools
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            cp "$BT/lib/apksigner.jar" $R/tools/ 2>/dev/null || true
+          fi
 
       - uses: actions/upload-artifact@v4
         if: env.HAS_SIGNING_KEY == 'true' && github.ref == 'refs/heads/main'
