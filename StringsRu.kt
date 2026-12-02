@@ -214,7 +214,7 @@ object RuStrings : Strings {
     override val feelsLike = "Ощущается как"
     override val humidity = "Влажность"
     override val wind = "Ветер"
-    override val pressure = "Давление"
+    override val pressure = "Давление (мм рт. ст.)"
     override val sunrise = "Восход"
     override val sunset = "Закат"
     override val precipitation = "Вероятность осадков"
@@ -250,7 +250,7 @@ object RuStrings : Strings {
         WeatherKind.UNKNOWN -> "Неизвестно"
     }
     override fun windValue(ms: Double) = "%.1f м/с".format(Locale.US, ms)
-    override fun pressureValue(hpa: Double) = "${Math.round(hpa * 0.750062)} мм рт. ст."
+    override fun pressureValue(hpa: Double) = "${Math.round(hpa * 0.750062)} мм"
 
     override val moreSubtitle = "Инструменты на каждый день"
     override val toolAlarm = "Будильник"

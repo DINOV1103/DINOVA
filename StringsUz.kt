@@ -216,7 +216,7 @@ object UzStrings : Strings {
     override val feelsLike = "Sezilishi"
     override val humidity = "Namlik"
     override val wind = "Shamol"
-    override val pressure = "Bosim"
+    override val pressure = "Bosim (mm sim. ust.)"
     override val sunrise = "Quyosh chiqishi"
     override val sunset = "Quyosh botishi"
     override val precipitation = "Yogʻin ehtimoli"
@@ -252,7 +252,7 @@ object UzStrings : Strings {
         WeatherKind.UNKNOWN -> "Nomaʼlum"
     }
     override fun windValue(ms: Double) = "%.1f m/s".format(Locale.US, ms)
-    override fun pressureValue(hpa: Double) = "${Math.round(hpa * 0.750062)} mm sim. ust."
+    override fun pressureValue(hpa: Double) = "${Math.round(hpa * 0.750062)} mm"
 
     // ---- Boshqalar ----
     override val moreSubtitle = "Kundalik hayot uchun vositalar"

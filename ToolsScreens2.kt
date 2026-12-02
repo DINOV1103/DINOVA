@@ -369,14 +369,14 @@ fun PomodoroScreen(onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(20.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SoftButton(s.reset, { vm.reset() }, icon = Icons.Rounded.RestartAlt, color = c.textSecondary)
+                        RoundIconButton(Icons.Rounded.RestartAlt, s.reset) { vm.reset() }
                         GradientButton(
                             if (state.running) s.pause else if (state.remainingMs > 0) s.resume else s.start,
                             { if (state.running) vm.pause() else vm.start() },
                             Modifier.weight(1f),
                             icon = if (state.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
                         )
-                        SoftButton(s.skip, { vm.skip() }, icon = Icons.Rounded.SkipNext, color = c.textSecondary)
+                        RoundIconButton(Icons.Rounded.SkipNext, s.skip) { vm.skip() }
                     }
                 }
             }
@@ -406,6 +406,22 @@ fun PomodoroScreen(onBack: () -> Unit) {
             }
             item { Text(s.pomodoroHint, style = MaterialTheme.typography.bodySmall, color = c.textMuted) }
         }
+    }
+}
+
+@Composable
+private fun RoundIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+    val c = Dn.c
+    Box(
+        Modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(c.cardHigh)
+            .border(1.dp, c.border, CircleShape)
+            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = description, tint = c.text)
     }
 }
 
@@ -589,7 +605,7 @@ private fun AlarmEditor(initial: AlarmEntity, st: AppSettings, onDismiss: () -> 
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillChip(s.once, days == 0, { days = 0 })
                     PillChip(s.weekdays, days == Days.WEEKDAYS, { days = Days.WEEKDAYS })
                     PillChip(s.everyDay, days == Days.ALL, { days = Days.ALL })

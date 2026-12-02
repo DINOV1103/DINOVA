@@ -10,7 +10,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,7 +34,9 @@ import uz.dinova.app.data.AppSettings
 import uz.dinova.app.data.LanguageStore
 import uz.dinova.app.data.ThemeMode
 import uz.dinova.app.notify.Notifier
+import uz.dinova.app.ui.DarkColors
 import uz.dinova.app.ui.DinovaBackground
+import uz.dinova.app.ui.LightColors
 import uz.dinova.app.ui.DinovaRoot
 import uz.dinova.app.ui.DinovaTheme
 import uz.dinova.app.ui.LocalAppContainer
@@ -100,6 +110,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 DinovaTheme(dark = dark) {
                     DinovaBackground {
+                        val scrim = if (dark) DarkColors.bg else LightColors.bg
                         if (!st.onboarded) {
                             OnboardingScreen(
                                 settings = st,
@@ -113,6 +124,13 @@ class MainActivity : ComponentActivity() {
                         } else {
                             DinovaRoot(pending = pendingAction, onPendingConsumed = { pending.value = null })
                         }
+                        // Status bar ostidagi kontent o'qilishi uchun yumshoq fon
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .windowInsetsTopHeight(WindowInsets.statusBars)
+                                .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.95f), scrim.copy(alpha = 0.75f))))
+                        )
                     }
                 }
             }

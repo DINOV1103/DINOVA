@@ -140,7 +140,7 @@ fun MoreScreen(onOpen: (String) -> Unit) {
         ToolItem("settings", Icons.Rounded.Settings, s.settings, s.settingsDesc, c.textSecondary),
     )
     Column(Modifier.fillMaxSize()) {
-        DnTopBar(title = s.more, subtitle = s.moreSubtitle)
+        DnTopBar(title = s.navMore, subtitle = s.moreSubtitle)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),

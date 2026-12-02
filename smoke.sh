@@ -16,6 +16,7 @@ tap() {
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
 swipe_up() { adb shell input swipe 540 1700 540 700 300; sleep 1; }
+swipe_down() { adb shell input swipe 540 700 540 1900 300; sleep 1; }
 ensure_app() { adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 2; }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
@@ -73,6 +74,7 @@ tap "Pomodoro"; sleep 1; tap "Boshlash"; shot 19_pomodoro 3; back
 tap "Tugʻilgan kunlar"; shot 20_birthdays 2; back
 swipe_up
 tap "Statistika"; shot 21_stats 3; swipe_up; shot 22_stats_more 1; back
+swipe_up; swipe_up
 tap "Sozlamalar"; shot 23_settings 2
 swipe_up; shot 24_settings_more 1
 back
@@ -94,10 +96,11 @@ tap "Oʻchirish" || back
 # Bildirishnomalar markazi
 ensure_app
 tap "Bosh sahifa" || true
+swipe_down; swipe_down
 tap "Bildirishnomalar"; shot 28_notifications 2; back
 
 # Til: ruscha (Activity qayta yaratiladi)
-tap "Boshqalar"; sleep 1; swipe_up
+swipe_down
 tap "Sozlamalar"; sleep 1
 tap "Til"; sleep 1
 tap "Русский"; shot 29_russian_settings 4
@@ -105,7 +108,7 @@ back
 tap "Главная"; shot 30_home_ru 3
 
 # Kunduzgi mavzu
-tap "Ещё"; sleep 1; swipe_up
+swipe_down; swipe_down
 tap "Настройки"; sleep 1
 tap "Тема"; sleep 1
 tap "Светлая"; sleep 2
