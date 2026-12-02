@@ -1,0 +1,13 @@
+12-02 15:09:43.627  5051  5142 I TestRunner: started: deleteRemovesTaskAndReminder(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:43.649   335  5174 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10132 0}
+12-02 15:09:43.655   335  5175 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-02 15:09:43.655   335  5175 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7bbc77fddf50
+12-02 15:09:43.655   335  5175 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-02 15:09:43.656   335  5176 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-02 15:09:43.656   335  5176 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7bbc47fdf7f0
+12-02 15:09:43.656   335  5176 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-02 15:09:43.659  1456  3455 D TrafficStats: tagSocket(144) with statsTag=0x30000408, statsUid=-1
+12-02 15:09:43.681  1456  3455 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-02 15:09:43.711  1456  3455 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-02 15:09:43.712  1456  3455 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:43.713  5051  5142 I TestRunner: finished: deleteRemovesTaskAndReminder(uz.dinova.app.data.TaskRepositoryTest)

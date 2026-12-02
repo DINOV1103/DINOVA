@@ -1,0 +1,130 @@
+# 2026-12-02T10:15:24.555535091Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 2
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "NavigationTest"
+    test_package: "uz.dinova.app"
+    test_method: "newTaskEditorOpensFromHeader"
+    start_time {
+      seconds: 1796206221
+      nanos: 833000000
+    }
+    end_time {
+      seconds: 1796206371
+      nanos: 921000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.Exception: Appears to be stuck in thread queued-work-looper\nat android.os.MessageQueue.nativePollOnce(Native Method)\nat android.os.MessageQueue.next(MessageQueue.java:335)\nat android.os.Looper.loopOnce(Looper.java:162)\nat android.os.Looper.loop(Looper.java:294)\nat android.os.HandlerThread.run(HandlerThread.java:67)\n"
+    error_type: "java.lang.Exception"
+    stack_trace: "java.lang.Exception: Appears to be stuck in thread queued-work-looper\nat android.os.MessageQueue.nativePollOnce(Native Method)\nat android.os.MessageQueue.next(MessageQueue.java:335)\nat android.os.Looper.loopOnce(Looper.java:162)\nat android.os.Looper.loop(Looper.java:294)\nat android.os.HandlerThread.run(HandlerThread.java:67)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.NavigationTest-newTaskEditorOpensFromHeader.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "NavigationTest"
+    test_package: "uz.dinova.app"
+    test_method: "bottomTabsProfileAndBack"
+    start_time {
+      seconds: 1796206372
+      nanos: 593000000
+    }
+    end_time {
+      seconds: 1796206522
+      nanos: 635000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "org.junit.runners.model.TestTimedOutException: test timed out after 150 seconds\nat java.lang.Object.wait(Native Method)\nat java.lang.Object.wait(Object.java:386)\nat java.lang.Object.wait(Object.java:524)\nat android.app.Instrumentation.startActivitySync(Instrumentation.java:561)\nat androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:422)\nat androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:428)\nat androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)\nat androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)\nat androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)\nat androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda2.get(D8$$SyntheticClass:0)\nat androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:112)\nat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)\nat androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)\nat androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)\nat androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)\nat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)\nat org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:299)\nat org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:293)\nat java.util.concurrent.FutureTask.run(FutureTask.java:264)\nat java.lang.Thread.run(Thread.java:1012)\n"
+    error_type: "org.junit.runners.model.TestTimedOutException"
+    stack_trace: "org.junit.runners.model.TestTimedOutException: test timed out after 150 seconds\nat java.lang.Object.wait(Native Method)\nat java.lang.Object.wait(Object.java:386)\nat java.lang.Object.wait(Object.java:524)\nat android.app.Instrumentation.startActivitySync(Instrumentation.java:561)\nat androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:422)\nat androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:428)\nat androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)\nat androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)\nat androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)\nat androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda2.get(D8$$SyntheticClass:0)\nat androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:112)\nat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)\nat androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)\nat androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)\nat androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)\nat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)\nat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)\nat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)\nat org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:299)\nat org.junit.internal.runners.statements.FailOnTimeout$CallableStatement.call(FailOnTimeout.java:293)\nat java.util.concurrent.FutureTask.run(FutureTask.java:264)\nat java.lang.Thread.run(Thread.java:1012)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.NavigationTest-bottomTabsProfileAndBack.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

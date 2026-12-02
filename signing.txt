@@ -1,0 +1,55 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=DINOV, O=DINOV Digital, L=Tashkent, C=UZ
+V3.0 Signer: certificate SHA-256 digest: b9d492e9e8ef872875cdec9c3c541f52eafa603328f67cf1e271bd5f2c86abfc
+V3.0 Signer: certificate SHA-1 digest: ba803bcbd4a4853d66d8ee0b1805b72fa523cbc9
+V3.0 Signer: certificate MD5 digest: 8f9e4c7f369959acee5af5dd0c9dc8d2
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 4096
+V3.0 Signer: public key SHA-256 digest: 3bba5cb462d0d4de5d5593f826c65fddc8bbfa86ff846bc8bb080d9e861c353b
+V3.0 Signer: public key SHA-1 digest: 6a44a4b9c346cfea39b35398e811fa1fc1d34a2d
+V3.0 Signer: public key MD5 digest: 40d9df5abd4e729ac44dd700763ccc60
+--- lineage ---
+Signer #1 in lineage certificate DN: CN=Android Debug, O=Android, C=US
+Signer #1 in lineage certificate SHA-256 digest: ac5f4c56471da5b158faf4014c25427a17caa7a0ad2bffd6ad9bd0137cf67f0e
+Signer #1 in lineage certificate SHA-1 digest: 7cdb556cc79aa85e168bb74024c01bc3e45efb90
+Signer #1 in lineage certificate MD5 digest: 202aaa99c30d37f8f8520693cca90064
+Signer #1 in lineage key algorithm: RSA
+Signer #1 in lineage key size (bits): 2048
+Signer #1 in lineage public key SHA-256 digest: 5b6d96c558c9ce012189aeda373a5bcb4212532b6116b7b18ace09e43fe990e5
+Signer #1 in lineage public key SHA-1 digest: 5e89e10a7f3364a4974139f3d753017f511591b8
+Signer #1 in lineage public key MD5 digest: bc0d27f3d6d0cb6a470255b84eaaf3f9
+Has installed data capability: true
+Has shared UID capability    : true
+Has permission capability    : true
+Has rollback capability      : false
+Has auth capability          : true
+Signer #2 in lineage certificate DN: CN=DINOV, O=DINOV Digital, L=Tashkent, C=UZ
+Signer #2 in lineage certificate SHA-256 digest: b9d492e9e8ef872875cdec9c3c541f52eafa603328f67cf1e271bd5f2c86abfc
+Signer #2 in lineage certificate SHA-1 digest: ba803bcbd4a4853d66d8ee0b1805b72fa523cbc9
+Signer #2 in lineage certificate MD5 digest: 8f9e4c7f369959acee5af5dd0c9dc8d2
+Signer #2 in lineage key algorithm: RSA
+Signer #2 in lineage key size (bits): 4096
+Signer #2 in lineage public key SHA-256 digest: 3bba5cb462d0d4de5d5593f826c65fddc8bbfa86ff846bc8bb080d9e861c353b
+Signer #2 in lineage public key SHA-1 digest: 6a44a4b9c346cfea39b35398e811fa1fc1d34a2d
+Signer #2 in lineage public key MD5 digest: 40d9df5abd4e729ac44dd700763ccc60
+Has installed data capability: true
+Has shared UID capability    : true
+Has permission capability    : true
+Has rollback capability      : false
+Has auth capability          : true
+V3.0 Signer: certificate DN: CN=Android Debug, O=Android, C=US
+V3.0 Signer: certificate SHA-256 digest: ac5f4c56471da5b158faf4014c25427a17caa7a0ad2bffd6ad9bd0137cf67f0e
+V3.0 Signer: certificate SHA-1 digest: 7cdb556cc79aa85e168bb74024c01bc3e45efb90
+V3.0 Signer: certificate MD5 digest: 202aaa99c30d37f8f8520693cca90064
+-rw-r--r-- 1 runner runner 2333171 Dec  2 10:04 DINOVA-1.0.apk
+-rw-r--r-- 1 runner runner 2349559 Dec  2 10:07 DINOVA-2.0.apk
+-rw-r--r-- 1 runner runner 2524497 Dec  2 10:07 DINOVA-oldkey.apk
+-rw-r--r-- 1 runner runner 2528593 Dec  2 10:07 DINOVA.apk

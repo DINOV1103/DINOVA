@@ -1,0 +1,26 @@
+12-02 15:09:43.429  5051  5142 I TestRunner: started: snoozeIsPersisted(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:43.475   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-02 15:09:43.479   831  1017 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-02 15:09:43.480   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-02 15:09:43.481   831  1017 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-02 15:09:43.565  1024  1024 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-02 15:09:43.565  1024  1024 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-02 15:09:43.566   519   620 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-02 15:09:43.567  1050  1050 D CarrierSvcBindHelper: onPackageModified: com.google.android.gm
+12-02 15:09:43.586   519   608 I RoleService: Granting default roles...
+12-02 15:09:43.586   831   862 I PermissionControllerServiceImpl: Updating user sensitive for uid 10144
+12-02 15:09:43.588  1050  1050 D CarrierSvcBindHelper: No carrier app for: 0
+12-02 15:09:43.591   830   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-02 15:09:43.596   830   830 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-02 15:09:43.596   830   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-02 15:09:43.597   830   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-02 15:09:43.598   830   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-02 15:09:43.598   830   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-02 15:09:43.599   830   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-02 15:09:43.599   830   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-02 15:09:43.600   830   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-02 15:09:43.601   830   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-02 15:09:43.602   830   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-02 15:09:43.606   830   903 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-02 15:09:43.613  1050  1343 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gm
+12-02 15:09:43.626  5051  5142 I TestRunner: finished: snoozeIsPersisted(uz.dinova.app.data.TaskRepositoryTest)

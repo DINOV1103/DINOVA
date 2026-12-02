@@ -1,0 +1,7 @@
+12-02 15:09:44.149  5051  5142 I TestRunner: started: postponeMovesTaskByOneHour(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:44.185  1456  3414 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-02 15:09:44.199  3331  3331 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-02 15:09:44.200  1456  3414 I Icing   : Indexing done com.google.android.gms-apps
+12-02 15:09:44.200  3331  4409 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:5 result: 3 elapsed_millis: 273 uptime_millis: 273 exec_start_elapsed_seconds: 101 [CONTEXT service_id=218 ]
+12-02 15:09:44.207   830   904 D EGL_emulation: app_time_stats: avg=1381.52ms min=1381.52ms max=1381.52ms count=1
+12-02 15:09:44.251  5051  5142 I TestRunner: finished: postponeMovesTaskByOneHour(uz.dinova.app.data.TaskRepositoryTest)

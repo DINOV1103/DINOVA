@@ -1,0 +1,45 @@
+12-02 15:09:40.683  5051  5142 I TestRunner: started: alarmIsScheduledAndCancelled(uz.dinova.app.AlarmSchedulingTest)
+12-02 15:09:40.688  3331  4647 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-02 15:09:40.711  3331  4824 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-02 15:09:40.731   831  1017 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-02 15:09:40.734   830   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: Failed to set whitelist for augmented autofill service.
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at android.view.autofill.AutofillManager.setAugmentedAutofillWhitelist(AutofillManager.java:2676)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at cjj.c(PG:7)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at cju.g(PG:8)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at cju.i(Unknown Source:3)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at cju.h(PG:2)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at cjv.a(PG:3)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at dgq.run(PG:41)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at dgq.run(PG:69)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at dgq.run(PG:67)
+12-02 15:09:40.765  1681  2120 W AiAiAutofill: 	at java.lang.Thread.run(Thread.java:1012)
+12-02 15:09:40.768   830   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-02 15:09:40.772  3331  4825 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-02 15:09:40.774  3331  4824 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-02 15:09:40.816   830   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-02 15:09:40.828  1456  1467 I PeopleGalProvider: Gal directories started.
+12-02 15:09:40.829  1456  1467 I PeopleGalProvider: Method 1 completed.
+12-02 15:09:40.829  1456  1467 I PeopleGalProvider: Method 1 finished successfully.
+12-02 15:09:40.834  3331  4409 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (3981) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in void bytb.u(byps, int) for 1.049s
+12-02 15:09:40.843  1456  4279 I MS_Utils: version of com.google.android.apps.maps = 1066937505
+12-02 15:09:40.855  1456  4669 I GmsDebugLogger: [53] +tflite_dynamite:-1
+12-02 15:09:40.862   830   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-02 15:09:40.874  3331  4647 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-02 15:09:40.896  5051  5141 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+12-02 15:09:40.898   830   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-02 15:09:40.906  3331  3393 W DroidguardProvider: droidguard took a lot of time : 1813 millis [CONTEXT service_id=257 ]
+12-02 15:09:40.919   519   519 D CompatibilityChangeReporter: Compat change id reported: 170233598; UID 1000; state: ENABLED
+12-02 15:09:40.922   830   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-02 15:09:40.936  5051  5158 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+12-02 15:09:40.936  5051  5158 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+12-02 15:09:40.937  5051  5158 D WM-SystemJobScheduler: Scheduling work ID f4efbdc0-84fd-485d-b5f3-be799b50c653Job ID 0
+12-02 15:09:40.948  5051  5158 D WM-PackageManagerHelper: androidx.work.impl.background.systemalarm.RescheduleReceiver enabled
+12-02 15:09:40.949   830   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-02 15:09:40.953  5051  5142 I TestRunner: finished: alarmIsScheduledAndCancelled(uz.dinova.app.AlarmSchedulingTest)

@@ -1,0 +1,22 @@
+12-02 15:09:42.831  5051  5142 I TestRunner: started: earlyOrCompletedSignalsAreIgnored(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:42.849   519   530 W system_server: Long monitor contention with owner android.bg (547) at android.content.res.XmlBlock android.content.res.AssetManager.openXmlBlockAsset(int, java.lang.String)(AssetManager.java:1128) waiters=0 in void android.content.res.AssetManager.xmlBlockGone(int) for 106ms
+12-02 15:09:42.914   335   377 I netd    : tetherGetStats() -> {[]} <0.31ms>
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806ce.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f140b31.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806cc.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f140af3.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806d0.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f140c3f.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f0806ca.
+12-02 15:09:42.916   519   547 E system_server: No package ID 7f found for resource ID 0x7f140422.
+12-02 15:09:42.920   335   377 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-02 15:09:42.949  1456  3414 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-02 15:09:42.968  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.youtube.
+12-02 15:09:42.968  1681  3351 I AiAiEcho: AppIndexer Package:[com.google.android.youtube] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.968  1681  3351 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.youtube], userId:[0], reason:[package is updated.].
+12-02 15:09:42.978  3331  4409 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:1 exec_start_elapsed_seconds: 98 [CONTEXT service_id=218 ]
+12-02 15:09:42.993  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged uz.dinova.app.debug.
+12-02 15:09:42.995  1681  3112 I AiAiEcho: AppIndexer Package:[uz.dinova.app.debug] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.995  1681  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug], userId:[0], reason:[package is updated.].
+12-02 15:09:43.024  1099  1959 D EGL_emulation: app_time_stats: avg=292.58ms min=31.32ms max=516.29ms count=4
+12-02 15:09:43.074  5051  5142 I TestRunner: finished: earlyOrCompletedSignalsAreIgnored(uz.dinova.app.data.TaskRepositoryTest)

@@ -1,0 +1,3 @@
+12-02 15:09:43.806  5051  5142 I TestRunner: started: reminderIsShownOnlyOnce(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:43.846  3331  3405 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:5 exec_start_elapsed_seconds: 101 [CONTEXT service_id=218 ]
+12-02 15:09:43.887  5051  5142 I TestRunner: finished: reminderIsShownOnlyOnce(uz.dinova.app.data.TaskRepositoryTest)

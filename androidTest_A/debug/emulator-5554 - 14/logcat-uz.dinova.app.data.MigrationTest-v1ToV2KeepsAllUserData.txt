@@ -1,0 +1,72 @@
+12-02 15:09:40.955  5051  5142 I TestRunner: started: v1ToV2KeepsAllUserData(uz.dinova.app.data.MigrationTest)
+12-02 15:09:40.971  4337  4337 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98578 currentTimeMillis: 1796206180971
+12-02 15:09:40.971  4337  4897 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98578 currentTimeMillis: 1796206180971
+12-02 15:09:40.974  4337  4895 I BugleJobs: GenericWorkerQueueAction: Work found
+12-02 15:09:40.978  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:40.979  1681  2678 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:40.979  1681  2678 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:40.983  1456  1462 I gle.android.gms: Background young concurrent copying GC freed 211151(10MB) AllocSpace objects, 47(2156KB) LOS objects, 40% free, 16MB/28MB, paused 23us,17us total 558.346ms
+12-02 15:09:40.992  1456  1464 W System  : A resource failed to call close.
+12-02 15:09:41.004  3331  4411 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-02 15:09:41.004  3331  4411 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at cadb.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-02 15:09:41.004  3331  4411 I SemanticLocation: 	... 14 more
+12-02 15:09:41.014   830   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-02 15:09:41.015   830   830 W AlarmManager: Unrecognized alarm listener com.android.systemui.keyguard.KeyguardSliceProvider$$ExternalSyntheticLambda0@fbef71d
+12-02 15:09:41.017   830   830 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@93dbf7c
+12-02 15:09:41.018   830   830 W AlarmManager: Unrecognized alarm listener com.android.systemui.keyguard.KeyguardSliceProvider$$ExternalSyntheticLambda0@fbef71d
+12-02 15:09:41.019   830   830 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@93dbf7c
+12-02 15:09:41.022  1681  2034 I AiAiEcho: Predicting[0]:
+12-02 15:09:41.022  1681  2034 I AiAiEcho: EchoTargets:
+12-02 15:09:41.022  1681  2034 I AiAiEcho: Filtered by AiAi flag check:
+12-02 15:09:41.023  1681  2034 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-02 15:09:41.023  1681  2034 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-02 15:09:41.024  1681  2034 I AiAiEcho: Predicting[0]:
+12-02 15:09:41.024  1681  2034 I AiAiEcho: EchoTargets:
+12-02 15:09:41.024  1681  2034 I AiAiEcho: Filtered by AiAi flag check:
+12-02 15:09:41.025  1681  2034 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-02 15:09:41.025  1681  2034 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-02 15:09:41.026   830   830 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-02 15:09:41.026  3331  3393 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10132; state: DISABLED
+12-02 15:09:41.035   830   830 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-02 15:09:41.035   830   830 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-02 15:09:41.044  1456  4669 I GmsDebugLogger: [101] +mlkit.ocr.common:1
+12-02 15:09:41.106   335  5161 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10132 0}
+12-02 15:09:41.114   335  5163 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-02 15:09:41.115   335  5163 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7bbc47fdfab0
+12-02 15:09:41.115   335  5163 I resolv  : doQuery: rcode=0, ancount=8, return value=177
+12-02 15:09:41.116   335  5162 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-02 15:09:41.118   335  5162 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7bbc77fdbfd0
+12-02 15:09:41.120  4337  4897 I BugleJobs: GenericWorkerQueueAction: Rescheduling immediately to continue processing since we didn't yet reach the end.
+12-02 15:09:41.120   335  5162 I resolv  : doQuery: rcode=0, ancount=8, return value=273
+12-02 15:09:41.122  3331  4816 D TrafficStats: tagSocket(111) with statsTag=0x30008100, statsUid=-1
+12-02 15:09:41.129  4337  4895 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98737 currentTimeMillis: 1796206181129
+12-02 15:09:41.133  4337  4337 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98740 currentTimeMillis: 1796206181133
+12-02 15:09:41.133  4337  4897 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98741 currentTimeMillis: 1796206181133
+12-02 15:09:41.135  4337  4895 I BugleJobs: GenericWorkerQueueAction: Bailing early, no work found, no failed work found
+12-02 15:09:41.135  4337  4895 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 98742 currentTimeMillis: 1796206181135
+12-02 15:09:41.139  3331  4816 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-02 15:09:41.158  3331  4816 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-02 15:09:41.164  3331  4816 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:41.166  5051  5142 I TestRunner: finished: v1ToV2KeepsAllUserData(uz.dinova.app.data.MigrationTest)

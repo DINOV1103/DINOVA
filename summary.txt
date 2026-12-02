@@ -1,0 +1,92 @@
+sqlite3 on device: 1
+== 0A) connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=uz.dinova.app.NavigationTest
+connected tests (A) exit code: 0
+Finished 15 tests on emulator-5554 - 14
+== 0B) connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=uz.dinova.app.NavigationTest
+connected tests (B) exit code: 1
+Finished 2 tests on emulator-5554 - 14
+> Task :app:connectedDebugAndroidTest FAILED
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+BUILD FAILED in 5m 37s
+== 1) Upgrade v1.0 -> 3.0
+Performing Streamed Install
+Success
+before: user_version=1 tasks=2 notes=1 habits=1
+install -r 3.0 over v1.0:
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 256 ms
+after: user_version=2 tasks=2 notes=1 habits=1
+after: tasks columns: id title description dateEpochDay timeMinutes priority reminderEnabled reminderOffsetMin remindAt recurrence recurrenceDays seriesId completed completedAt createdAt postponeCount notifiedAt 
+after: tasks indexes: index_tasks_seriesId index_tasks_remindAt index_tasks_dateEpochDay 
+RESULT v1.0: tasks identical after upgrade
+    versionCode=3 minSdk=26 targetSdk=35
+    versionName=3.0.0
+== 1) Upgrade v2.0 -> 3.0
+Performing Streamed Install
+Success
+before: user_version=1 tasks=2 notes=1 habits=1
+install -r 3.0 over v2.0:
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 151 ms
+after: user_version=2 tasks=2 notes=1 habits=1
+after: tasks columns: id title description dateEpochDay timeMinutes priority reminderEnabled reminderOffsetMin remindAt recurrence recurrenceDays seriesId completed completedAt createdAt postponeCount notifiedAt 
+after: tasks indexes: index_tasks_seriesId index_tasks_remindAt index_tasks_dateEpochDay 
+RESULT v2.0: tasks identical after upgrade
+    versionCode=3 minSdk=26 targetSdk=35
+    versionName=3.0.0
+== 2) Old-key-only APK over rotated 3.0 (must be rejected)
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package uz.dinova.app signatures do not match newer version; ignoring!]
+Performing Streamed Install
+adb: failed to install DINOVA-oldkey.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package uz.dinova.app signatures do not match newer version; ignoring!]
+
+      Signing KeySets: 61
+    apkSigningVersion=4
+    signatures=PackageSignatures{d2b1868 version:4, signatures:[60cad09e], past signatures:[14da45be flags: 17, 60cad09e flags: 17]}
+== 3) Fresh install UI flow
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 257 ms
+reminder hour: 16
+notification button '+10 daq' tapped
+after snooze: Uchrashuv mijoz bilan|2026-12-02 16:10:40|1|0
+snoozed remindAt=1796209840496 -> device time 120216112026.00
+notification button 'Bajarildi' tapped (snoozed reminder re-appeared)
+after done: Uchrashuv mijoz bilan|1
+pending alarms before reboot: 2
+ALARM 2026-12-03 07:00:00
+REMIND_TASK 2026-12-03 16:00:00
+== reboot
+boot completed
+pending alarms after reboot: 2
+ALARM 2026-12-03 07:00:00
+REMIND_TASK 2026-12-03 16:00:00
+device clock after reboot: Wed Dec  2 15:24:49 +05 2026
+RESULT reboot: all pending alarms restored
+== 4) Performance (emulator, swiftshader — real qurilmada farq qiladi)
+cold start 1: TotalTime: 1835 WaitTime: 1837 
+cold start 2: TotalTime: 1727 WaitTime: 1731 
+cold start 3: TotalTime: 1807 WaitTime: 1809 
+cold start 4: TotalTime: 1781 WaitTime: 1784 
+cold start 5: TotalTime: 1971 WaitTime: 1975 
+Total frames rendered: 53
+Janky frames: 53 (100.00%)
+Janky frames (legacy): 53 (100.00%)
+50th percentile: 150ms
+90th percentile: 300ms
+95th percentile: 450ms
+99th percentile: 550ms
+           TOTAL PSS:    44467            TOTAL RSS:   148736       TOTAL SWAP PSS:      228
+APK size: 2528593 bytes
+No crashes
+SMOKE FAILURES: 1

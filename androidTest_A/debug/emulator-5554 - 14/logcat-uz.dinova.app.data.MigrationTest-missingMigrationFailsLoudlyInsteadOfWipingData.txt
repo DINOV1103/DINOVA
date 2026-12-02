@@ -1,0 +1,42 @@
+12-02 15:09:41.168  5051  5142 I TestRunner: started: missingMigrationFailsLoudlyInsteadOfWipingData(uz.dinova.app.data.MigrationTest)
+12-02 15:09:41.190   335   377 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-02 15:09:41.202   335   377 I netd    : bandwidthSetGlobalAlert(2097152) <0.18ms>
+12-02 15:09:41.204   335   377 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.60ms>
+12-02 15:09:41.205   335   377 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.56ms>
+12-02 15:09:41.372   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-02 15:09:41.374   831  1017 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-02 15:09:41.375   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-02 15:09:41.376   831  1017 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-02 15:09:41.469  3331  4816 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-02 15:09:41.477  3331  4816 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-02 15:09:41.479  3331  4816 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:41.491  3331  3345 I .gms.persistent: Background young concurrent copying GC freed 96460(5026KB) AllocSpace objects, 4(152KB) LOS objects, 22% free, 16MB/21MB, paused 121.627ms,18us total 258.512ms
+12-02 15:09:41.534  3412  3452 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-02 15:09:41.534  3412  3452 W libc    : Access denied finding property "service.adb.tls.port"
+12-02 15:09:41.533  3412  3412 W binder:3412_2: type=1400 audit(0.0:26): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-02 15:09:41.553  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:41.553  1681  3031 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:41.553  1681  3031 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:41.565  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:41.533  3412  3412 W binder:3412_2: type=1400 audit(0.0:27): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-02 15:09:41.571  1681  3112 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:41.571  1681  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:41.669  1456  3455 I Checkin : [CheckinOperation] Starting Checkin: Default Task Reason : 1 Force : false UserId : 0 Start time : 99277
+12-02 15:09:41.671  1456  3455 I CheckinUtil: Classify the device as Phone. [CONTEXT service_id=130 ]
+12-02 15:09:41.680  3331  3981 W .gms.persistent: Long monitor contention with owner lowpool[7] (4409) at void bytb.n(byps, byps, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in int bytb.l(bysm, aphn) for 195ms
+12-02 15:09:41.704  1456  3414 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-02 15:09:41.712  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:41.713  1681  3351 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:41.713  1681  3351 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:41.754   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-02 15:09:41.755   831  1017 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-02 15:09:41.755   831  1017 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-02 15:09:41.757   831  1017 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-02 15:09:41.764   519   547 E system_server: No package ID 7f found for resource ID 0x7f08038b.
+12-02 15:09:41.764   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-02 15:09:41.764   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-02 15:09:41.764   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be4.
+12-02 15:09:41.776  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.apps.messaging.
+12-02 15:09:41.777  1681  2678 I AiAiEcho: AppIndexer Package:[com.google.android.apps.messaging] UserProfile:[0] Enabled:[true].
+12-02 15:09:41.778  1681  2678 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-02 15:09:41.790  5051  5142 I TestRunner: finished: missingMigrationFailsLoudlyInsteadOfWipingData(uz.dinova.app.data.MigrationTest)

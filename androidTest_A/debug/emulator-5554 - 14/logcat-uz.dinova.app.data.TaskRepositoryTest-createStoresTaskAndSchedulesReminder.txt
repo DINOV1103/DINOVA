@@ -1,0 +1,2 @@
+12-02 15:09:44.076  5051  5142 I TestRunner: started: createStoresTaskAndSchedulesReminder(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:44.147  5051  5142 I TestRunner: finished: createStoresTaskAndSchedulesReminder(uz.dinova.app.data.TaskRepositoryTest)

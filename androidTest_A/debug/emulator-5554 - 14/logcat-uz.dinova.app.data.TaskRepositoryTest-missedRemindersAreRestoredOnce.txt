@@ -1,0 +1,6 @@
+12-02 15:09:42.600  5051  5142 I TestRunner: started: missedRemindersAreRestoredOnce(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:42.606  1681  2069 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package added for userId: 0]
+12-02 15:09:42.666  1456  3414 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-02 15:09:42.696   519   528 I system_server: Background young concurrent copying GC freed 726661(25MB) AllocSpace objects, 39(844KB) LOS objects, 37% free, 32MB/52MB, paused 86us,58us total 597.468ms
+12-02 15:09:42.825   830   904 D EGL_emulation: app_time_stats: avg=4845.79ms min=4845.79ms max=4845.79ms count=1
+12-02 15:09:42.829  5051  5142 I TestRunner: finished: missedRemindersAreRestoredOnce(uz.dinova.app.data.TaskRepositoryTest)

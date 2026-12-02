@@ -1,0 +1,21 @@
+12-02 15:09:43.079  5051  5142 I TestRunner: started: moveToAnotherDate(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:43.102  3331  4409 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:1 result: 1 elapsed_millis: 949 uptime_millis: 949 exec_start_elapsed_seconds: 98 [CONTEXT service_id=218 ]
+12-02 15:09:43.158  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.android.vending.
+12-02 15:09:43.161  1681  2678 I AiAiEcho: AppIndexer Package:[com.android.vending] UserProfile:[0] Enabled:[true].
+12-02 15:09:43.162  1681  2678 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.android.vending], userId:[0], reason:[package is updated.].
+12-02 15:09:43.168   519   547 E system_server: No package ID 7f found for resource ID 0x7f080577.
+12-02 15:09:43.168   519   547 E system_server: No package ID 7f found for resource ID 0x7f140ba2.
+12-02 15:09:43.168   519   547 E system_server: No package ID 7f found for resource ID 0x7f080606.
+12-02 15:09:43.168   519   547 E system_server: No package ID 7f found for resource ID 0x7f141fd7.
+12-02 15:09:43.186  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.apps.maps.
+12-02 15:09:43.187  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:43.190  1681  3031 I AiAiEcho: AppIndexer Package:[com.google.android.apps.maps] UserProfile:[0] Enabled:[true].
+12-02 15:09:43.190  1681  3031 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.maps], userId:[0], reason:[package is updated.].
+12-02 15:09:43.197  1681  3351 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:43.199  1681  3351 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:43.200  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged uz.dinova.app.debug.
+12-02 15:09:43.200  1681  3112 I AiAiEcho: AppIndexer Package:[uz.dinova.app.debug] UserProfile:[0] Enabled:[true].
+12-02 15:09:43.201  1681  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug], userId:[0], reason:[package is updated.].
+12-02 15:09:43.321  3331  3405 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ads.social.GcmSchedulerWakeupService started execution. cause:5 exec_start_elapsed_seconds: 100 [CONTEXT service_id=218 ]
+12-02 15:09:43.323  1758  1758 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_LOCATION_REPORTING_STATE.
+12-02 15:09:43.401  5051  5142 I TestRunner: finished: moveToAnotherDate(uz.dinova.app.data.TaskRepositoryTest)

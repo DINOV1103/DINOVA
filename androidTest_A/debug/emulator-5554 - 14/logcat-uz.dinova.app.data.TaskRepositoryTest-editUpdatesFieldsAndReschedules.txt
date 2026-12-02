@@ -1,0 +1,8 @@
+12-02 15:09:41.792  5051  5142 I TestRunner: started: editUpdatesFieldsAndReschedules(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:41.854  1099  1959 D EGL_emulation: app_time_stats: avg=1231.63ms min=701.98ms max=1761.27ms count=2
+12-02 15:09:41.866  1456  3455 I Checkin : [AndroidCheckinProtoModule] Checkin reason type: 1 attempt count: 1.
+12-02 15:09:41.874  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:41.901  1456  1456 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.service.START pkg=com.google.android.gms }
+12-02 15:09:41.920  1681  3031 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:41.921  1681  3031 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:41.946  5051  5142 I TestRunner: finished: editUpdatesFieldsAndReschedules(uz.dinova.app.data.TaskRepositoryTest)

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="uz.dinova.app.AlarmSchedulingTest" tests="15" failures="0" errors="0" skipped="0" time="5.141" timestamp="2026-12-02T10:09:46" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="alarmIsScheduledAndCancelled" classname="uz.dinova.app.AlarmSchedulingTest" time="0.199" />
+  <testcase name="v1ToV2KeepsAllUserData" classname="uz.dinova.app.data.MigrationTest" time="0.17" />
+  <testcase name="missingMigrationFailsLoudlyInsteadOfWipingData" classname="uz.dinova.app.data.MigrationTest" time="0.636" />
+  <testcase name="editUpdatesFieldsAndReschedules" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.156" />
+  <testcase name="completingRecurringTaskCreatesNextOccurrence" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.612" />
+  <testcase name="missedRemindersAreRestoredOnce" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.237" />
+  <testcase name="earlyOrCompletedSignalsAreIgnored" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.248" />
+  <testcase name="moveToAnotherDate" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.338" />
+  <testcase name="snoozeIsPersisted" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.202" />
+  <testcase name="deleteRemovesTaskAndReminder" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.075" />
+  <testcase name="pastTimedReminderIsNotTreatedAsMissed" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.081" />
+  <testcase name="reminderIsShownOnlyOnce" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.079" />
+  <testcase name="completeMarksDoneAndCancelsReminder" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.209" />
+  <testcase name="createStoresTaskAndSchedulesReminder" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.052" />
+  <testcase name="postponeMovesTaskByOneHour" classname="uz.dinova.app.data.TaskRepositoryTest" time="0.103" />
+</testsuite>

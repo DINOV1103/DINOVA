@@ -1,0 +1,69 @@
+12-02 15:24:38.537  3494  3494 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:24:38.537  3494  3494 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:24:38.554  3494  3494 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:24:38.682  3494  3494 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:24:38.682  3494  3494 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:24:39.330   514   588 E JobScheduler.JobStatus: App uz.dinova.app became active but still in NEVER bucket
+12-02 15:24:52.456   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:24:52.663   514  2857 W InputManager-JNI: Input channel object '9fb8fb7 Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!
+12-02 15:25:15.199   514  1846 W InputManager-JNI: Input channel object 'd7018a3 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:25:15.686  3494  3514 W uz.dinova.app: Cleared Reference was only reachable from finalizer (only reported once)
+12-02 15:25:25.395   514  1475 W InputManager-JNI: Input channel object '2ea44aa uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:20.945   514   588 W InputManager-JNI: Input channel object 'a6b3bc uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:31.173   514   581 W InputManager-JNI: Input channel object '5edd12 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:36.305   514  4456 W ActivityTaskManager: Force removing ActivityRecord{396f692 u0 uz.dinova.app/.MainActivity t16 f}}: app died, no saved state
+12-02 15:26:36.320   514   588 W InputManager-JNI: Input channel object 'a008d69 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:36.393   514   542 W WindowManager: Failed to deliver inset control state change to w=Window{a008d69 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:36.575   514   700 W WindowManager: Exception thrown during dispatchAppVisibility Window{a008d69 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:38.516  4779  4779 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:26:38.516  4779  4779 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:26:38.534  4779  4779 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:26:38.658  4779  4779 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:38.658  4779  4779 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:40.286   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:40.307   514  1472 W InputManager-JNI: Input channel object '7a8aa89 Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!
+12-02 15:26:42.565  4779  4804 W uz.dinova.app: Verification of h3.r h3.r.b(m3.w0, java.lang.Class, java.lang.reflect.Method) took 104.368ms (27460.30 bytecodes/s) (64864B approximate peak alloc)
+12-02 15:26:43.421   514   700 W ActivityTaskManager: Force removing ActivityRecord{ad34724 u0 uz.dinova.app/.MainActivity t17 f}}: app died, no saved state
+12-02 15:26:43.456   514  1472 W InputManager-JNI: Input channel object 'ea92784 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:43.540   514   542 W WindowManager: Failed to deliver inset control state change to w=Window{ea92784 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:43.676   514   802 W WindowManager: Exception thrown during dispatchAppVisibility Window{ea92784 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:45.663  4870  4870 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:26:45.663  4870  4870 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:26:45.670  4870  4870 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:26:45.715  4870  4870 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:45.715  4870  4870 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:47.218   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:47.279   514  4034 W InputManager-JNI: Input channel object 'a2819c5 Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!
+12-02 15:26:50.306   514   717 W ActivityTaskManager: Force removing ActivityRecord{20deb10 u0 uz.dinova.app/.MainActivity t18 f}}: app died, no saved state
+12-02 15:26:50.323   514  1846 W InputManager-JNI: Input channel object '278f7b3 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:50.328   514   542 W WindowManager: Failed to deliver inset control state change to w=Window{278f7b3 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:50.479   514  1916 W WindowManager: Exception thrown during dispatchAppVisibility Window{278f7b3 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:52.429  4966  4966 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:26:52.429  4966  4966 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:26:52.439  4966  4966 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:26:52.514  4966  4966 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:52.514  4966  4966 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:54.164   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:54.168   514   717 W InputManager-JNI: Input channel object 'c533716 Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!
+12-02 15:26:57.325   514  1916 W ActivityTaskManager: Force removing ActivityRecord{fee91b5 u0 uz.dinova.app/.MainActivity t19 f}}: app died, no saved state
+12-02 15:26:57.352   514   802 W InputManager-JNI: Input channel object '4242e4c uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:26:57.425   514   542 W WindowManager: Failed to deliver inset control state change to w=Window{4242e4c u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:57.562   514  1428 W WindowManager: Exception thrown during dispatchAppVisibility Window{4242e4c u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:26:59.492  5048  5048 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:26:59.492  5048  5048 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:26:59.495  5048  5048 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:26:59.613  5048  5048 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:26:59.613  5048  5048 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:27:01.193   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:27:01.203   514  1428 W InputManager-JNI: Input channel object '56f4f27 Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!
+12-02 15:27:04.438   514  4456 W ActivityTaskManager: Force removing ActivityRecord{6e50a1a u0 uz.dinova.app/.MainActivity t20 f}}: app died, no saved state
+12-02 15:27:04.503   514  3644 W InputManager-JNI: Input channel object '8c5c5a5 uz.dinova.app/uz.dinova.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-02 15:27:04.528   514   542 W WindowManager: Failed to deliver inset control state change to w=Window{8c5c5a5 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:27:04.740   514  1472 W WindowManager: Exception thrown during dispatchAppVisibility Window{8c5c5a5 u0 uz.dinova.app/uz.dinova.app.MainActivity EXITING}
+12-02 15:27:06.616  5127  5127 W uz.dinova.app: Unexpected CPU variant for x86: x86_64.
+12-02 15:27:06.616  5127  5127 W uz.dinova.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 15:27:06.621  5127  5127 E uz.dinova.app: Not starting debugger since process cannot load the jdwp agent.
+12-02 15:27:06.748  5127  5127 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:27:06.748  5127  5127 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:27:08.462   514   538 W ziparchive: Unable to open '/data/app/~~bo4ZprLRU6MkIShwRqy3JQ==/uz.dinova.app-kytNEP9ShjeOWr8hN485qQ==/base.dm': No such file or directory
+12-02 15:27:08.494   514  4456 W InputManager-JNI: Input channel object '12e779a Splash Screen uz.dinova.app (client)' was disposed without first being removed with the input manager!

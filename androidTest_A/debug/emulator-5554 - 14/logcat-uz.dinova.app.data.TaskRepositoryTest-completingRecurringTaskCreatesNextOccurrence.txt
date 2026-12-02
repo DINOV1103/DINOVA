@@ -1,0 +1,70 @@
+12-02 15:09:41.972  5051  5142 I TestRunner: started: completingRecurringTaskCreatesNextOccurrence(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:42.025  1024  1024 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-02 15:09:42.029   519   620 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-02 15:09:42.029  1024  1024 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-02 15:09:42.044  1456  3414 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-02 15:09:42.047   830   830 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-02 15:09:42.048   830   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-02 15:09:42.048   830   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-02 15:09:42.052   830   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-02 15:09:42.053  1050  1050 D CarrierSvcBindHelper: onPackageModified: uz.dinova.app.debug
+12-02 15:09:42.053  1050  1050 D CarrierSvcBindHelper: No carrier app for: 0
+12-02 15:09:42.058  1050  1343 D ImsResolver: maybeAddedImsService, packageName: uz.dinova.app.debug
+12-02 15:09:42.071  1681  1681 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug], userId:[0], reason:[package is added.].
+12-02 15:09:42.084  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged uz.dinova.app.debug.
+12-02 15:09:42.102  1681  3112 I AiAiEcho: AppIndexer Package:[uz.dinova.app.debug] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.102  1681  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug], userId:[0], reason:[package is updated.].
+12-02 15:09:42.105  1681  1681 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug.test], userId:[0], reason:[package is added.].
+12-02 15:09:42.109  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged uz.dinova.app.debug.test.
+12-02 15:09:42.111   519   547 E system_server: No package ID 7f found for resource ID 0x7f08038b.
+12-02 15:09:42.111   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-02 15:09:42.111   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be5.
+12-02 15:09:42.111   519   547 E system_server: No package ID 7f found for resource ID 0x7f150be4.
+12-02 15:09:42.112  1681  2678 I AiAiEcho: AppIndexer Package:[uz.dinova.app.debug.test] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.112  1681  2678 I AiAiEcho: AppFetcherImplV2 updateApps package:[uz.dinova.app.debug.test], userId:[0], reason:[package is updated.].
+12-02 15:09:42.115  1456  3414 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-02 15:09:42.122  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.apps.messaging.
+12-02 15:09:42.135  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:42.140   519   547 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-02 15:09:42.140   519   547 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-02 15:09:42.148  1681  3112 I AiAiEcho: AppIndexer Package:[com.google.android.apps.messaging] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.148  1681  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.messaging], userId:[0], reason:[package is updated.].
+12-02 15:09:42.158   830   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-02 15:09:42.158  1681  3351 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.158  1681  3351 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:42.160   830   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-02 15:09:42.170   830   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-02 15:09:42.172   830   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-02 15:09:42.261   830   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-02 15:09:42.265   830   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-02 15:09:42.294   830   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-02 15:09:42.299   830   903 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-02 15:09:42.302  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-02 15:09:42.303  1681  3031 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.303  1681  3031 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-02 15:09:42.305  1681  2069 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package added for userId: 0]
+12-02 15:09:42.332  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:42.334  1681  2678 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.334  1681  2678 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: The extras of the task (com.google.android.gms.ocr.service.ModelCleanUpTaskService:type_[2]) are not valid to be persisted so that the task is not persisted [CONTEXT service_id=218 ]
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at awaz.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at byui.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):44)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at bytb.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at bytb.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):20)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at bytb.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at byot.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-02 15:09:42.336  3331  4409 W NetworkScheduler: 	at java.lang.Thread.run(Thread.java:1012)
+12-02 15:09:42.382  4054  4129 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10144; state: DISABLED
+12-02 15:09:42.445  4054  4129 I org.webrtc.Logging: EffectsMiniBenchmarkWorkerFactory: Received worker class com.google.android.libraries.hub.workmanager.HubListenableWorker
+12-02 15:09:42.486  3331  4824 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-02 15:09:42.494  3331  4647 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-02 15:09:42.513  1681  1681 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-02 15:09:42.514  1681  3031 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-02 15:09:42.514  1681  3031 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-02 15:09:42.599  5051  5142 I TestRunner: finished: completingRecurringTaskCreatesNextOccurrence(uz.dinova.app.data.TaskRepositoryTest)

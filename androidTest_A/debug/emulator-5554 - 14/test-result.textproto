@@ -1,0 +1,796 @@
+# 2026-12-02T10:09:46.150381907Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 15
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "AlarmSchedulingTest"
+    test_package: "uz.dinova.app"
+    test_method: "alarmIsScheduledAndCancelled"
+    start_time {
+      seconds: 1796206180
+      nanos: 879000000
+    }
+    end_time {
+      seconds: 1796206181
+      nanos: 153000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.AlarmSchedulingTest-alarmIsScheduledAndCancelled.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "MigrationTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "v1ToV2KeepsAllUserData"
+    start_time {
+      seconds: 1796206181
+      nanos: 174000000
+    }
+    end_time {
+      seconds: 1796206181
+      nanos: 350000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.MigrationTest-v1ToV2KeepsAllUserData.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "MigrationTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "missingMigrationFailsLoudlyInsteadOfWipingData"
+    start_time {
+      seconds: 1796206181
+      nanos: 356000000
+    }
+    end_time {
+      seconds: 1796206181
+      nanos: 989000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.MigrationTest-missingMigrationFailsLoudlyInsteadOfWipingData.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "editUpdatesFieldsAndReschedules"
+    start_time {
+      seconds: 1796206181
+      nanos: 992000000
+    }
+    end_time {
+      seconds: 1796206182
+      nanos: 144000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-editUpdatesFieldsAndReschedules.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "completingRecurringTaskCreatesNextOccurrence"
+    start_time {
+      seconds: 1796206182
+      nanos: 175000000
+    }
+    end_time {
+      seconds: 1796206182
+      nanos: 781000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-completingRecurringTaskCreatesNextOccurrence.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "missedRemindersAreRestoredOnce"
+    start_time {
+      seconds: 1796206182
+      nanos: 785000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 13000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-missedRemindersAreRestoredOnce.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "earlyOrCompletedSignalsAreIgnored"
+    start_time {
+      seconds: 1796206183
+      nanos: 20000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 275000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-earlyOrCompletedSignalsAreIgnored.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "moveToAnotherDate"
+    start_time {
+      seconds: 1796206183
+      nanos: 283000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 616000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-moveToAnotherDate.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "snoozeIsPersisted"
+    start_time {
+      seconds: 1796206183
+      nanos: 622000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 827000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-snoozeIsPersisted.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "deleteRemovesTaskAndReminder"
+    start_time {
+      seconds: 1796206183
+      nanos: 829000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 905000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-deleteRemovesTaskAndReminder.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "pastTimedReminderIsNotTreatedAsMissed"
+    start_time {
+      seconds: 1796206183
+      nanos: 911000000
+    }
+    end_time {
+      seconds: 1796206183
+      nanos: 987000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-pastTimedReminderIsNotTreatedAsMissed.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "reminderIsShownOnlyOnce"
+    start_time {
+      seconds: 1796206183
+      nanos: 990000000
+    }
+    end_time {
+      seconds: 1796206184
+      nanos: 67000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-reminderIsShownOnlyOnce.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "completeMarksDoneAndCancelsReminder"
+    start_time {
+      seconds: 1796206184
+      nanos: 70000000
+    }
+    end_time {
+      seconds: 1796206184
+      nanos: 274000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-completeMarksDoneAndCancelsReminder.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "createStoresTaskAndSchedulesReminder"
+    start_time {
+      seconds: 1796206184
+      nanos: 280000000
+    }
+    end_time {
+      seconds: 1796206184
+      nanos: 333000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-createStoresTaskAndSchedulesReminder.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TaskRepositoryTest"
+    test_package: "uz.dinova.app.data"
+    test_method: "postponeMovesTaskByOneHour"
+    start_time {
+      seconds: 1796206184
+      nanos: 338000000
+    }
+    end_time {
+      seconds: 1796206184
+      nanos: 439000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-uz.dinova.app.data.TaskRepositoryTest-postponeMovesTaskByOneHour.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/DINOVA/DINOVA/build-project/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

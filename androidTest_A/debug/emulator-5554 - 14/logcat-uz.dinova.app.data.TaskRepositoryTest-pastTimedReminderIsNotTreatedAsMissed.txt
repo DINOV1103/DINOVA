@@ -1,0 +1,5 @@
+12-02 15:09:43.714  5051  5142 I TestRunner: started: pastTimedReminderIsNotTreatedAsMissed(uz.dinova.app.data.TaskRepositoryTest)
+12-02 15:09:43.746  3331  4824 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-02 15:09:43.749  3331  4825 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-02 15:09:43.791  3331  3345 I .gms.persistent: Background young concurrent copying GC freed 84085(4767KB) AllocSpace objects, 1(48KB) LOS objects, 18% free, 17MB/21MB, paused 92.046ms,25us total 354.304ms
+12-02 15:09:43.804  5051  5142 I TestRunner: finished: pastTimedReminderIsNotTreatedAsMissed(uz.dinova.app.data.TaskRepositoryTest)

@@ -1,0 +1,63 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 210935 Realtime: 210935
+
+** MEMINFO in pid 5127 [uz.dinova.app] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    19176    19124       36       23    20456    27652    22368     1684
+  Dalvik Heap     6506     6420       68       93     7716    12999     6516     6483
+ Dalvik Other     3580     2932        0        3     4540                           
+        Stack     1276     1276        0        0     1284                           
+       Ashmem       10        0        0        0      552                           
+    Other dev       24        4       16        0      264                           
+     .so mmap     4397      276      764        5    37916                           
+    .jar mmap     1612        0      184        0    30536                           
+    .apk mmap      227        0       28        0     1528                           
+    .ttf mmap      742        0      492        0     1488                           
+    .dex mmap        9        0        0        0      716                           
+    .oat mmap      560        0       24        0    13960                           
+    .art mmap     1016      572       64      104    20204                           
+   Other mmap      693       16      484        0     2812                           
+      Unknown     4411     4408        0        0     4764                           
+        TOTAL    44467    35028     2160      228   148736    40651    28884     8167
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     7056                          27920
+         Native Heap:    19124                          20456
+                Code:     1776                          87464
+               Stack:     1276                           1284
+            Graphics:        0                              0
+       Private Other:     7956
+              System:     7279
+             Unknown:                                   11612
+ 
+           TOTAL PSS:    44467            TOTAL RSS:   148736       TOTAL SWAP PSS:      228
+ 
+ Objects
+               Views:        6         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       15        Proxy Binders:       37
+       Parcel memory:        5         Parcel count:       22
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      558
+  PAGECACHE_OVERFLOW:      176          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4      104            123    26    70    17  /data/user/0/uz.dinova.app/no_backup/androidx.work.workdb
+         4        8                    0     0     0    (attached) temp
+         4      104             29     1    14     2  /data/user/0/uz.dinova.app/no_backup/androidx.work.workdb (3)
+         4      112             75     7    53     7  /data/user/0/uz.dinova.app/databases/dinova.db
+         4        8                    0     0     0    (attached) temp
+         4      112             67     6    15     3  /data/user/0/uz.dinova.app/databases/dinova.db (6)
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+             33           119           152  /data/user/0/uz.dinova.app/no_backup/androidx.work.workdb
+             28           142           170  /data/user/0/uz.dinova.app/databases/dinova.db
