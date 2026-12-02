@@ -51,6 +51,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -274,7 +275,7 @@ fun TaskEditorSheet(
 
     var title by rememberSaveable { mutableStateOf(initial?.title ?: "") }
     var description by rememberSaveable { mutableStateOf(initial?.description ?: "") }
-    var dateDay by rememberSaveable { mutableStateOf(initial?.dateEpochDay ?: presetDate.toEpochDay()) }
+    var dateDay by rememberSaveable { mutableLongStateOf(initial?.dateEpochDay ?: presetDate.toEpochDay()) }
     var time by rememberSaveable { mutableStateOf(initial?.timeMinutes) }
     var priority by rememberSaveable { mutableStateOf(initial?.priority ?: Priority.MEDIUM) }
     var reminder by rememberSaveable { mutableStateOf(initial?.reminderEnabled ?: false) }

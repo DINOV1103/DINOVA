@@ -46,7 +46,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.LocalDrink
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PushPin
@@ -54,10 +54,9 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.StickyNote2
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -102,8 +101,10 @@ import uz.dinova.app.data.HabitLogEntity
 import uz.dinova.app.data.NoteEntity
 import uz.dinova.app.data.ShoppingItemEntity
 import uz.dinova.app.ui.CheckCircle
+import uz.dinova.app.ui.AccentIconButton
 import uz.dinova.app.ui.ConfirmDialog
 import uz.dinova.app.ui.Dn
+import uz.dinova.app.ui.DnFab
 import uz.dinova.app.ui.DnTextField
 import uz.dinova.app.ui.DnTopBar
 import uz.dinova.app.ui.EmptyState
@@ -129,7 +130,7 @@ fun MoreScreen(onOpen: (String) -> Unit) {
     val tools = listOf(
         ToolItem("profile", Icons.Rounded.Person, s.profile, s.profileSubtitle, c.accent),
         ToolItem("alarms", Icons.Rounded.Alarm, s.toolAlarm, s.toolAlarmDesc, c.accent),
-        ToolItem("notes", Icons.Rounded.StickyNote2, s.toolNotes, s.toolNotesDesc, c.accent),
+        ToolItem("notes", Icons.AutoMirrored.Rounded.StickyNote2, s.toolNotes, s.toolNotesDesc, c.accent),
         ToolItem("goals", Icons.Rounded.Flag, s.toolGoals, s.toolGoalsDesc, c.accent),
         ToolItem("habits", Icons.Rounded.Autorenew, s.toolHabits, s.toolHabitsDesc, c.accent),
         ToolItem("water", Icons.Rounded.LocalDrink, s.toolWater, s.toolWaterDesc, c.accent),
@@ -138,7 +139,7 @@ fun MoreScreen(onOpen: (String) -> Unit) {
         ToolItem("pomodoro", Icons.Rounded.Timer, s.toolPomodoro, s.toolPomodoroDesc, c.accent),
         ToolItem("shopping", Icons.Rounded.ShoppingCart, s.toolShopping, s.toolShoppingDesc, c.accent),
         ToolItem("analytics", Icons.Rounded.BarChart, s.toolStats, s.toolStatsDesc, c.accent),
-        ToolItem("tasks", Icons.Rounded.FormatListBulleted, s.allTasks, s.allTasksDesc, c.accent),
+        ToolItem("tasks", Icons.AutoMirrored.Rounded.FormatListBulleted, s.allTasks, s.allTasksDesc, c.accent),
         ToolItem("settings", Icons.Rounded.Settings, s.settings, s.settingsDesc, c.accent),
     )
     Column(Modifier.fillMaxSize()) {
@@ -206,7 +207,7 @@ fun NotesScreen(onBack: () -> Unit, onOpenNote: (Long) -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             if (notes.isEmpty()) {
-                EmptyState(Icons.Rounded.StickyNote2, s.noNotes, s.noNotesHint)
+                EmptyState(Icons.AutoMirrored.Rounded.StickyNote2, s.noNotes, s.noNotesHint)
             } else {
                 LazyVerticalStaggeredGrid(
                     columns = StaggeredGridCells.Fixed(2),
@@ -240,13 +241,7 @@ fun NotesScreen(onBack: () -> Unit, onOpenNote: (Long) -> Unit) {
                 }
             }
         }
-        FloatingActionButton(
-            onClick = { onOpenNote(0L) },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.newNote) }
+        DnFab(Icons.Rounded.Add, s.newNote, onClick = { onOpenNote(0L) }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
 }
 
@@ -447,10 +442,7 @@ fun AddRow(value: String, onChange: (String) -> Unit, hint: String, onAdd: () ->
             keyboardActions = KeyboardActions(onDone = { onAdd() }),
         )
         Spacer(Modifier.width(10.dp))
-        Box(
-            Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.primary).clickable(onClick = onAdd),
-            contentAlignment = Alignment.Center
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.add, tint = Color.White) }
+        AccentIconButton(Icons.Rounded.Add, s.add, onClick = onAdd, size = 56.dp)
     }
 }
 
@@ -555,13 +547,7 @@ fun HabitsScreen(onBack: () -> Unit) {
                 }
             }
         }
-        FloatingActionButton(
-            onClick = { addOpen = true },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.newHabit) }
+        DnFab(Icons.Rounded.Add, s.newHabit, onClick = { addOpen = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
 
     if (addOpen) {

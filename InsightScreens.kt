@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import uz.dinova.app.ui.ActivityHeatmap
 import uz.dinova.app.ui.BarChart
 import uz.dinova.app.ui.ConfirmDialog
 import uz.dinova.app.ui.Dn
+import uz.dinova.app.ui.DnFab
 import uz.dinova.app.ui.DnTextField
 import uz.dinova.app.ui.DnTopBar
 import uz.dinova.app.ui.EmptyState
@@ -403,13 +403,7 @@ fun AllTasksScreen(onBack: () -> Unit) {
                 }
             }
         }
-        FloatingActionButton(
-            onClick = { editorFor = null; editorOpen = true },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.newTask) }
+        DnFab(Icons.Rounded.Add, s.newTask, onClick = { editorFor = null; editorOpen = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
 
     if (editorOpen) {

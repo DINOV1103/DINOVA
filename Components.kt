@@ -431,6 +431,11 @@ fun AccentIconButton(icon: ImageVector, contentDescription: String, onClick: () 
     }
 }
 
+/** Suzuvchi asosiy amal tugmasi (yangi element qo'shish). */
+@Composable
+fun DnFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    AccentIconButton(icon, contentDescription, onClick, modifier, size = 58.dp)
+
 /** Dumaloq shisha tugma (orqaga, qo'ng'iroqcha va h.k.). */
 @Composable
 fun GlassIconButton(
@@ -575,7 +580,7 @@ fun SectionHeader(
 
 /** Karta ichidagi kichik sarlavha: ikonka + KATTA HARFLI yorliq. */
 @Composable
-fun CardLabel(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, color: Color = Dn.c.textSecondary) {
+fun CardLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = Dn.c.textSecondary) {
     val c = Dn.c
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {

@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,6 +97,7 @@ import uz.dinova.app.notify.WorkScheduler
 import uz.dinova.app.ui.BarChart
 import uz.dinova.app.ui.ConfirmDialog
 import uz.dinova.app.ui.Dn
+import uz.dinova.app.ui.DnFab
 import uz.dinova.app.ui.DnDatePickerDialog
 import uz.dinova.app.ui.DnSwitch
 import uz.dinova.app.ui.DnTextField
@@ -549,13 +549,7 @@ fun AlarmsScreen(onBack: () -> Unit) {
                 }
             }
         }
-        FloatingActionButton(
-            onClick = { editor = AlarmEntity(id = 0, hour = 7, minute = 0) },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.newAlarm) }
+        DnFab(Icons.Rounded.Add, s.newAlarm, onClick = { editor = AlarmEntity(id = 0, hour = 7, minute = 0) }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
 
     editor?.let { a ->
@@ -715,15 +709,9 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
                 }
             }
         }
-        FloatingActionButton(
-            onClick = {
+        DnFab(Icons.Rounded.Add, s.add, onClick = {
                 editor = SpecialDateEntity(title = "", kind = kind, month = today.monthValue, day = today.dayOfMonth)
-            },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
-        ) { Icon(Icons.Rounded.Add, contentDescription = s.add) }
+            }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
 
     editor?.let { d ->

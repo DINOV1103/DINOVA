@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,8 +66,10 @@ import uz.dinova.app.AppContainer
 import uz.dinova.app.core.Days
 import uz.dinova.app.core.LocalStrings
 import uz.dinova.app.data.TaskEntity
+import uz.dinova.app.ui.AccentIconButton
 import uz.dinova.app.ui.ConfirmDialog
 import uz.dinova.app.ui.Dn
+import uz.dinova.app.ui.DnFab
 import uz.dinova.app.ui.DnTextField
 import uz.dinova.app.ui.DnTopBar
 import uz.dinova.app.ui.Dot
@@ -244,16 +245,7 @@ fun CalendarScreen() {
                         keyboardActions = KeyboardActions(onDone = { vm.quickAdd(quick, selected); quick = "" }),
                     )
                     Spacer(Modifier.width(10.dp))
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(c.primary)
-                            .clickable { vm.quickAdd(quick, selected); quick = "" },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = s.add, tint = Color.White)
-                    }
+                    AccentIconButton(Icons.Rounded.Add, s.add, onClick = { vm.quickAdd(quick, selected); quick = "" }, size = 56.dp)
                 }
             }
             if (dayTasks.isEmpty()) {
@@ -280,15 +272,7 @@ fun CalendarScreen() {
             }
         }
 
-        FloatingActionButton(
-            onClick = { editorFor = null; editorOpen = true },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp)
-        ) {
-            Icon(Icons.Rounded.Add, contentDescription = s.newTask)
-        }
+        DnFab(Icons.Rounded.Add, s.newTask, onClick = { editorFor = null; editorOpen = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp))
     }
 
     if (editorOpen) {
@@ -329,8 +313,8 @@ private fun DayCell(
             .clip(shape)
             .then(
                 when {
-                    isSelected -> Modifier.background(c.primary).border(1.dp, c.accent.copy(alpha = 0.6f), shape)
-                    isToday -> Modifier.border(1.5.dp, c.primary, shape)
+                    isSelected -> Modifier.background(c.primaryBrush).border(1.dp, c.accent.copy(alpha = 0.85f), shape)
+                    isToday -> Modifier.background(c.accent.copy(alpha = 0.08f)).border(1.2.dp, c.accent, shape)
                     else -> Modifier
                 }
             )
@@ -346,7 +330,7 @@ private fun DayCell(
             color = when {
                 isSelected -> Color.White
                 !inMonth -> c.textMuted.copy(alpha = 0.5f)
-                isToday -> c.primary
+                isToday -> c.accent
                 else -> c.text
             }
         )

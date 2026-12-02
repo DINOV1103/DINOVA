@@ -341,7 +341,7 @@ fun HomeScreen(
             GlowCard(padding = 16.dp) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        CardLabel(s.productivity, Icons.Outlined.TrackChanges, Modifier.fillMaxWidth())
+                        CardLabel(s.productivity, Modifier.fillMaxWidth(), icon = Icons.Outlined.TrackChanges)
                         Spacer(Modifier.height(14.dp))
                         ProgressRing(progress.fraction, size = 108.dp, stroke = 9.dp) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -580,7 +580,7 @@ private fun WeatherTile(w: WeatherData?, loading: Boolean, failed: Boolean, modi
     GlassCard(modifier, onClick = onClick, padding = 14.dp) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                CardLabel(s.weather, Icons.Outlined.Cloud)
+                CardLabel(s.weather, icon = Icons.Outlined.Cloud)
                 Spacer(Modifier.weight(1f))
                 if (w == null) {
                     if (loading) {
@@ -627,7 +627,7 @@ private fun CurrencyTile(r: CurrencyRateEntity?, history: List<Double>, failed: 
     val c = Dn.c
     val s = LocalStrings.current
     GlassCard(modifier, onClick = onClick, padding = 14.dp) {
-        CardLabel("USD / UZS", Icons.Outlined.Toll)
+        CardLabel("USD / UZS", icon = Icons.Outlined.Toll)
         Spacer(Modifier.weight(1f))
         if (r == null) {
             SkeletonBox(Modifier.width(96.dp).height(28.dp))

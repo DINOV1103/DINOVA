@@ -10,6 +10,8 @@
     <issue id="GradleDependency" severity="informational" />
     <issue id="NewerVersionAvailable" severity="ignore" />
     <issue id="AndroidGradlePluginVersion" severity="informational" />
+    <!-- Til ilova ichida almashtiriladi; APK sifatida tarqatiladi (App Bundle til bo'linishi yo'q) -->
+    <issue id="AppBundleLocaleChanges" severity="ignore" />
     <!-- Ilova Google Play'da emas, to'g'ridan-to'g'ri APK sifatida tarqatiladi -->
     <issue id="ExpiredTargetSdkVersion" severity="informational" />
 </lint>
