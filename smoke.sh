@@ -271,4 +271,11 @@ adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION" -A 40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 grep -E "AndroidRuntime|$PKG" "$OUT/logcat.txt" | grep -E " [EW] " | tail -200 > "$OUT/app_log.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then log "=== CRASH ==="; head -60 "$OUT/crashes.txt"; else log "No crashes"; fi
+
+# ---- Yakuniy hisob: birorta muhim tekshiruv o'tmasa, job "failed" bo'ladi (natijalar baribir yoziladi)
+FAILS=$(grep -cE "exit code: [1-9]|TASKS DIFFER|NOT found|MISSING after reboot|=== CRASH ===" "$SUM" || true)
+grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE" "$SUM" || FAILS=$((FAILS + 1))
+[ "$(grep -c 'RESULT v[12].0: tasks identical' "$SUM")" = 2 ] || FAILS=$((FAILS + 1))
+log "SMOKE FAILURES: $FAILS"
+[ "$FAILS" = 0 ] || exit 1
 exit 0
