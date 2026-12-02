@@ -56,7 +56,8 @@ class Notifier(
         const val SUMMARY_ID = 2_000_003
         const val TEST_ID = 2_000_004
 
-        private const val PURPLE = 0xFF2563EB.toInt()
+        /** Brend ko'k rangi (bildirishnoma urg'usi va LED). */
+        private const val BRAND_BLUE = 0xFF007BFF.toInt()
 
         fun taskNotifId(id: Long): Int = 100_000 + (id % 800_000).toInt()
         fun alarmNotifId(id: Long): Int = 1_000_000 + (id % 800_000).toInt()
@@ -113,7 +114,7 @@ class Notifier(
             val ch = NotificationChannel(id, s.channelTasks, NotificationManager.IMPORTANCE_HIGH).apply {
                 description = s.channelTasksDesc
                 enableLights(true)
-                lightColor = PURPLE
+                lightColor = BRAND_BLUE
                 when (st.soundMode) {
                     SoundMode.SOUND -> {
                         val uri = if (st.toneUri.isNotBlank()) Uri.parse(st.toneUri)
@@ -186,18 +187,18 @@ class Notifier(
     private fun baseBuilder(channel: String): NotificationCompat.Builder =
         NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(PURPLE)
+            .setColor(BRAND_BLUE)
             .setWhen(System.currentTimeMillis())
             .setShowWhen(true)
 
     // ---------------- Vazifa eslatmasi (4 ta tezkor tugma) ----------------
 
-    suspend fun showTaskReminder(task: TaskEntity) {
+    suspend fun showTaskReminder(task: TaskEntity, missed: Boolean = false) {
         val st = settings.current()
         val s = Strings.of(st.language)
         ensureChannels(s)
         val timeText = task.timeMinutes?.let { Fmt.time(it, st.use24h) }
-        val body = s.reminderText(timeText, task.description)
+        val body = (if (missed) s.missedReminder + " · " else "") + s.reminderText(timeText, task.description)
         log(NotifType.TASK, task.title, body, task.id)
         if (!st.notificationsEnabled) return
 

@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.EventRepeat
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Repeat
@@ -44,7 +43,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -89,13 +87,22 @@ enum class TaskAction { EDIT, POSTPONE_HOUR, TOMORROW, MOVE, DELETE }
 @Composable
 fun CheckCircle(checked: Boolean, color: Color, onToggle: () -> Unit, description: String) {
     val c = Dn.c
-    val scale by animateFloatAsState(if (checked) 1f else 0.92f, spring(Spring.DampingRatioMediumBouncy), label = "chk")
+    val haptics = rememberHaptics()
+    val reduced = Dn.reducedMotion
+    val scale by animateFloatAsState(
+        if (checked) 1f else 0.9f,
+        if (reduced) androidx.compose.animation.core.snap() else spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
+        label = "chk"
+    )
     val border by animateColorAsState(if (checked) Color.Transparent else color, label = "chkB")
     Box(
         Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .clickable(role = Role.Checkbox) {
+                if (!checked) haptics.confirm() else haptics.tick()
+                onToggle()
+            }
             .semantics {
                 contentDescription = description
                 stateDescription = if (checked) "✓" else ""
@@ -107,7 +114,7 @@ fun CheckCircle(checked: Boolean, color: Color, onToggle: () -> Unit, descriptio
                 .size(26.dp)
                 .scale(scale)
                 .clip(CircleShape)
-                .then(if (checked) Modifier.background(c.primary) else Modifier)
+                .then(if (checked) Modifier.background(c.success) else Modifier.background(color.copy(alpha = 0.08f)))
                 .border(2.dp, border, CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -118,6 +125,33 @@ fun CheckCircle(checked: Boolean, color: Color, onToggle: () -> Unit, descriptio
     }
 }
 
+/** Kichik amal tugmasi (48dp teginish maydoni). */
+@Composable
+private fun CardAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color, onClick: () -> Unit) {
+    val c = Dn.c
+    Box(
+        Modifier
+            .size(44.dp)
+            .dnClickable(label = label, shape = CircleShape, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(if (c.isDark) c.elevated.copy(alpha = 0.7f) else c.elevated)
+                .border(1.dp, c.border, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(17.dp))
+        }
+    }
+}
+
+/**
+ * Vazifa kartasi: chapda bajarish tugmasi, sarlavha va meta-ma'lumot, pastki qatorda
+ * muhimlik belgisi hamda "Kechiktirish" va "Tahrirlash" amallari.
+ */
 @Composable
 fun TaskCard(
     task: TaskEntity,
@@ -127,6 +161,7 @@ fun TaskCard(
     onAction: (TaskAction) -> Unit,
     modifier: Modifier = Modifier,
     showDate: Boolean = false,
+    showTime: Boolean = true,
 ) {
     val c = Dn.c
     val s = LocalStrings.current
@@ -135,10 +170,10 @@ fun TaskCard(
     val overdue = !task.completed && task.dateEpochDay < today.toEpochDay()
     var menu by remember { mutableStateOf(false) }
 
-    GlassCard(modifier.fillMaxWidth(), onClick = onClick, padding = 6.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    GlassCard(modifier.fillMaxWidth(), onClick = onClick, onClickLabel = s.edit, padding = 4.dp, corner = 18.dp) {
+        Row(verticalAlignment = Alignment.Top) {
             CheckCircle(task.completed, pColor, onToggle, s.markDone)
-            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Column(Modifier.weight(1f).padding(top = 12.dp, end = 10.dp)) {
                 Text(
                     task.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -156,35 +191,30 @@ fun TaskCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Dot(pColor)
-                    if (showDate || overdue) {
-                        MetaText(Icons.Rounded.Event, s.shortDate(LocalDate.ofEpochDay(task.dateEpochDay)), if (overdue) c.error else c.textSecondary)
-                    }
-                    task.timeMinutes?.let { MetaText(Icons.Rounded.Schedule, Fmt.time(it, settings.use24h), if (overdue) c.error else c.textSecondary) }
-                    if (task.reminderEnabled && !task.completed) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = s.reminder, tint = c.accent, modifier = Modifier.size(14.dp))
-                    }
-                    if (task.recurrence != Recurrence.NONE) {
-                        Icon(Icons.Rounded.Repeat, contentDescription = s.repeat, tint = c.primary, modifier = Modifier.size(14.dp))
-                    }
-                    if (overdue) {
-                        Text(s.overdue, style = MaterialTheme.typography.labelSmall, color = c.error)
-                    }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Dot(pColor, 7.dp)
+                    Spacer(Modifier.width(4.dp))
+                    Text(s.priorityName(task.priority), style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
+                }
+                if (showDate || overdue) {
+                    MetaText(Icons.Rounded.Event, s.shortDate(LocalDate.ofEpochDay(task.dateEpochDay)), if (overdue) c.error else c.textSecondary)
+                }
+                if (showTime) task.timeMinutes?.let { MetaText(Icons.Rounded.Schedule, Fmt.time(it, settings.use24h), if (overdue) c.error else c.textSecondary) }
+                if (task.reminderEnabled && !task.completed) {
+                    Icon(Icons.Rounded.NotificationsActive, contentDescription = s.reminder, tint = c.accent, modifier = Modifier.size(14.dp))
+                }
+                if (task.recurrence != Recurrence.NONE) {
+                    Icon(Icons.Rounded.Repeat, contentDescription = s.repeat, tint = c.accent, modifier = Modifier.size(14.dp))
                 }
             }
-            Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = s.more, tint = c.textSecondary)
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.elevated) {
-                    DropdownMenuItem(
-                        text = { Text(s.edit) },
-                        leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                        onClick = { menu = false; onAction(TaskAction.EDIT) }
-                    )
-                    if (!task.completed) {
+            if (!task.completed) {
+                Box {
+                    CardAction(Icons.Rounded.Snooze, s.postpone, c.accent) { menu = true }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.elevated) {
                         DropdownMenuItem(
                             text = { Text(s.postponeHour) },
                             leadingIcon = { Icon(Icons.Rounded.Snooze, null) },
@@ -201,13 +231,17 @@ fun TaskCard(
                             onClick = { menu = false; onAction(TaskAction.MOVE) }
                         )
                     }
-                    DropdownMenuItem(
-                        text = { Text(s.delete, color = c.error) },
-                        leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = c.error) },
-                        onClick = { menu = false; onAction(TaskAction.DELETE) }
-                    )
                 }
             }
+            CardAction(Icons.Rounded.Edit, s.edit, c.textSecondary) { onAction(TaskAction.EDIT) }
+        }
+        if (overdue) {
+            Text(
+                s.overdue,
+                style = MaterialTheme.typography.labelSmall,
+                color = c.error,
+                modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
+            )
         }
     }
 }
@@ -217,7 +251,7 @@ private fun MetaText(icon: androidx.compose.ui.graphics.vector.ImageVector, text
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(13.dp))
         Spacer(Modifier.width(3.dp))
-        Text(text, style = MaterialTheme.typography.labelSmall, color = color)
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = TABULAR), color = color, maxLines = 1)
     }
 }
 

@@ -1,4 +1,7 @@
-# DINOVA — emulatorda tekshiruv (smoke test). Natijalar "smoke-results" branch'iga yoziladi.
+# DINOVA — emulatorda to'liq tekshiruv. Natijalar "smoke-results" branch'iga yoziladi.
+#  - 3.0 release (R8) + debug + androidTest APK'lari
+#  - 1.0 va 2.0 APK'lari git tarixidan qayta yig'iladi (haqiqiy yangilanish testi uchun)
+#  - 3.0 key rotation bilan imzolanadi (secret bo'lsa haqiqiy kalit, bo'lmasa test kaliti)
 name: DINOVA smoke test
 
 on:
@@ -12,9 +15,15 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.DINOVA_SIGNING_PASSPHRASE != '' }}
+      V1_COMMIT: 4f51858
+      V2_COMMIT: e78c0bd
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -25,11 +34,48 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: APK yig'ish
+      - name: 3.0 APK'lari (release, debug, androidTest)
         run: |
           bash assemble.sh build-project
-          cd build-project && gradle assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../DINOVA.apk
+          cd build-project && gradle assembleRelease assembleDebug assembleDebugAndroidTest --no-daemon
+
+      - name: 1.0 va 2.0 APK'lari (git tarixidan)
+        run: |
+          for pair in "1.0:$V1_COMMIT" "2.0:$V2_COMMIT"; do
+            ver="${pair%%:*}"; sha="${pair##*:}"
+            git worktree add "/tmp/v$ver" "$sha"
+            ( cd "/tmp/v$ver" && bash assemble.sh build-project && cd build-project && gradle assembleRelease --no-daemon -q )
+            cp "/tmp/v$ver/build-project/app/build/outputs/apk/release/app-release.apk" "DINOVA-$ver.apk"
+          done
+          ls -l DINOVA-*.apk
+
+      - name: Imzolash (key rotation) va faqat-eski-kalit nusxasi
+        env:
+          DINOVA_SIGNING_PASSPHRASE: ${{ secrets.DINOVA_SIGNING_PASSPHRASE }}
+        run: |
+          UNSIGNED=build-project/app/build/outputs/apk/release/app-release-unsigned.apk
+          mkdir -p smoke-out
+          if [ "$HAS_SIGNING_KEY" = "true" ]; then
+            echo "signing: production key (secret)" | tee smoke-out/signing-mode.txt
+            bash sign_release.sh "$UNSIGNED" DINOVA.apk > smoke-out/signing.txt 2>&1
+            # Rollback testi uchun eski kalit (1.0/2.0 kaliti) — u git tarixida ochiq turadi
+            git show "$V2_COMMIT:debug.keystore" > /tmp/old.jks
+          else
+            echo "signing: TEST key (secret yo'q) — mexanizm tekshiriladi, release kaliti emas" | tee smoke-out/signing-mode.txt
+            mkdir -p /tmp/keys
+            git show "$V2_COMMIT:debug.keystore" > /tmp/keys/old.jks
+            keytool -genkeypair -storetype PKCS12 -keystore /tmp/keys/new.p12 -alias dinova -keyalg RSA -keysize 2048 \
+              -validity 3650 -storepass testpass -keypass testpass -dname "CN=DINOVA Test" >/dev/null 2>&1
+            printf 'OLD_KS=old.jks\nOLD_ALIAS=androiddebugkey\nOLD_PASS=android\nNEW_KS=new.p12\nNEW_ALIAS=dinova\nNEW_PASS=testpass\n' > /tmp/keys/signing.properties
+            SIGNING_DIR=/tmp/keys bash sign_release.sh "$UNSIGNED" DINOVA.apk > smoke-out/signing.txt 2>&1
+            cp /tmp/keys/old.jks /tmp/old.jks
+          fi
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" /tmp/aligned.apk
+          OLD_PASS=android "$BT/apksigner" sign --ks /tmp/old.jks --ks-key-alias androiddebugkey --ks-pass env:OLD_PASS \
+            --out DINOVA-oldkey.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --print-certs DINOVA-oldkey.apk >> smoke-out/signing.txt 2>&1
+          ls -l DINOVA*.apk | tee -a smoke-out/signing.txt
 
       - name: KVM
         run: |
@@ -52,6 +98,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/res && cp -r smoke-out/* /tmp/res/ 2>/dev/null || true
+          git worktree remove --force /tmp/v1.0 2>/dev/null || true
+          git worktree remove --force /tmp/v2.0 2>/dev/null || true
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan smoke-results

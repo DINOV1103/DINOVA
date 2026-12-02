@@ -1,6 +1,7 @@
 package uz.dinova.app.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
@@ -22,9 +23,6 @@ const val DEFAULT_ZONE = "Asia/Tashkent"
 enum class ThemeMode { DARK, LIGHT, SYSTEM }
 enum class SoundMode { SOUND, VIBRATE, SILENT }
 enum class PomoPhase { FOCUS, SHORT_BREAK, LONG_BREAK }
-
-/** Bosh sahifadagi DinovaClock ko'rinishi. */
-enum class ClockMode { HUD, FLIP, MINIMAL }
 
 data class AppSettings(
     val userName: String = "",
@@ -48,7 +46,6 @@ data class AppSettings(
     val shortBreakMin: Int = 5,
     val longBreakMin: Int = 15,
     val onboarded: Boolean = false,
-    val clockMode: ClockMode = ClockMode.HUD,
 ) {
     val zone: ZoneId get() = runCatching { ZoneId.of(timezone) }.getOrElse { ZoneId.of(DEFAULT_ZONE) }
 }
@@ -67,9 +64,17 @@ data class PomodoroState(
 
 private val Context.settingsStore by preferencesDataStore(name = "dinova_settings")
 
-class SettingsRepository(private val context: Context) {
-
-    private val store = context.settingsStore
+/**
+ * Sozlamalar (DataStore). Test uchun DataStore va til callback'i tashqaridan beriladi.
+ */
+class SettingsRepository(
+    private val store: DataStore<Preferences>,
+    private val onLanguageSaved: (String) -> Unit,
+) {
+    constructor(context: Context) : this(
+        context.applicationContext.settingsStore,
+        { lang -> LanguageStore.save(context.applicationContext, lang) }
+    )
 
     private object K {
         val userName = stringPreferencesKey("user_name")
@@ -93,7 +98,9 @@ class SettingsRepository(private val context: Context) {
         val shortMin = intPreferencesKey("short_min")
         val longMin = intPreferencesKey("long_min")
         val onboarded = booleanPreferencesKey("onboarded")
-        val clockMode = stringPreferencesKey("clock_mode")
+
+        /** 2.0 dagi soat ko'rinishi tanlovi. 3.0 da bitta doimiy soat bor — kalit o'qilmaydi va tozalanadi. */
+        val legacyClockMode = stringPreferencesKey("clock_mode")
 
         val pomoPhase = stringPreferencesKey("pomo_phase")
         val pomoEndAt = longPreferencesKey("pomo_end_at")
@@ -144,11 +151,10 @@ class SettingsRepository(private val context: Context) {
             p[K.shortMin] = s.shortBreakMin
             p[K.longMin] = s.longBreakMin
             p[K.onboarded] = s.onboarded
-            p[K.clockMode] = s.clockMode.name
+            p.remove(K.legacyClockMode)
         }
         // Til activity yaratilishidan oldin sinxron kerak bo'ladi
-        val lang = current().language
-        LanguageStore.save(context, lang)
+        onLanguageSaved(current().language)
     }
 
     suspend fun setPomodoro(state: PomodoroState) {
@@ -184,7 +190,6 @@ class SettingsRepository(private val context: Context) {
             shortBreakMin = p[K.shortMin] ?: d.shortBreakMin,
             longBreakMin = p[K.longMin] ?: d.longBreakMin,
             onboarded = p[K.onboarded] ?: d.onboarded,
-            clockMode = p[K.clockMode]?.let { runCatching { ClockMode.valueOf(it) }.getOrNull() } ?: d.clockMode,
         )
     }
 }

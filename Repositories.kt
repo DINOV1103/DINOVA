@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -60,7 +62,11 @@ class TaskRepository(
 
     suspend fun save(task: TaskEntity): Long {
         val zone = settings.current().zone
-        val prepared = task.copy(remindAt = computeRemindAt(task, zone))
+        val now = System.currentTimeMillis()
+        val remindAt = computeRemindAt(task, zone)
+        // O'tmishdagi vaqtga qo'yilgan eslatma "o'tkazib yuborilgan" deb qayta chiqmasligi uchun
+        val notifiedAt = if (remindAt != null && remindAt <= now) now else task.notifiedAt
+        val prepared = task.copy(remindAt = remindAt, notifiedAt = notifiedAt)
         val rowId = dao.upsert(prepared)
         val id = if (task.id != 0L) task.id else rowId
         applySchedule(prepared.copy(id = id))
@@ -161,10 +167,46 @@ class TaskRepository(
         )
     }
 
+    private val reminderLock = Mutex()
+
+    /**
+     * AlarmManager signali kelganda chaqiriladi. Eslatma faqat dolzarb bo'lsa va hali ko'rsatilmagan
+     * bo'lsa chiqadi (takroriy bildirishnomalarning oldi olinadi). Erta/eskirgan signal qayta rejalanadi.
+     */
+    suspend fun onReminderFired(id: Long, now: Long = System.currentTimeMillis()): Boolean = reminderLock.withLock {
+        val t = dao.get(id) ?: return@withLock false
+        val at = t.remindAt ?: return@withLock false
+        if (t.completed) return@withLock false
+        if (at > now + EARLY_TOLERANCE_MS) {
+            scheduler.scheduleTask(id, at)
+            return@withLock false
+        }
+        val shownAt = t.notifiedAt
+        if (shownAt != null && shownAt >= at) return@withLock false
+        notifier.showTaskReminder(t)
+        dao.markNotified(id, now)
+        true
+    }
+
+    /** Qurilma o'chiq/ilova to'xtatilgan paytda o'tib ketgan eslatmalarni (oxirgi 12 soat) bir marta ko'rsatish. */
+    suspend fun restoreMissed(now: Long = System.currentTimeMillis()): Int = reminderLock.withLock {
+        val missed = dao.missedReminders(now - MISSED_WINDOW_MS, now)
+        missed.forEach { t ->
+            notifier.showTaskReminder(t, missed = true)
+            dao.markNotified(t.id, now)
+        }
+        missed.size
+    }
+
     /** Qurilma qayta yoqilganda / vaqt o'zgarganda barcha eslatmalarni tiklash. */
     suspend fun rescheduleAll() {
         val now = System.currentTimeMillis()
         dao.pendingReminders(now).forEach { t -> t.remindAt?.let { scheduler.scheduleTask(t.id, it) } }
+    }
+
+    /** Zaxiradan tiklashdan oldin: mavjud vazifalarning barcha signallarini bekor qilish. */
+    suspend fun cancelAllScheduled() {
+        dao.all().forEach { scheduler.cancelTask(it.id); notifier.cancelTask(it.id) }
     }
 
     /** Ilova vaqt zonasi o'zgarganda eslatma vaqtlarini qayta hisoblash. */
@@ -173,6 +215,9 @@ class TaskRepository(
     }
 
     companion object {
+        const val EARLY_TOLERANCE_MS = 60_000L
+        const val MISSED_WINDOW_MS = 12 * 60 * 60_000L
+
         fun computeRemindAt(t: TaskEntity, zone: ZoneId): Long? {
             if (!t.reminderEnabled || t.completed) return null
             val minutes = t.timeMinutes ?: (9 * 60)
@@ -277,6 +322,10 @@ class CurrencyRepository(
 
     private val requested: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
+    private val _lastRefreshFailed = MutableStateFlow(false)
+    /** Oxirgi yangilash urinishi muvaffaqiyatsiz bo'ldimi (UI keshdan ko'rsatayotganini bildiradi). */
+    val lastRefreshFailed: StateFlow<Boolean> = _lastRefreshFailed.asStateFlow()
+
     fun observeLatest(): Flow<List<CurrencyRateEntity>> = dao.observeLatest().map { list ->
         CODES.mapNotNull { c -> list.firstOrNull { it.code == c } }
     }
@@ -284,7 +333,7 @@ class CurrencyRepository(
     fun observeHistory(code: String, fromDay: Long): Flow<List<CurrencyRateEntity>> =
         dao.observeHistory(code, fromDay)
 
-    /** Joriy rasmiy kurslarni yuklab, bazaga yozadi. */
+    /** Joriy rasmiy kurslarni yuklab, bazaga yozadi. Xatoda eski ma'lumot o'chirilmaydi. */
     suspend fun refresh(): Result<Int> = runCatching {
         withContext(Dispatchers.IO) {
             val list = api.latest().filter { it.ccy.trim().uppercase() in CODES }.mapNotNull { it.toEntity() }
@@ -292,6 +341,13 @@ class CurrencyRepository(
             dao.upsertAll(list)
             list.size
         }
+    }.also { _lastRefreshFailed.value = it.isFailure }
+
+    /** Faqat ma'lumot eskirgan bo'lsa yangilaydi (CBU kursi kuniga bir marta o'zgaradi). */
+    suspend fun refreshIfStale(maxAgeMs: Long = 3 * 60 * 60_000L, now: Long = System.currentTimeMillis()): Result<Int>? {
+        val last = dao.latestFetchedAt()
+        if (last != null && now - last < maxAgeMs) return null
+        return refresh()
     }
 
     /**
@@ -341,9 +397,10 @@ class CurrencyRepository(
 data class CurrentWeather(
     val temp: Double,
     val feelsLike: Double,
-    val humidity: Int,
-    val wind: Double,
-    val pressureHpa: Double,
+    /** Ma'lumot kelmasa null — 0 bilan almashtirilmaydi. */
+    val humidity: Int? = null,
+    val wind: Double? = null,
+    val pressureHpa: Double? = null,
     val code: Int,
     val isDay: Boolean,
     val time: String,
@@ -379,22 +436,29 @@ data class WeatherData(
 data class GeoPlace(val name: String, val region: String, val country: String, val lat: Double, val lon: Double)
 
 class WeatherRepository(
-    context: Context,
+    private val cacheFile: File,
     private val api: WeatherApi,
     private val geo: GeoApi,
 ) {
-    private val file = File(context.filesDir, "weather_cache.json")
+    constructor(context: Context, api: WeatherApi, geo: GeoApi) :
+        this(File(context.filesDir, "weather_cache.json"), api, geo)
+
     private val _data = MutableStateFlow(load())
+    /** Oxirgi muvaffaqiyatli ma'lumot (keshdan ham bo'lishi mumkin — fetchedAt bilan). */
     val data: StateFlow<WeatherData?> = _data.asStateFlow()
 
+    private val _lastRefreshFailed = MutableStateFlow(false)
+    val lastRefreshFailed: StateFlow<Boolean> = _lastRefreshFailed.asStateFlow()
+
+    /** Tarmoqdan yangilash. Xatoda kesh saqlanib qoladi, nol qiymatlar qo'yilmaydi. */
     suspend fun refresh(city: String, lat: Double, lon: Double): Result<WeatherData> = runCatching {
         withContext(Dispatchers.IO) {
-            val w = map(api.forecast(lat, lon), city, lat, lon)
-            runCatching { file.writeText(Network.json.encodeToString(WeatherData.serializer(), w)) }
+            val w = WeatherMapper.map(api.forecast(lat, lon), city, lat, lon, System.currentTimeMillis())
+            runCatching { cacheFile.writeText(Network.json.encodeToString(WeatherData.serializer(), w)) }
             _data.value = w
             w
         }
-    }
+    }.also { _lastRefreshFailed.value = it.isFailure }
 
     suspend fun search(query: String, language: String): Result<List<GeoPlace>> = runCatching {
         withContext(Dispatchers.IO) {
@@ -405,19 +469,23 @@ class WeatherRepository(
     }
 
     private fun load(): WeatherData? = runCatching {
-        if (file.exists()) Network.json.decodeFromString(WeatherData.serializer(), file.readText()) else null
+        if (cacheFile.exists()) Network.json.decodeFromString(WeatherData.serializer(), cacheFile.readText()) else null
     }.getOrNull()
+}
 
-    private fun map(dto: ForecastDto, city: String, lat: Double, lon: Double): WeatherData {
+/** Open-Meteo javobini ilova modeliga o'tkazish (sof funksiya — testlanadi). */
+object WeatherMapper {
+    fun map(dto: ForecastDto, city: String, lat: Double, lon: Double, now: Long): WeatherData {
         val c = dto.current ?: error("no current")
         val temp = c.temperature ?: error("no temp")
+        val code = c.code ?: error("no weather code")
         val current = CurrentWeather(
             temp = temp,
             feelsLike = c.feelsLike ?: temp,
-            humidity = (c.humidity ?: 0.0).toInt(),
-            wind = c.wind ?: 0.0,
-            pressureHpa = c.pressure ?: 0.0,
-            code = c.code ?: 0,
+            humidity = c.humidity?.toInt(),
+            wind = c.wind,
+            pressureHpa = c.pressure,
+            code = code,
             isDay = (c.isDay ?: 1) == 1,
             time = c.time,
         )
@@ -427,11 +495,12 @@ class WeatherRepository(
             var start = h.time.indexOfFirst { it.take(13) >= currentHour }
             if (start < 0) start = 0
             (start until minOf(start + 24, h.time.size)).mapNotNull { i ->
-                val temp = h.temperature.getOrNull(i) ?: return@mapNotNull null
+                val t = h.temperature.getOrNull(i) ?: return@mapNotNull null
+                val hc = h.code.getOrNull(i) ?: return@mapNotNull null
                 HourWeather(
                     time = h.time[i],
-                    temp = temp,
-                    code = h.code.getOrNull(i) ?: 0,
+                    temp = t,
+                    code = hc,
                     precip = h.precip.getOrNull(i),
                     isDay = (h.isDay.getOrNull(i) ?: 1) == 1,
                 )
@@ -441,7 +510,7 @@ class WeatherRepository(
         val daily = if (d == null) emptyList() else d.time.indices.mapNotNull { i ->
             DayWeather(
                 date = d.time[i],
-                code = d.code.getOrNull(i) ?: 0,
+                code = d.code.getOrNull(i) ?: return@mapNotNull null,
                 min = d.min.getOrNull(i) ?: return@mapNotNull null,
                 max = d.max.getOrNull(i) ?: return@mapNotNull null,
                 sunrise = d.sunrise.getOrNull(i) ?: "",
@@ -449,7 +518,7 @@ class WeatherRepository(
                 precip = d.precipMax.getOrNull(i),
             )
         }
-        return WeatherData(city, lat, lon, System.currentTimeMillis(), dto.timezone, current, hourly, daily)
+        return WeatherData(city, lat, lon, now, dto.timezone, current, hourly, daily)
     }
 }
 
@@ -538,6 +607,7 @@ class BackupRepository(
             val text = input.use { it.readBytes().toString(Charsets.UTF_8) }
             val data = Network.json.decodeFromString(BackupData.serializer(), text)
             check(data.app == "DINOVA") { "format" }
+            tasks.cancelAllScheduled()
             db.withTransaction {
                 db.tasks().clear(); db.tasks().insertAll(data.tasks)
                 db.notes().clear(); db.notes().insertAll(data.notes)

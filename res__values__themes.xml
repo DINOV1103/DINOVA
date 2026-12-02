@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="dinova_bg">#FF080B10</color>
-    <color name="dinova_accent">#FF2563EB</color>
+    <color name="dinova_bg">#FF030B17</color>
+    <color name="dinova_accent">#FF007BFF</color>
 
     <!-- Asosiy oyna mavzusi (Compose o'zi chizadi) -->
     <style name="Theme.Dinova" parent="android:Theme.Material.NoActionBar">
@@ -28,7 +28,7 @@
         <item name="android:autoSizeMaxTextSize">12sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#FF3B82F6</item>
+        <item name="android:textColor">#FF1E90FF</item>
         <item name="android:background">@drawable/notif_button_bg</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>

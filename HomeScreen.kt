@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,24 +22,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.outlined.AssignmentTurnedIn
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Toll
+import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsNone
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.rounded.SouthEast
+import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,7 +54,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -62,15 +61,20 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -79,40 +83,47 @@ import kotlinx.coroutines.launch
 import uz.dinova.app.AppContainer
 import uz.dinova.app.core.Fmt
 import uz.dinova.app.core.LocalStrings
+import uz.dinova.app.core.Productivity
 import uz.dinova.app.core.minuteTicker
 import uz.dinova.app.core.toLocalDate
 import uz.dinova.app.core.toLocalTime
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.CurrencyRateEntity
 import uz.dinova.app.data.TaskEntity
 import uz.dinova.app.data.WeatherData
 import uz.dinova.app.data.changePercent
+import uz.dinova.app.data.perUnit
+import uz.dinova.app.ui.AccentIconButton
+import uz.dinova.app.ui.CardLabel
 import uz.dinova.app.ui.ConfirmDialog
-import uz.dinova.app.ui.DinovaClock
+import uz.dinova.app.ui.DinovaSignatureClock
 import uz.dinova.app.ui.DinovaWordmark
 import uz.dinova.app.ui.Dn
 import uz.dinova.app.ui.DnTextField
+import uz.dinova.app.ui.EmptyIllustration
 import uz.dinova.app.ui.EmptyState
+import uz.dinova.app.ui.FreshnessBadge
 import uz.dinova.app.ui.GlassCard
-import uz.dinova.app.ui.HudCard
+import uz.dinova.app.ui.GlowCard
 import uz.dinova.app.ui.HudLabel
 import uz.dinova.app.ui.IconBadge
 import uz.dinova.app.ui.LocalAppContainer
 import uz.dinova.app.ui.LocalAppSettings
+import uz.dinova.app.ui.NumberStyle
 import uz.dinova.app.ui.ProgressRing
 import uz.dinova.app.ui.RescheduleDialog
 import uz.dinova.app.ui.SectionHeader
+import uz.dinova.app.ui.SkeletonBox
+import uz.dinova.app.ui.Sparkline
 import uz.dinova.app.ui.TABULAR
 import uz.dinova.app.ui.TaskAction
 import uz.dinova.app.ui.TaskCard
 import uz.dinova.app.ui.TaskEditorSheet
 import uz.dinova.app.ui.TaskHostViewModel
+import uz.dinova.app.ui.WeatherGlyph
 import uz.dinova.app.ui.dinovaViewModel
+import uz.dinova.app.ui.dnClickable
 import uz.dinova.app.ui.rememberClockTime
 import uz.dinova.app.ui.stateIn
-import uz.dinova.app.ui.weatherIcon
-import uz.dinova.app.ui.weatherTint
-import uz.dinova.app.ui.zoneLabel
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -141,12 +152,19 @@ class HomeViewModel(c: AppContainer) : TaskHostViewModel(c) {
     }.stateIn(this, null)
 
     val weather: StateFlow<WeatherData?> = c.weatherRepository.data
-    val weatherLoading = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val weatherFailed: StateFlow<Boolean> = c.weatherRepository.lastRefreshFailed
+    val weatherLoading = MutableStateFlow(false)
 
     val unread: StateFlow<Int> = c.db.notifications().observeUnreadCount().stateIn(this, 0)
 
     val usd: StateFlow<CurrencyRateEntity?> =
         c.currencyRepository.observeLatest().map { l -> l.firstOrNull { it.code == "USD" } }.stateIn(this, null)
+    val currencyFailed: StateFlow<Boolean> = c.currencyRepository.lastRefreshFailed
+
+    /** USD kursining oxirgi 14 kunlik haqiqiy nuqtalari (CBU sanalari bo'yicha). */
+    val usdHistory: StateFlow<List<Double>> = today.flatMapLatest { t ->
+        c.currencyRepository.observeHistory("USD", t.minusDays(14).toEpochDay())
+    }.map { l -> l.map { it.perUnit() } }.stateIn(this, emptyList())
 
     /** Tarmoq beqaror bo'lsa 3 marta urinadi (3 s, 10 s oraliq bilan). */
     fun refreshWeather() = viewModelScope.launch {
@@ -160,13 +178,6 @@ class HomeViewModel(c: AppContainer) : TaskHostViewModel(c) {
         weatherLoading.value = false
     }
 
-    fun cycleClockMode() = viewModelScope.launch {
-        c.settings.update {
-            val all = ClockMode.values()
-            it.copy(clockMode = all[(it.clockMode.ordinal + 1) % all.size])
-        }
-    }
-
     init {
         viewModelScope.launch {
             val st = c.settings.current()
@@ -175,7 +186,10 @@ class HomeViewModel(c: AppContainer) : TaskHostViewModel(c) {
                 w.city != st.cityName || w.lat != st.cityLat
             if (stale) refreshWeather()
         }
-        viewModelScope.launch { c.currencyRepository.refresh() }
+        viewModelScope.launch {
+            c.currencyRepository.refreshIfStale()
+            c.currencyRepository.loadHistory("USD", 14)
+        }
     }
 
     companion object {
@@ -192,7 +206,7 @@ fun HomeScreen(
     onOpenTasks: () -> Unit,
     onOpenWeather: () -> Unit,
     onOpenCurrency: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenProfile: () -> Unit,
     openTaskId: Long?,
     onOpenTaskConsumed: () -> Unit,
 ) {
@@ -205,9 +219,12 @@ fun HomeScreen(
     val upcoming by vm.upcoming.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
     val weather by vm.weather.collectAsStateWithLifecycle()
+    val weatherFailed by vm.weatherFailed.collectAsStateWithLifecycle()
     val unread by vm.unread.collectAsStateWithLifecycle()
     val overdue by vm.overdue.collectAsStateWithLifecycle()
     val usd by vm.usd.collectAsStateWithLifecycle()
+    val usdHistory by vm.usdHistory.collectAsStateWithLifecycle()
+    val currencyFailed by vm.currencyFailed.collectAsStateWithLifecycle()
     val nextTask by vm.nextTask.collectAsStateWithLifecycle()
     val weatherLoading by vm.weatherLoading.collectAsStateWithLifecycle()
 
@@ -228,9 +245,7 @@ fun HomeScreen(
         }
     }
 
-    val done = tasks.count { it.completed }
-    val total = tasks.size
-    val progress = if (total == 0) 0f else done.toFloat() / total
+    val progress = remember(tasks) { Productivity.of(tasks) }
     val timeline = remember(tasks) { tasks.sortedWith(compareBy<TaskEntity> { it.timeMinutes ?: Int.MAX_VALUE }.thenBy { it.createdAt }) }
 
     fun handle(task: TaskEntity, action: TaskAction) {
@@ -243,204 +258,189 @@ fun HomeScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // ---- Minimal sarlavha ----
-            item {
-                Row(
-                    Modifier.fillMaxWidth().statusBarsPadding().padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // ---- Sarlavha: logotip, tezkor qo'shish, bildirishnomalar, profil ----
+        item(key = "header") {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DinovaWordmark(logoSize = 32.dp)
+                Spacer(Modifier.weight(1f))
+                AccentIconButton(Icons.Rounded.Add, s.newTask, onClick = { editorFor = null; editorOpen = true }, size = 46.dp)
+                Spacer(Modifier.width(6.dp))
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .dnClickable(label = s.notifications, shape = CircleShape, onClick = onOpenNotifications),
+                    contentAlignment = Alignment.Center
                 ) {
-                    DinovaWordmark(logoSize = 30.dp)
-                    Spacer(Modifier.weight(1f))
-                    Box(
-                        Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(c.primary)
-                            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)))
-                            .clickable(onClickLabel = s.newTask) { editorFor = null; editorOpen = true }
-                            .semantics { contentDescription = s.newTask },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    IconButton(onClick = onOpenNotifications) {
-                        BadgedBox(badge = {
-                            if (unread > 0) Badge(containerColor = c.accent, contentColor = Color(0xFF00131A)) {
-                                Text(if (unread > 9) "9+" else unread.toString())
-                            }
-                        }) {
-                            Icon(
-                                if (unread > 0) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
-                                contentDescription = s.notifications,
-                                tint = c.text
-                            )
-                        }
-                    }
-                    Box(
-                        Modifier
-                            .padding(start = 4.dp)
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(c.elevated)
-                            .border(1.dp, c.accent.copy(alpha = 0.5f), CircleShape)
-                            .clickable(onClickLabel = s.settings, onClick = onOpenSettings)
-                            .semantics { contentDescription = s.settings },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            (settings.userName.trim().firstOrNull()?.uppercaseChar() ?: 'D').toString(),
-                            color = c.text,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                    Icon(
+                        if (unread > 0) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsNone,
+                        contentDescription = s.notifications + if (unread > 0) " ($unread)" else "",
+                        tint = c.text,
+                        modifier = Modifier.size(27.dp)
+                    )
+                    if (unread > 0) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 9.dp, end = 9.dp)
+                                .size(9.dp)
+                                .background(c.accent, CircleShape)
                         )
                     }
                 }
-            }
-
-            // ---- Salom + aqlli xulosa ----
-            item {
-                Greeting(nowState, settings.userName) {
-                    val next = timeline.firstOrNull { !it.completed && it.timeMinutes != null }
-                    s.assistantSummary(
-                        total = total, done = done, nextTitle = next?.title,
-                        nextTime = next?.timeMinutes?.let { Fmt.time(it, settings.use24h) }, overdue = overdue
+                Spacer(Modifier.width(4.dp))
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .dnClickable(label = s.profile, shape = CircleShape, onClick = onOpenProfile)
+                        .semantics { contentDescription = s.profile }
+                        .background(if (c.isDark) c.card else c.card, CircleShape)
+                        .border(1.6.dp, Brush.linearGradient(listOf(c.accent, c.primary)), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        (settings.userName.trim().firstOrNull()?.uppercaseChar() ?: 'D').toString(),
+                        color = c.text,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
+        }
 
-            // ---- Imzo soat ----
-            item {
-                HudCard(padding = 18.dp) {
-                    ClockBlock(nowState, settings.clockMode, settings.use24h, settings.zone) { vm.cycleClockMode() }
-                }
+        // ---- Salom + aqlli xulosa ----
+        item(key = "greeting") {
+            Greeting(nowState, settings.userName) {
+                val next = timeline.firstOrNull { !it.completed && it.timeMinutes != null }
+                s.assistantSummary(
+                    total = progress.total, done = progress.done, nextTitle = next?.title,
+                    nextTime = next?.timeMinutes?.let { Fmt.time(it, settings.use24h) }, overdue = overdue
+                )
             }
+        }
 
-            // ---- Bento: progress + keyingi vazifa ----
-            item {
-                Row(Modifier.fillMaxWidth().height(184.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassCard(Modifier.weight(1f).fillMaxHeight(), padding = 14.dp) {
-                        Text(s.productivity.uppercase(), style = HudLabel, color = c.textSecondary, maxLines = 1)
-                        Spacer(Modifier.weight(1f))
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            ProgressRing(progress, size = 92.dp, stroke = 8.dp) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        "${(progress * 100).toInt()}%",
-                                        style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = TABULAR, color = c.text)
-                                    )
-                                    Text("$done/$total", style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
-                                }
+        // ---- Imzo soat ----
+        item(key = "clock") {
+            DinovaSignatureClock(
+                nowState = nowState,
+                is24 = settings.use24h,
+                dateText = { d -> s.weekdayDate(d) + ", " + d.year },
+                description = s.currentTime,
+            )
+        }
+
+        // ---- Unumdorlik + keyingi vazifa (bitta karta) ----
+        item(key = "productivity") {
+            GlowCard(padding = 16.dp) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        CardLabel(s.productivity, Icons.Outlined.TrackChanges, Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(14.dp))
+                        ProgressRing(progress.fraction, size = 108.dp, stroke = 9.dp) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${progress.percent}%", style = NumberStyle.copy(fontSize = 26.sp), color = c.text)
+                                Text("${progress.done}/${progress.total}", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR), color = c.textSecondary)
                             }
                         }
-                        Spacer(Modifier.weight(1f))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            MiniStat(s.completed, done.toString(), c.success)
-                            MiniStat(s.remaining, (total - done).toString(), c.warning)
+                        Spacer(Modifier.height(14.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            MiniStat(Icons.Rounded.CheckCircle, c.success, progress.done.toString(), s.completed, Modifier.weight(1f))
+                            Box(Modifier.width(1.dp).height(32.dp).background(c.border))
+                            MiniStat(Icons.Rounded.HourglassBottom, c.warning, progress.remaining.toString(), s.remaining, Modifier.weight(1f))
                         }
                     }
-                    NextTaskCard(
-                        task = nextTask,
-                        nowState = nowState,
-                        today = today,
-                        modifier = Modifier.weight(1.25f).fillMaxHeight(),
-                        onClick = { t -> editorFor = t; editorOpen = true }
-                    )
-                }
-            }
-
-            // ---- Bento: ob-havo + valyuta ----
-            item {
-                Row(Modifier.fillMaxWidth().height(132.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WeatherTile(
-                        weather, weatherLoading, Modifier.weight(1.25f).fillMaxHeight(),
-                        onClick = { if (weather == null) vm.refreshWeather() else onOpenWeather() }
-                    )
-                    CurrencyTile(usd, Modifier.weight(1f).fillMaxHeight(), onOpenCurrency)
-                }
-            }
-
-            // ---- Tezkor vazifa ----
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    DnTextField(
-                        value = quick,
-                        onValueChange = { quick = it },
-                        label = s.quickTaskHint,
-                        modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { vm.quickAdd(quick, today); quick = "" }),
-                    )
-                    Spacer(Modifier.width(10.dp))
                     Box(
                         Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(c.primary)
-                            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent)))
-                            .clickable { vm.quickAdd(quick, today); quick = "" },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = s.add, tint = Color.White)
-                    }
+                            .padding(horizontal = 12.dp)
+                            .width(1.dp)
+                            .fillMaxHeight()
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, c.borderBlue.copy(alpha = 0.5f), Color.Transparent)))
+                    )
+                    NextTaskPanel(nextTask, nowState, today, Modifier.weight(1f).fillMaxHeight()) { t -> editorFor = t; editorOpen = true }
                 }
             }
+        }
 
-            // ---- Bugungi reja (timeline) ----
-            item { SectionHeader(s.todayTimeline, action = s.seeAll, onAction = onOpenTasks) }
-            if (timeline.isEmpty()) {
-                item { GlassCard { EmptyState(Icons.Rounded.DoneAll, s.noTasksToday, s.noTasksTodayHint) } }
-            } else {
-                items(timeline, key = { it.id }) { t ->
-                    TimelineRow(
+        // ---- Ob-havo + valyuta ----
+        item(key = "widgets") {
+            Row(Modifier.fillMaxWidth().height(136.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                WeatherTile(
+                    weather, weatherLoading, weatherFailed, Modifier.weight(1f).fillMaxHeight(),
+                    onClick = { if (weather == null) vm.refreshWeather() else onOpenWeather() }
+                )
+                CurrencyTile(usd, usdHistory, currencyFailed, Modifier.weight(1f).fillMaxHeight(), onOpenCurrency)
+            }
+        }
+
+        // ---- Bugungi reja (timeline) ----
+        item(key = "timelineHeader") {
+            SectionHeader(s.todayTimeline, action = s.seeAll, onAction = onOpenTasks)
+        }
+        item(key = "quick") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                DnTextField(
+                    value = quick,
+                    onValueChange = { quick = it },
+                    label = s.quickTaskHint,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { vm.quickAdd(quick, today); quick = "" }),
+                )
+                Spacer(Modifier.width(10.dp))
+                AccentIconButton(Icons.AutoMirrored.Rounded.Send, s.add, onClick = { vm.quickAdd(quick, today); quick = "" }, size = 54.dp)
+            }
+        }
+        if (timeline.isEmpty()) {
+            item(key = "timelineEmpty") { GlassCard { EmptyState(Icons.Rounded.DoneAll, s.noTasksToday, s.noTasksTodayHint) } }
+        } else {
+            items(timeline, key = { it.id }) { t ->
+                TimelineRow(
+                    task = t,
+                    isLast = t.id == timeline.last().id,
+                    isNext = t.id == nextTask?.id,
+                    today = today,
+                    modifier = Modifier.animateItem()
+                ) {
+                    TaskCard(
                         task = t,
-                        isLast = t.id == timeline.last().id,
-                        isNext = t.id == nextTask?.id,
                         today = today,
-                        modifier = Modifier.animateItem()
-                    ) {
-                        TaskCard(
-                            task = t,
-                            today = today,
-                            onToggle = { vm.toggle(t) },
-                            onClick = { editorFor = t; editorOpen = true },
-                            onAction = { handle(t, it) },
-                        )
-                    }
+                        onToggle = { vm.toggle(t) },
+                        onClick = { editorFor = t; editorOpen = true },
+                        onAction = { handle(t, it) },
+                        showTime = t.timeMinutes == null,
+                    )
                 }
             }
+        }
 
-            // ---- Yaqin eslatmalar ----
-            item { SectionHeader(s.upcomingReminders) }
-            item {
-                GlassCard(Modifier.animateContentSize(), padding = 12.dp) {
-                    if (upcoming.isEmpty()) {
-                        Text(s.noUpcoming, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(4.dp))
-                    } else {
-                        upcoming.forEach { t ->
-                            val at = t.remindAt ?: 0L
-                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                IconBadge(Icons.Rounded.NotificationsActive, c.accent, size = 34.dp)
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(t.title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(
-                                        s.relativeDay(at.toLocalDate(settings.zone), today),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = c.textSecondary
-                                    )
-                                }
-                                Text(
-                                    Fmt.time(at.toLocalTime(settings.zone), settings.use24h),
-                                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = TABULAR, color = c.accent)
-                                )
+        // ---- Yaqin eslatmalar ----
+        item(key = "upcomingHeader") { SectionHeader(s.upcomingReminders) }
+        item(key = "upcoming") {
+            GlassCard(Modifier.animateContentSize(), padding = 12.dp) {
+                if (upcoming.isEmpty()) {
+                    Text(s.noUpcoming, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(4.dp))
+                } else {
+                    upcoming.forEach { t ->
+                        val at = t.remindAt ?: 0L
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconBadge(Icons.Rounded.NotificationsActive, c.accent, size = 36.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(t.title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(s.relativeDay(at.toLocalDate(settings.zone), today), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                             }
+                            Text(
+                                Fmt.time(at.toLocalTime(settings.zone), settings.use24h),
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = TABULAR),
+                                color = c.accent
+                            )
                         }
                     }
                 }
@@ -482,44 +482,40 @@ private fun Greeting(nowState: State<ZonedDateTime>, name: String, summary: () -
     val s = LocalStrings.current
     // Faqat soat o'zgarganda qayta kompozitsiya
     val hour by remember(nowState) { derivedStateOf { nowState.value.hour } }
-    Column(Modifier.padding(top = 4.dp)) {
-        Text(s.greeting(hour, name), style = MaterialTheme.typography.headlineSmall, color = c.text)
-        Spacer(Modifier.height(4.dp))
+    val title = buildAnnotatedString {
+        append(s.greetingWord(hour))
+        if (name.isNotBlank()) {
+            append(", ")
+            withStyle(SpanStyle(color = c.accent)) { append(name.trim()) }
+        }
+        append(" 👋")
+    }
+    Column(Modifier.padding(top = 2.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = c.text)
+        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Top) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp).padding(top = 2.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(summary(), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.accent, modifier = Modifier.padding(top = 1.dp).size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(summary(), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
         }
     }
 }
 
 @Composable
-private fun ClockBlock(nowState: State<ZonedDateTime>, mode: ClockMode, is24: Boolean, zone: ZoneId, onCycle: () -> Unit) {
-    val s = LocalStrings.current
-    val now = nowState.value
-    DinovaClock(
-        now = now,
-        mode = mode,
-        is24 = is24,
-        dateText = s.weekdayDate(now.toLocalDate()) + ", " + now.year,
-        zoneText = zoneLabel(zone, now),
-        description = s.clockStyle + " — " + s.clockModeName(mode),
-        maxDial = 248.dp,
-        onCycleMode = onCycle,
-    )
-}
-
-@Composable
-private fun MiniStat(label: String, value: String, color: Color) {
+private fun MiniStat(icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, value: String, label: String, modifier: Modifier) {
     val c = Dn.c
-    Column {
-        Text(value, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = TABULAR, color = color))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(value, style = NumberStyle.copy(fontSize = 18.sp), color = c.text)
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun NextTaskCard(
+private fun NextTaskPanel(
     task: TaskEntity?,
     nowState: State<ZonedDateTime>,
     today: LocalDate,
@@ -529,27 +525,32 @@ private fun NextTaskCard(
     val c = Dn.c
     val s = LocalStrings.current
     val settings = LocalAppSettings.current
-    HudCard(modifier, onClick = task?.let { { onClick(it) } }, padding = 14.dp) {
-        Text(s.nextTask.uppercase(), style = HudLabel, color = c.accent, maxLines = 1)
-        Spacer(Modifier.height(8.dp))
+    Column(
+        modifier.then(if (task != null) Modifier.dnClickable(label = s.edit, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) { onClick(task) } else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         if (task == null) {
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(26.dp))
+            EmptyIllustration(Icons.Outlined.AssignmentTurnedIn, size = 56.dp)
+            Text(s.nextTask.uppercase(), style = HudLabel, color = c.accent, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(s.noNextTask, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2)
-            Text(s.noNextTaskHint, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.weight(1f))
+            Text(s.noNextTask, style = MaterialTheme.typography.titleSmall, color = c.text, textAlign = TextAlign.Center, maxLines = 2)
+            Spacer(Modifier.height(4.dp))
+            Text(s.noNextTaskHint, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
         } else {
-            Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val date = LocalDate.ofEpochDay(task.dateEpochDay)
+            Text(s.nextTask.uppercase(), style = HudLabel, color = c.accent, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(4.dp))
             Text(
-                s.relativeDay(date, today) + " · " + Fmt.time(task.timeMinutes ?: 0, settings.use24h),
+                s.relativeDay(LocalDate.ofEpochDay(task.dateEpochDay), today) + " · " + Fmt.time(task.timeMinutes ?: 0, settings.use24h),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textSecondary,
                 maxLines = 1
             )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(14.dp))
             Text(s.startsIn.uppercase(), style = HudLabel, color = c.textMuted, maxLines = 1)
+            Spacer(Modifier.height(2.dp))
             Countdown(task, nowState)
         }
     }
@@ -568,79 +569,99 @@ private fun Countdown(task: TaskEntity, nowState: State<ZonedDateTime>) {
         val sec = secs % 60
         "%02d:%02d:%02d".format(h, m, sec)
     }
-    Text(
-        text,
-        style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Light, letterSpacing = (-0.5).sp, fontFeatureSettings = TABULAR, color = c.text),
-        maxLines = 1
-    )
+    Text(text, style = NumberStyle.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold), color = c.text, maxLines = 1)
 }
 
 @Composable
-private fun WeatherTile(w: WeatherData?, loading: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun WeatherTile(w: WeatherData?, loading: Boolean, failed: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
+    val settings = LocalAppSettings.current
     GlassCard(modifier, onClick = onClick, padding = 14.dp) {
-        Text(s.weather.uppercase(), style = HudLabel, color = c.textSecondary, maxLines = 1)
-        Spacer(Modifier.weight(1f))
-        if (w == null) {
-            Text("—", style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Light, color = c.textMuted))
-            Text(if (loading) s.loading else s.retry, style = MaterialTheme.typography.bodySmall, color = if (loading) c.textSecondary else c.accent)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    weatherIcon(w.current.code, w.current.isDay),
-                    contentDescription = s.weatherDesc(w.current.code),
-                    tint = weatherTint(w.current.code, w.current.isDay),
-                    modifier = Modifier.size(34.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    Fmt.temp(w.current.temp),
-                    style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Light, fontFeatureSettings = TABULAR, color = c.text)
-                )
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                CardLabel(s.weather, Icons.Outlined.Cloud)
+                Spacer(Modifier.weight(1f))
+                if (w == null) {
+                    if (loading) {
+                        SkeletonBox(Modifier.width(64.dp).height(30.dp))
+                        Spacer(Modifier.height(8.dp))
+                        SkeletonBox(Modifier.width(96.dp).height(12.dp))
+                    } else {
+                        Text("—", style = NumberStyle.copy(fontSize = 34.sp, fontWeight = FontWeight.Medium), color = c.textMuted)
+                        Text(s.retry, style = MaterialTheme.typography.bodySmall, color = c.accent)
+                    }
+                } else {
+                    Text(Fmt.temp(w.current.temp), style = NumberStyle.copy(fontSize = 38.sp, fontWeight = FontWeight.Medium), color = c.text)
+                    Text(
+                        s.weatherDesc(w.current.code) + " · " + w.city,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(0.78f)
+                    )
+                }
             }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                s.weatherDesc(w.current.code) + " · " + w.city,
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (w != null) {
+                WeatherGlyph(
+                    w.current.code, w.current.isDay,
+                    Modifier.align(Alignment.BottomEnd).padding(bottom = 14.dp).size(58.dp),
+                    bg = c.card
+                )
+                val stale = failed || System.currentTimeMillis() - w.fetchedAt > 60 * 60_000L
+                if (stale) {
+                    FreshnessBadge(
+                        s.cachedAt(Fmt.time(w.fetchedAt.toLocalTime(settings.zone), settings.use24h)),
+                        cached = true,
+                        modifier = Modifier.align(Alignment.TopEnd)
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun CurrencyTile(r: CurrencyRateEntity?, modifier: Modifier, onClick: () -> Unit) {
+private fun CurrencyTile(r: CurrencyRateEntity?, history: List<Double>, failed: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
     GlassCard(modifier, onClick = onClick, padding = 14.dp) {
-        Text("USD / UZS", style = HudLabel, color = c.textSecondary, maxLines = 1)
+        CardLabel("USD / UZS", Icons.Outlined.Toll)
         Spacer(Modifier.weight(1f))
         if (r == null) {
-            Text("—", style = MaterialTheme.typography.titleLarge, color = c.text)
+            SkeletonBox(Modifier.width(96.dp).height(28.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(if (failed) s.ratesUnavailable else s.loading, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
         } else {
-            Text(
-                Fmt.money(r.rate, 0),
-                style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = TABULAR, color = c.text),
-                maxLines = 1
-            )
-            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(Fmt.money(r.perUnit(), 0), style = NumberStyle.copy(fontSize = 28.sp), color = c.text, maxLines = 1)
+            }
+            Spacer(Modifier.height(2.dp))
             val up = r.diff >= 0
+            val trend = if (up) c.success else c.error
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    if (up) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                    if (up) Icons.Rounded.NorthEast else Icons.Rounded.SouthEast,
                     contentDescription = if (up) s.increased else s.decreased,
-                    tint = if (up) c.success else c.error,
+                    tint = trend,
                     modifier = Modifier.size(14.dp)
                 )
+                Spacer(Modifier.width(3.dp))
                 Text(
-                    "${Fmt.signed(r.diff)} · ${Fmt.signed(r.changePercent())}%",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (up) c.success else c.error,
+                    "${Fmt.signed(r.changePercent())}%",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR),
+                    color = trend,
                     maxLines = 1
                 )
+                Spacer(Modifier.weight(1f))
+                if (history.size >= 2) {
+                    Sparkline(history, trend, Modifier.width(58.dp).height(26.dp))
+                }
+            }
+            if (failed) {
+                Spacer(Modifier.height(4.dp))
+                FreshnessBadge(s.cached, cached = true)
             }
         }
     }
@@ -666,24 +687,25 @@ private fun TimelineRow(
         else -> c.textMuted
     }
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Box(Modifier.width(46.dp).padding(top = 22.dp)) {
+        Box(Modifier.width(44.dp).padding(top = 20.dp)) {
             Text(
                 task.timeMinutes?.let { Fmt.time(it, settings.use24h) } ?: "—",
                 style = TextStyle(
+                    fontFamily = uz.dinova.app.ui.Montserrat,
                     fontSize = 12.sp,
-                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
                     fontFeatureSettings = TABULAR,
                     color = if (isNext) c.accent else c.textSecondary
                 ),
                 maxLines = 1
             )
         }
-        Canvas(Modifier.width(20.dp).fillMaxHeight()) {
+        Canvas(Modifier.width(18.dp).fillMaxHeight()) {
             val x = size.width / 2
-            val dotY = 30.dp.toPx()
-            drawLine(c.border, Offset(x, 0f), Offset(x, if (isLast) dotY else size.height + 12.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round)
+            val dotY = 28.dp.toPx()
+            drawLine(c.borderBlue.copy(alpha = 0.35f), Offset(x, 0f), Offset(x, if (isLast) dotY else size.height + 14.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round)
             if (isNext) {
-                drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.45f), Color.Transparent), Offset(x, dotY), 11.dp.toPx()), 11.dp.toPx(), Offset(x, dotY))
+                drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.5f), Color.Transparent), Offset(x, dotY), 11.dp.toPx()), 11.dp.toPx(), Offset(x, dotY))
             }
             if (task.completed || isNext || overdue) {
                 drawCircle(dotColor, 4.5.dp.toPx(), Offset(x, dotY))
@@ -692,7 +714,7 @@ private fun TimelineRow(
                 drawCircle(dotColor, 4.5.dp.toPx(), Offset(x, dotY), style = Stroke(1.5.dp.toPx()))
             }
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(4.dp))
         Box(Modifier.weight(1f)) { content() }
     }
 }

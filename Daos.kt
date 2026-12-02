@@ -27,6 +27,16 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE dateEpochDay = :day")
     suspend fun forDay(day: Long): List<TaskEntity>
 
+    /** Qurilma o'chiq turgan paytda o'tib ketgan va hali ko'rsatilmagan eslatmalar. */
+    @Query(
+        "SELECT * FROM tasks WHERE completed = 0 AND remindAt IS NOT NULL AND remindAt > :from AND remindAt <= :now " +
+            "AND (notifiedAt IS NULL OR notifiedAt < remindAt)"
+    )
+    suspend fun missedReminders(from: Long, now: Long): List<TaskEntity>
+
+    @Query("UPDATE tasks SET notifiedAt = :at WHERE id = :id")
+    suspend fun markNotified(id: Long, at: Long)
+
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskEntity?
 
@@ -269,6 +279,9 @@ interface CurrencyDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(list: List<CurrencyRateEntity>)
+
+    @Query("SELECT MAX(fetchedAt) FROM currency_rates")
+    suspend fun latestFetchedAt(): Long?
 }
 
 @Dao

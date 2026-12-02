@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import uz.dinova.app.AppContainer
+import uz.dinova.app.core.CurrencyMath
 import uz.dinova.app.core.Fmt
 import uz.dinova.app.core.LocalStrings
 import uz.dinova.app.core.toLocalDate
@@ -136,7 +137,7 @@ class CurrencyViewModel(private val c: AppContainer) : ViewModel() {
         fun convert(amount: Double, from: String, to: String, rates: List<CurrencyRateEntity>): Double? {
             val rf = rateOf(from, rates) ?: return null
             val rt = rateOf(to, rates) ?: return null
-            return amount * rf / rt
+            return CurrencyMath.convert(amount, rf, rt)
         }
     }
 }
@@ -232,7 +233,7 @@ fun CurrencyScreen() {
                                 CurrencyPicker(to, rates, Modifier.weight(1f)) { vm.to.value = it }
                             }
                             Spacer(Modifier.height(14.dp))
-                            val amt = amount.replace(" ", "").replace(',', '.').toDoubleOrNull()
+                            val amt = CurrencyMath.parseAmount(amount)
                             val result = amt?.let { CurrencyViewModel.convert(it, from, to, rates) }
                             Text(
                                 if (result != null) "${Fmt.smart(result)} $to" else "—",

@@ -1,38 +1,32 @@
 package uz.dinova.app.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,38 +35,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
-import uz.dinova.app.data.ClockMode
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlin.math.cos
-import kotlin.math.sin
-
-// =====================================================================
-//  DinovaClock — brendning imzo komponenti
-// =====================================================================
+import kotlin.math.abs
 
 /**
- * Soniyalik taymer. Ekran ko'rinmasa (STOPPED) to'xtaydi — fon rejimida quvvat sarflanmaydi.
+ * Haqiqiy tizim vaqti, har soniya boshida yangilanadi. Faqat ekran ko'rinib turganda (STARTED)
+ * ishlaydi — ilova fonda bo'lsa taymer to'xtaydi.
  */
 @Composable
 fun rememberClockTime(zone: ZoneId): State<ZonedDateTime> {
@@ -89,371 +88,366 @@ fun rememberClockTime(zone: ZoneId): State<ZonedDateTime> {
     return state
 }
 
-/**
- * Soniyalarni silliq (har soniyada ~0.4 s) animatsiya qiluvchi holat: kun boshidan soniyalar.
- * Qiymat faqat chizish bosqichida o'qiladi — qayta kompozitsiya bo'lmaydi (quvvat tejash).
- */
-@Composable
-private fun animatedSeconds(now: ZonedDateTime): State<Float> {
-    val target = now.toLocalTime().toSecondOfDay().toFloat()
-    val anim = remember { Animatable(target) }
-    LaunchedEffect(target) {
-        if (target < anim.value - 2f || target - anim.value > 5f) anim.snapTo(target)
-        else anim.animateTo(target, tween(420, easing = FastOutSlowInEasing))
-    }
-    return anim.asState()
-}
-
-/** Ingichka soniya chizig'i (faqat chizish bosqichida yangilanadi). */
-@Composable
-private fun SecondsLine(sec: State<Float>, modifier: Modifier, height: Dp, brush: Brush) {
-    val c = Dn.c
-    Canvas(modifier.height(height)) {
-        val h = size.height
-        drawLine(c.textMuted.copy(alpha = 0.18f), Offset(h / 2, h / 2), Offset(size.width - h / 2, h / 2), h, StrokeCap.Round)
-        val f = ((sec.value % 60f) / 60f).coerceIn(0f, 1f)
-        if (f > 0.005f) {
-            drawLine(brush, Offset(h / 2, h / 2), Offset(h / 2 + (size.width - h) * f, h / 2), h, StrokeCap.Round)
-        }
-    }
-}
-
-private fun hourText(now: ZonedDateTime, is24: Boolean): String {
-    val h = now.hour
-    return if (is24) "%02d".format(h) else "%d".format(if (h % 12 == 0) 12 else h % 12)
-}
-
-private fun ampm(now: ZonedDateTime, is24: Boolean): String = if (is24) "" else if (now.hour < 12) "AM" else "PM"
-
 /** "GMT+5 · Tashkent" */
 fun zoneLabel(zone: ZoneId, now: ZonedDateTime): String {
     val secs = now.offset.totalSeconds
     val h = secs / 3600
-    val m = kotlin.math.abs(secs % 3600) / 60
-    val off = "GMT" + (if (secs >= 0) "+" else "-") + kotlin.math.abs(h) + (if (m != 0) ":%02d".format(m) else "")
+    val m = abs(secs % 3600) / 60
+    val off = "GMT" + (if (secs >= 0) "+" else "-") + abs(h) + (if (m != 0) ":%02d".format(m) else "")
     val city = zone.id.substringAfterLast('/').replace('_', ' ')
     return "$off · $city"
 }
 
+// =====================================================================
+//  DinovaSignatureClock — yagona, doimiy imzo soati
+//  To'rtta metall flip plitka (HH:MM), havorang ikki nuqta, alohida soniya chizig'i,
+//  mahalliy sana, vaqt zonasi va pastda tog' ufqi. Bosilganda ko'rinish o'zgarmaydi.
+// =====================================================================
+
+private const val FLIP_MS = 640
+
 @Composable
-fun DinovaClock(
-    now: ZonedDateTime,
-    mode: ClockMode,
+fun DinovaSignatureClock(
+    nowState: State<ZonedDateTime>,
     is24: Boolean,
-    dateText: String,
-    zoneText: String,
+    dateText: (LocalDate) -> String,
     modifier: Modifier = Modifier,
     description: String = "",
-    maxDial: Dp = 250.dp,
-    onCycleMode: (() -> Unit)? = null,
+    maxTileWidth: Dp = 78.dp,
 ) {
     val c = Dn.c
-    val timeText = hourText(now, is24) + ":" + "%02d".format(now.minute) + ampm(now, is24).let { if (it.isEmpty()) "" else " $it" }
-    Column(
-        modifier
-            .fillMaxWidth()
-            .then(if (onCycleMode != null) Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = description, onClick = onCycleMode) else Modifier)
-            .semantics(mergeDescendants = true) { contentDescription = "$description: $timeText, $dateText" },
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        AnimatedContent(
-            targetState = mode,
-            transitionSpec = { (fadeIn(tween(380)) + scaleIn(tween(380), initialScale = 0.94f)) togetherWith fadeOut(tween(200)) },
-            label = "clockMode"
-        ) { m ->
-            when (m) {
-                ClockMode.HUD -> HudClock(now, is24, maxDial)
-                ClockMode.FLIP -> FlipClock(now, is24)
-                ClockMode.MINIMAL -> MinimalClock(now, is24)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(dateText, style = MaterialTheme.typography.titleSmall, color = c.text)
-        Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent))
-            Spacer(Modifier.width(6.dp))
-            Text(zoneText.uppercase(), style = HudLabel, color = c.textSecondary)
-        }
-        if (onCycleMode != null) {
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                ClockMode.values().forEach { m ->
-                    val w by animateDpAsState(if (m == mode) 16.dp else 5.dp, label = "dot")
-                    Box(
-                        Modifier
-                            .size(width = w, height = 5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (m == mode) c.accent else c.textMuted.copy(alpha = 0.4f))
-                    )
-                }
-            }
+    val reduced = Dn.reducedMotion
+    val shape = RoundedCornerShape(28.dp)
+
+    // Raqamlar faqat o'zgarganda qayta kompozitsiya qilinadi (daqiqada bir marta)
+    val hourText by remember(is24) {
+        derivedStateOf {
+            val h = nowState.value.hour
+            val shown = if (is24) h else (if (h % 12 == 0) 12 else h % 12)
+            "%02d".format(shown)
         }
     }
-}
+    val minuteText by remember { derivedStateOf { "%02d".format(nowState.value.minute) } }
+    val date by remember { derivedStateOf { nowState.value.toLocalDate() } }
+    val zoneText by remember { derivedStateOf { zoneLabel(nowState.value.zone, nowState.value) } }
+    val amPm by remember(is24) { derivedStateOf { if (is24) null else if (nowState.value.hour < 12) "AM" else "PM" } }
+    val dateLabel = dateText(date)
 
-// ---------------------------------------------------------------------
-//  1) HUD: aylana interfeys, 60 ta belgi, animatsiyali soniya yoyi
-// ---------------------------------------------------------------------
-
-@Composable
-private fun HudClock(now: ZonedDateTime, is24: Boolean, maxDial: Dp) {
-    val c = Dn.c
-    val secState = animatedSeconds(now)
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val d = if (maxWidth < maxDial) maxWidth else maxDial
-        Box(Modifier.size(d), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val center = this.center
-                val r = size.minDimension / 2f
-                val secInMin = (secState.value % 60f)
-                val frac = secInMin / 60f
-
-                // Ichki yorug'lik
-                drawCircle(
-                    Brush.radialGradient(listOf(c.primary.copy(alpha = if (c.isDark) 0.22f else 0.10f), Color.Transparent), center, r * 0.85f),
-                    r * 0.85f, center
-                )
-                // Tashqi halqa
-                drawCircle(c.accent.copy(alpha = 0.16f), r - 1.dp.toPx(), center, style = Stroke(1.dp.toPx()))
-
-                // 60 ta belgi
-                val outer = r - 7.dp.toPx()
-                val current = secInMin.toInt()
-                for (i in 0 until 60) {
-                    val major = i % 5 == 0
-                    val len = when {
-                        i == current -> 13.dp.toPx()
-                        major -> 10.dp.toPx()
-                        else -> 5.dp.toPx()
-                    }
-                    val a = Math.toRadians((i * 6 - 90).toDouble())
-                    val ca = cos(a).toFloat()
-                    val sa = sin(a).toFloat()
-                    val color = when {
-                        i == current -> c.accent
-                        i < current -> c.accent.copy(alpha = if (major) 0.75f else 0.45f)
-                        else -> c.textMuted.copy(alpha = if (major) 0.45f else 0.22f)
-                    }
-                    drawLine(
-                        color,
-                        Offset(center.x + ca * outer, center.y + sa * outer),
-                        Offset(center.x + ca * (outer - len), center.y + sa * (outer - len)),
-                        strokeWidth = (if (major || i == current) 2.dp else 1.2.dp).toPx(),
-                        cap = StrokeCap.Round
-                    )
-                }
-
-                // Soniya yoyi (dumi xiralashib boradi)
-                val arcR = r - 25.dp.toPx()
-                val arcTopLeft = Offset(center.x - arcR, center.y - arcR)
-                val arcSize = Size(arcR * 2, arcR * 2)
-                drawCircle(c.textMuted.copy(alpha = 0.10f), arcR, center, style = Stroke(2.dp.toPx()))
-                if (frac > 0.001f) {
-                    rotate(-90f, center) {
-                        drawArc(
-                            brush = Brush.sweepGradient(
-                                0f to c.accent.copy(alpha = 0.0f),
-                                (frac * 0.999f) to c.accent,
-                                1f to c.accent.copy(alpha = 0.0f),
-                                center = center
-                            ),
-                            startAngle = 0f, sweepAngle = frac * 360f, useCenter = false,
-                            topLeft = arcTopLeft, size = arcSize,
-                            style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (c.isDark) {
+                    val r = 28.dp.toPx()
+                    listOf(2f to 0.22f, 5f to 0.11f, 9f to 0.05f, 14f to 0.02f).forEach { (d0, a) ->
+                        val d = d0 * density
+                        drawRoundRect(
+                            c.accent.copy(alpha = a), Offset(-d, -d), Size(size.width + 2 * d, size.height + 2 * d),
+                            CornerRadius(r + d), style = Stroke(2.4f * density)
                         )
                     }
                 }
-                // Yoy boshi — yorqin nuqta
-                val ha = Math.toRadians((frac * 360f - 90f).toDouble())
-                val head = Offset(center.x + cos(ha).toFloat() * arcR, center.y + sin(ha).toFloat() * arcR)
-                drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.55f), Color.Transparent), head, 10.dp.toPx()), 10.dp.toPx(), head)
-                drawCircle(Color.White, 2.6.dp.toPx(), head)
-
-                // Daqiqa progressi (ichki kobalt halqa)
-                val minR = r - 38.dp.toPx()
-                val minFrac = (now.minute + secInMin / 60f) / 60f
-                drawCircle(c.elevated.copy(alpha = if (c.isDark) 0.9f else 1f), minR, center, style = Stroke(4.dp.toPx()))
-                drawArc(
-                    color = c.primary,
-                    startAngle = -90f, sweepAngle = 360f * minFrac, useCenter = false,
-                    topLeft = Offset(center.x - minR, center.y - minR), size = Size(minR * 2, minR * 2),
-                    style = Stroke(4.dp.toPx(), cap = StrokeCap.Round)
-                )
-                // 12 ta soat nuqtasi
-                val hr = minR - 9.dp.toPx()
-                for (i in 0 until 12) {
-                    val a = Math.toRadians((i * 30 - 90).toDouble())
-                    val p = Offset(center.x + cos(a).toFloat() * hr, center.y + sin(a).toFloat() * hr)
-                    val active = i == now.hour % 12
-                    drawCircle(if (active) c.accent else c.textMuted.copy(alpha = 0.35f), if (active) 2.4.dp.toPx() else 1.4.dp.toPx(), p)
-                }
             }
-            // Markaz: katta raqamli vaqt
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    hourText(now, is24) + ":" + "%02d".format(now.minute),
-                    style = TextStyle(
-                        fontSize = (d.value * 0.19f).sp,
-                        fontWeight = FontWeight.Light,
-                        letterSpacing = (-1).sp,
-                        fontFeatureSettings = TABULAR,
-                        color = c.text
-                    )
+            .clip(shape)
+            .background(
+                if (c.isDark) Brush.verticalGradient(listOf(Color(0xFF0A2238), Color(0xFF071A2E), Color(0xFF051425)))
+                else Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFEAF3FB)))
+            )
+            .border(1.4.dp, c.glowBorder, shape)
+            .clearAndSetSemantics { contentDescription = "$description ${hourText}:${minuteText}${amPm?.let { " $it" } ?: ""}, $dateLabel" }
+    ) {
+        MountainHorizon(Modifier.matchParentSize())
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 58.dp)) {
+            val colonW = 26.dp
+            val pairGap = 8.dp
+            val tileW = min((maxWidth - colonW - pairGap * 2) / 4, maxTileWidth)
+            val tileH = tileW * 1.36f
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                val measurer = rememberTextMeasurer(cacheSize = 16)
+                val digitStyle = TextStyle(
+                    fontFamily = Montserrat,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (tileH * 0.66f).toSp() },
+                    fontFeatureSettings = TABULAR,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "%02d".format(now.second),
-                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp, fontFeatureSettings = TABULAR, color = c.accent)
-                    )
-                    val ap = ampm(now, is24)
-                    if (ap.isNotEmpty()) {
-                        Spacer(Modifier.width(6.dp))
-                        Text(ap, style = HudLabel, color = c.textSecondary)
-                    }
+                    FlipTile(hourText[0], tileW, tileH, measurer, digitStyle, reduced)
+                    Spacer(Modifier.width(pairGap))
+                    FlipTile(hourText[1], tileW, tileH, measurer, digitStyle, reduced)
+                    ClockColon(Modifier.width(colonW).height(tileH))
+                    FlipTile(minuteText[0], tileW, tileH, measurer, digitStyle, reduced)
+                    Spacer(Modifier.width(pairGap))
+                    FlipTile(minuteText[1], tileW, tileH, measurer, digitStyle, reduced)
+                }
+                Spacer(Modifier.height(16.dp))
+                SecondsIndicator(nowState, amPm, Modifier.width(tileW * 4 + colonW + pairGap * 2), reduced)
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.CalendarToday, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(dateLabel, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), color = c.text, maxLines = 1)
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(zoneText.uppercase(), style = HudLabel.copy(letterSpacing = 1.sp), color = c.accent, maxLines = 1)
                 }
             }
         }
     }
 }
 
-// ---------------------------------------------------------------------
-//  2) FLIP: varaqlanuvchi raqamlar
-// ---------------------------------------------------------------------
-
+/** Ikki nuqta: kichik havorang, yumshoq nur bilan (doimiy animatsiyasiz). */
 @Composable
-private fun FlipClock(now: ZonedDateTime, is24: Boolean) {
+private fun ClockColon(modifier: Modifier) {
     val c = Dn.c
-    val sec = animatedSeconds(now)
-    val h = hourText(now, is24).padStart(2, '0')
-    val m = "%02d".format(now.minute)
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-        val colon = 18.dp
-        val gap = 6.dp
-        val cardW = ((maxWidth - colon - gap * 4) / 4).coerceAtMost(70.dp)
-        val cardH = cardW * 1.42f
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                FlipDigit(h[0], cardW, cardH)
-                FlipDigit(h[1], cardW, cardH)
-                Column(Modifier.width(colon), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val on = now.second % 2 == 0
-                    repeat(2) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) c.accent else c.accent.copy(alpha = 0.35f)))
-                    }
-                }
-                FlipDigit(m[0], cardW, cardH)
-                FlipDigit(m[1], cardW, cardH)
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SecondsLine(sec, Modifier.width(cardW * 3), 3.dp, c.gradient)
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    "%02d".format(now.second) + ampm(now, is24).let { if (it.isEmpty()) "" else " $it" },
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, fontFeatureSettings = TABULAR, color = c.accent)
-                )
+    Box(
+        modifier.drawBehind {
+            val r = 3.6.dp.toPx()
+            val dy = 12.dp.toPx()
+            listOf(-dy, dy).forEach { o ->
+                val p = Offset(size.width / 2, size.height / 2 + o)
+                drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.45f), Color.Transparent), p, r * 3.2f), r * 3.2f, p)
+                drawCircle(c.accent, r, p)
             }
         }
-    }
+    )
 }
 
+/** Soniya chizig'i va raqami. Chiziq faqat chizish bosqichida o'qiladi (qayta kompozitsiyasiz). */
 @Composable
-private fun FlipDigit(digit: Char, width: Dp, height: Dp) {
+private fun SecondsIndicator(nowState: State<ZonedDateTime>, amPm: String?, modifier: Modifier, reduced: Boolean) {
     val c = Dn.c
-    var current by remember { mutableStateOf(digit) }
-    var previous by remember { mutableStateOf(digit) }
-    val rot = remember { Animatable(180f) }
-    LaunchedEffect(digit) {
-        if (digit != current) {
-            previous = current
-            current = digit
-            rot.snapTo(0f)
-            rot.animateTo(180f, tween(560, easing = FastOutSlowInEasing))
-        }
+    val second by remember { derivedStateOf { nowState.value.second } }
+    val anim = remember { Animatable(second.toFloat()) }
+    LaunchedEffect(second) {
+        val target = second.toFloat()
+        if (reduced || target < anim.value) anim.snapTo(target)
+        else anim.animateTo(target, tween(350))
     }
-    val r = rot.value
-    val fontSize = (height.value * 0.62f).sp
-    Box(Modifier.size(width, height)) {
-        FlipHalf(current, top = true, width, height, fontSize)
-        FlipHalf(if (r < 90f) previous else current, top = false, width, height, fontSize)
-        if (r < 180f) {
-            if (r <= 90f) {
-                FlipHalf(previous, top = true, width, height, fontSize, Modifier.graphicsLayer {
-                    rotationX = -r
-                    transformOrigin = TransformOrigin(0.5f, 1f)
-                    cameraDistance = 14f * density
-                })
-            } else {
-                FlipHalf(current, top = false, width, height, fontSize, Modifier.graphicsLayer {
-                    rotationX = 180f - r
-                    transformOrigin = TransformOrigin(0.5f, 0f)
-                    cameraDistance = 14f * density
-                })
-            }
-        }
-        // Markaziy kesik chizig'i
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
-                .offset(y = height / 2 - 0.75.dp)
-                .size(width, 1.5.dp)
-                .background(c.bg.copy(alpha = 0.9f))
+                .weight(1f)
+                .height(10.dp)
+                .drawBehind {
+                    val y = size.height / 2
+                    val sw = 3.dp.toPx()
+                    drawLine(
+                        (if (c.isDark) Color.White else c.primary).copy(alpha = if (c.isDark) 0.10f else 0.12f),
+                        Offset(sw, y), Offset(size.width - sw, y), sw, StrokeCap.Round
+                    )
+                    val frac = ((anim.value + 1f) / 60f).coerceIn(0f, 1f)
+                    val end = sw + (size.width - 2 * sw) * frac
+                    drawLine(c.accent.copy(alpha = 0.25f), Offset(sw, y), Offset(end, y), sw * 3f, StrokeCap.Round)
+                    drawLine(Brush.horizontalGradient(listOf(c.primary, c.accent), startX = 0f, endX = end), Offset(sw, y), Offset(end, y), sw, StrokeCap.Round)
+                }
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            "%02d".format(second),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = TABULAR),
+            color = c.accent,
+        )
+        if (amPm != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(amPm, style = HudLabel, color = c.textSecondary)
+        }
+    }
+}
+
+/** Bitta mexanik flip plitka. Aylanish faqat graphicsLayer'da — kompozitsiya qayta ishlamaydi. */
+@Composable
+private fun FlipTile(
+    value: Char,
+    w: Dp,
+    h: Dp,
+    measurer: TextMeasurer,
+    style: TextStyle,
+    reduced: Boolean,
+) {
+    val c = Dn.c
+    var current by remember { mutableStateOf(value) }
+    var previous by remember { mutableStateOf(value) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(value) {
+        if (value != current) {
+            previous = current
+            current = value
+            if (reduced) progress.snapTo(1f)
+            else {
+                progress.snapTo(0f)
+                progress.animateTo(1f, tween(FLIP_MS, easing = FastOutSlowInEasing))
+            }
+        }
+    }
+    val shape = RoundedCornerShape(w * 0.16f)
+    Box(
+        Modifier
+            .size(w, h)
+            .drawBehind {
+                // Plitka ostidagi soya
+                drawRoundRect(
+                    Color.Black.copy(alpha = if (c.isDark) 0.45f else 0.18f),
+                    topLeft = Offset(0f, 3.dp.toPx()), size = size,
+                    cornerRadius = CornerRadius((w * 0.16f).toPx())
+                )
+            }
+            .clip(shape)
+            .drawWithContent {
+                drawContent()
+                // Mexanik bo'linish chizig'i va yon "ilmoqlar"
+                val y = size.height / 2
+                drawLine(Color(0xFF01060C), Offset(0f, y), Offset(size.width, y), 2.2.dp.toPx())
+                drawLine(Color.White.copy(alpha = 0.07f), Offset(0f, y + 1.6.dp.toPx()), Offset(size.width, y + 1.6.dp.toPx()), 0.8.dp.toPx())
+                val nw = 2.6.dp.toPx()
+                val nh = 7.dp.toPx()
+                drawRoundRect(Color(0xFF01060C), Offset(0f, y - nh / 2), Size(nw, nh), CornerRadius(nw / 2))
+                drawRoundRect(Color(0xFF01060C), Offset(size.width - nw, y - nh / 2), Size(nw, nh), CornerRadius(nw / 2))
+            }
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), c.borderBlue.copy(alpha = 0.45f))), shape)
+    ) {
+        // 1) Yuqori statik yarim — yangi raqam
+        TileHalf(current, top = true, w, h, measurer, style, Modifier)
+        // 2) Pastki statik yarim — eski raqam (yangisi ustidan aylanib tushadi)
+        TileHalf(previous, top = false, w, h, measurer, style, Modifier.padding(top = h / 2))
+        // 3) Yuqori qanot: eski raqamning yuqori yarmi pastga buriladi (0° → -90°)
+        TileHalf(
+            previous, top = true, w, h, measurer, style,
+            Modifier.graphicsLayer {
+                val p = progress.value
+                alpha = if (p < 0.5f) 1f else 0f
+                transformOrigin = TransformOrigin(0.5f, 1f)
+                rotationX = -180f * p.coerceAtMost(0.5f)
+                cameraDistance = 14f * density
+            },
+            shade = { (progress.value * 2f).coerceIn(0f, 1f) }
+        )
+        // 4) Pastki qanot: yangi raqamning pastki yarmi yuqoridan tushadi (90° → 0°)
+        TileHalf(
+            current, top = false, w, h, measurer, style,
+            Modifier
+                .padding(top = h / 2)
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = if (p >= 0.5f) 1f else 0f
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                    rotationX = 180f * (1f - p).coerceAtMost(0.5f)
+                    cameraDistance = 14f * density
+                },
+            shade = { ((1f - progress.value) * 2f).coerceIn(0f, 1f) }
         )
     }
 }
 
+/** Plitkaning yarmi: metall sirt, shisha aksi va raqamning tegishli yarmi. */
 @Composable
-private fun FlipHalf(digit: Char, top: Boolean, width: Dp, height: Dp, fontSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+private fun TileHalf(
+    ch: Char,
+    top: Boolean,
+    w: Dp,
+    h: Dp,
+    measurer: TextMeasurer,
+    style: TextStyle,
+    modifier: Modifier,
+    shade: (() -> Float)? = null,
+) {
     val c = Dn.c
-    val radius = 10.dp
-    val shape = if (top) RoundedCornerShape(topStart = radius, topEnd = radius) else RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
     Box(
         modifier
-            .offset(y = if (top) 0.dp else height / 2)
-            .size(width, height / 2)
-            .clip(shape)
-            .background(if (top) c.elevated else c.card)
-            .then(if (c.isDark) Modifier.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (top) 0.05f else 0.0f), Color.Transparent))) else Modifier)
+            .size(w, h / 2)
             .clipToBounds()
-    ) {
-        Box(
-            Modifier
-                .requiredSize(width, height)
-                .offset(y = if (top) height / 4 else -height / 4),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                digit.toString(),
-                style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.Medium, fontFeatureSettings = TABULAR, color = c.text)
-            )
-        }
-    }
+            .drawWithCache {
+                val layout: TextLayoutResult = measurer.measure(ch.toString(), style)
+                val fullH = size.height * 2
+                val fontPx = style.fontSize.toPx()
+                // Raqamni vizual markazlash: Montserrat raqam balandligi ≈ 0.70 em
+                val baseline = fullH / 2 + fontPx * 0.35f
+                val tl = Offset((size.width - layout.size.width) / 2f, baseline - layout.firstBaseline - if (top) 0f else size.height)
+                val metal = if (top) Brush.verticalGradient(listOf(c.metalTop, Color(0xFF13243A)))
+                else Brush.verticalGradient(listOf(Color(0xFF0E1C2F), c.metalBottom))
+                val glare = Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.02f), Color.Transparent),
+                    start = Offset(0f, 0f), end = Offset(size.width, size.height * 1.4f)
+                )
+                val digitBrush = Brush.verticalGradient(
+                    listOf(Color.White, Color(0xFFD5E2F0)),
+                    startY = tl.y + layout.firstBaseline - fontPx * 0.7f, endY = tl.y + layout.firstBaseline
+                )
+                onDrawBehind {
+                    drawRect(metal)
+                    if (top) drawRect(glare)
+                    drawText(layout, brush = digitBrush, topLeft = tl)
+                    val s = shade?.invoke() ?: 0f
+                    if (s > 0f) drawRect(Color.Black.copy(alpha = 0.45f * s))
+                }
+            }
+    )
 }
 
-// ---------------------------------------------------------------------
-//  3) MINIMAL: katta ingichka raqamlar va soniya chizig'i
-// ---------------------------------------------------------------------
-
+/** Tog' ufqi: uch qatlamli silueta, o'rtada ko'tarilayotgan havorang nur. Bir marta chiziladi. */
 @Composable
-private fun MinimalClock(now: ZonedDateTime, is24: Boolean) {
+private fun MountainHorizon(modifier: Modifier) {
     val c = Dn.c
-    val sec = animatedSeconds(now)
-    Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(
-                hourText(now, is24) + ":" + "%02d".format(now.minute),
-                style = TextStyle(fontSize = 76.sp, fontWeight = FontWeight.Thin, letterSpacing = (-2).sp, fontFeatureSettings = TABULAR, color = c.text)
-            )
-            Column(Modifier.padding(top = 14.dp, start = 6.dp)) {
-                Text(
-                    "%02d".format(now.second),
-                    style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = TABULAR, color = c.accent)
+    Box(
+        modifier
+            .graphicsLayer()
+            .drawWithCache {
+                val w = size.width
+                val h = size.height
+                val base = h
+                val band = minOf(h * 0.30f, 92.dp.toPx())
+                fun ridge(points: List<Pair<Float, Float>>): Path = Path().apply {
+                    moveTo(0f, base)
+                    points.forEach { (fx, fy) -> lineTo(w * fx, base - band * fy) }
+                    lineTo(w, base); close()
+                }
+                val far = ridge(
+                    listOf(0f to 0.42f, 0.06f to 0.55f, 0.12f to 0.48f, 0.19f to 0.72f, 0.25f to 0.60f, 0.31f to 0.66f, 0.38f to 0.46f,
+                        0.45f to 0.38f, 0.52f to 0.34f, 0.60f to 0.44f, 0.67f to 0.62f, 0.73f to 0.80f, 0.78f to 0.64f, 0.85f to 0.70f,
+                        0.91f to 0.52f, 1f to 0.58f)
                 )
-                val ap = ampm(now, is24)
-                if (ap.isNotEmpty()) Text(ap, style = HudLabel, color = c.textSecondary)
+                val farEdge = Path().apply {
+                    val pts = listOf(0f to 0.42f, 0.06f to 0.55f, 0.12f to 0.48f, 0.19f to 0.72f, 0.25f to 0.60f, 0.31f to 0.66f, 0.38f to 0.46f,
+                        0.45f to 0.38f, 0.52f to 0.34f, 0.60f to 0.44f, 0.67f to 0.62f, 0.73f to 0.80f, 0.78f to 0.64f, 0.85f to 0.70f,
+                        0.91f to 0.52f, 1f to 0.58f)
+                    pts.forEachIndexed { i, (fx, fy) -> if (i == 0) moveTo(w * fx, base - band * fy) else lineTo(w * fx, base - band * fy) }
+                }
+                val mid = ridge(
+                    listOf(0f to 0.30f, 0.08f to 0.44f, 0.15f to 0.36f, 0.22f to 0.50f, 0.30f to 0.34f, 0.38f to 0.22f, 0.45f to 0.12f,
+                        0.55f to 0.12f, 0.62f to 0.24f, 0.70f to 0.40f, 0.78f to 0.32f, 0.86f to 0.48f, 0.93f to 0.36f, 1f to 0.42f)
+                )
+                val near = ridge(
+                    listOf(0f to 0.20f, 0.10f to 0.26f, 0.20f to 0.16f, 0.32f to 0.10f, 0.42f to 0.04f, 0.58f to 0.04f, 0.68f to 0.12f,
+                        0.80f to 0.20f, 0.90f to 0.14f, 1f to 0.24f)
+                )
+                val sunC = Offset(w * 0.5f, base - band * 0.06f)
+                val sunR = band * 0.30f
+                val dark = c.isDark
+                onDrawBehind {
+                    // Ufq nuri
+                    drawCircle(
+                        Brush.radialGradient(listOf(c.accent.copy(alpha = if (dark) 0.42f else 0.25f), Color.Transparent), sunC, w * 0.34f),
+                        w * 0.34f, sunC
+                    )
+                    drawPath(far, if (dark) Color(0xFF123A62).copy(alpha = 0.75f) else Color(0xFFC7DDF1))
+                    drawPath(farEdge, (if (dark) Color(0xFF6FB6F0) else Color.White).copy(alpha = if (dark) 0.30f else 0.9f), style = Stroke(1.dp.toPx()))
+                    // Ko'tarilayotgan "quyosh"
+                    drawCircle(Brush.radialGradient(listOf(Color.White, c.accent, c.accent.copy(alpha = 0f)), sunC, sunR * 1.6f), sunR * 1.6f, sunC)
+                    drawPath(mid, if (dark) Color(0xFF0B2846) else Color(0xFFAFCDE8))
+                    drawPath(near, if (dark) Color(0xFF06182B) else Color(0xFF94BCE0))
+                    // Tuman
+                    drawRect(
+                        Brush.verticalGradient(listOf(Color.Transparent, (if (dark) c.accent else Color.White).copy(alpha = if (dark) 0.06f else 0.3f), Color.Transparent), startY = base - band * 0.5f, endY = base),
+                        topLeft = Offset(0f, base - band * 0.5f), size = Size(w, band * 0.5f)
+                    )
+                    // Ufq chizig'idagi nozik nur
+                    drawLine(
+                        Brush.horizontalGradient(listOf(Color.Transparent, c.accent.copy(alpha = 0.8f), Color.Transparent), startX = w * 0.25f, endX = w * 0.75f),
+                        Offset(w * 0.25f, base - 1.dp.toPx()), Offset(w * 0.75f, base - 1.dp.toPx()), 1.5.dp.toPx()
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(6.dp))
-        SecondsLine(sec, Modifier.width(180.dp), 2.dp, androidx.compose.ui.graphics.SolidColor(c.accent))
-    }
+    )
 }

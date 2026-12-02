@@ -95,7 +95,6 @@ import uz.dinova.app.core.COMMON_ZONES
 import uz.dinova.app.core.LocalStrings
 import uz.dinova.app.core.Strings
 import uz.dinova.app.data.AppSettings
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.SoundMode
 import uz.dinova.app.data.ThemeMode
 import uz.dinova.app.notify.WorkScheduler
@@ -217,7 +216,6 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                     SettingRow(Icons.Rounded.Person, s.yourName, st.userName.ifBlank { s.notSet }, c.primary) { dialog = "name" }
                     SettingRow(Icons.Rounded.Language, s.language, s.languageName(st.language), c.accent) { dialog = "language" }
                     SettingRow(Icons.Rounded.DarkMode, s.theme, s.themeName(st.theme), c.primary) { dialog = "theme" }
-                    SettingRow(Icons.Rounded.Schedule, s.clockStyle, s.clockModeName(st.clockMode), c.accent) { dialog = "clock" }
                 }
             }
 
@@ -291,7 +289,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                     SettingSwitch(Icons.Rounded.Schedule, s.format24h, if (st.use24h) "14:30" else "2:30 PM", c.accent, st.use24h) { on ->
                         vm.update { it.copy(use24h = on) }
                     }
-                    SettingRow(Icons.Rounded.Public, s.timezone, st.timezone, c.success) { dialog = "zone" }
+                    SettingRow(Icons.Rounded.Public, s.timezone, st.timezone, c.accent) { dialog = "zone" }
                     SettingRow(Icons.Rounded.CalendarToday, s.weekStart, if (st.weekStartsMonday) s.monday else s.sunday, c.primary) {
                         vm.update { it.copy(weekStartsMonday = !it.weekStartsMonday) }
                     }
@@ -315,10 +313,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionData) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingRow(Icons.Rounded.CloudUpload, s.backup, s.backupHint, c.success) {
+                    SettingRow(Icons.Rounded.CloudUpload, s.backup, s.backupHint, c.accent) {
                         exportLauncher.launch("dinova-backup-${java.time.LocalDate.now()}.json")
                     }
-                    SettingRow(Icons.Rounded.CloudDownload, s.restore, s.restoreHint, c.warning) {
+                    SettingRow(Icons.Rounded.CloudDownload, s.restore, s.restoreHint, c.primary) {
                         importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }
                 }
@@ -362,14 +360,6 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             label = { s.themeName(it) },
             onDismiss = { dialog = null },
             onPick = { m -> vm.update { it.copy(theme = m) } }
-        )
-        "clock" -> ChoiceDialog(
-            title = s.clockStyle,
-            options = ClockMode.values().toList(),
-            selected = st.clockMode,
-            label = { s.clockModeName(it) },
-            onDismiss = { dialog = null },
-            onPick = { m -> vm.update { it.copy(clockMode = m) } }
         )
         "zone" -> {
             val device = ZoneId.systemDefault().id

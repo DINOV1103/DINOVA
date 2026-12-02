@@ -1,6 +1,5 @@
 package uz.dinova.app.core
 
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -104,12 +103,16 @@ object RuStrings : Strings {
     override val noNextTaskHint = "Добавьте задачу со временем — DINOVA начнёт обратный отсчёт."
     override val startsIn = "До начала"
     override val todayTimeline = "План на сегодня"
-    override val clockStyle = "Вид часов"
-    override fun clockModeName(m: ClockMode) = when (m) {
-        ClockMode.HUD -> "HUD-кольцо"
-        ClockMode.FLIP -> "Перекидные"
-        ClockMode.MINIMAL -> "Минимал"
-    }
+    override val currentTime = "Текущее время"
+    override val profile = "Профиль"
+    override val profileSubtitle = "Имя, результаты и ссылки"
+    override val profileResults = "Результаты"
+    override val focusTotal = "Всего фокуса"
+    override val saved = "Сохранено"
+    override val postpone = "Отложить"
+    override val cached = "Кэш"
+    override fun cachedAt(time: String) = "Кэш · $time"
+    override val missedReminder = "Пропущенное напоминание"
 
     override val newTask = "Новая задача"
     override val editTask = "Редактировать задачу"
@@ -490,7 +493,7 @@ object RuStrings : Strings {
         else -> "Oʻzbekcha"
     }
     override fun themeName(m: ThemeMode) = when (m) {
-        ThemeMode.DARK -> "Тёмная (неон)"
+        ThemeMode.DARK -> "Тёмная"
         ThemeMode.LIGHT -> "Светлая"
         ThemeMode.SYSTEM -> "Как в системе"
     }

@@ -1,6 +1,5 @@
 package uz.dinova.app.core
 
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -95,12 +94,16 @@ object UzStrings : Strings {
     override val noNextTaskHint = "Vaqt belgilab vazifa qoʻshing — DINOVA ortga sanaydi."
     override val startsIn = "Boshlanishiga"
     override val todayTimeline = "Bugungi reja"
-    override val clockStyle = "Soat koʻrinishi"
-    override fun clockModeName(m: ClockMode) = when (m) {
-        ClockMode.HUD -> "HUD halqa"
-        ClockMode.FLIP -> "Varaqlanuvchi"
-        ClockMode.MINIMAL -> "Minimal"
-    }
+    override val currentTime = "Joriy vaqt"
+    override val profile = "Profil"
+    override val profileSubtitle = "Ism, natijalar va havolalar"
+    override val profileResults = "Natijalar"
+    override val focusTotal = "Jami fokus"
+    override val saved = "Saqlandi"
+    override val postpone = "Kechiktirish"
+    override val cached = "Kesh"
+    override fun cachedAt(time: String) = "Kesh · $time"
+    override val missedReminder = "Oʻtkazib yuborilgan eslatma"
 
     // ---- Vazifalar ----
     override val newTask = "Yangi vazifa"
@@ -504,7 +507,7 @@ object UzStrings : Strings {
         else -> "Oʻzbekcha"
     }
     override fun themeName(m: ThemeMode) = when (m) {
-        ThemeMode.DARK -> "Tungi (neon)"
+        ThemeMode.DARK -> "Tungi"
         ThemeMode.LIGHT -> "Kunduzgi"
         ThemeMode.SYSTEM -> "Tizim boʻyicha"
     }

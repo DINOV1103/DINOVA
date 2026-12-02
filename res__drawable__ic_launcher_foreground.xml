@@ -1,89 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DINOVA: geometrik "D", orbital halqa va yulduz. Viewport 108 (adaptive icon), xavfsiz zona r=33 -->
+<!-- DINOVA 3.0 belgisi: flip-soat plitkasi kabi ikkiga bo'lingan geometrik "D".
+     Viewport 108 (adaptive icon). Belgi 48 birlik balandlikda, xavfsiz zona (r=33) ichida. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Orbita: orqa yarmi (D ortida) -->
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="-28">
-        <path
-            android:fillColor="#00000000"
-            android:pathData="M23,54 A31,11 0 0,1 85,54"
-            android:strokeWidth="2.4"
-            android:strokeLineCap="round">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:endColor="#662563EB"
-                    android:endX="85"
-                    android:endY="54"
-                    android:startColor="#6600C8FF"
-                    android:startX="23"
-                    android:startY="54"
-                    android:type="linear" />
-            </aapt:attr>
-        </path>
-    </group>
-
-    <!-- Geometrik D (gradient) -->
     <path
-        android:fillType="evenOdd"
-        android:pathData="M36,33 L51,33 A21,21 0 0,1 51,75 L36,75 Z M43,40 L50,40 A14,14 0 0,1 50,68 L43,68 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endColor="#FF00C8FF"
-                android:endX="72"
-                android:endY="75"
-                android:startColor="#FF2563EB"
-                android:startX="36"
-                android:startY="33"
-                android:type="linear" />
-        </aapt:attr>
-    </path>
-
-    <!-- Orbita: old yarmi (D ustida) -->
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="-28">
-        <path
-            android:fillColor="#00000000"
-            android:pathData="M85,54 A31,11 0 0,1 23,54"
-            android:strokeWidth="2.6"
-            android:strokeLineCap="round">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:endColor="#FF2563EB"
-                    android:endX="23"
-                    android:endY="54"
-                    android:startColor="#FF00C8FF"
-                    android:startX="85"
-                    android:startY="54"
-                    android:type="linear" />
-            </aapt:attr>
-        </path>
-    </group>
-
-    <!-- Yulduz nuri -->
-    <path android:pathData="M69,32 A7,7 0 1,0 83,32 A7,7 0 1,0 69,32 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:centerX="76"
-                android:centerY="32"
-                android:endColor="#0000C8FF"
-                android:gradientRadius="7"
-                android:startColor="#9900C8FF"
-                android:type="radial" />
-        </aapt:attr>
-    </path>
-
-    <!-- Yulduz -->
+        android:fillColor="#FF00C8FF"
+        android:pathData="M34.000,30.000 H48.400 A24.000,24.000 0 0 1 72.332,52.200 H62.687 A14.400,14.400 0 0 0 48.400,39.600 H43.600 V52.200 H34.000 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M76,27 Q76.7,31.3 81,32 Q76.7,32.7 76,37 Q75.3,32.7 71,32 Q75.3,31.3 76,27 Z" />
+        android:fillColor="#FF007BFF"
+        android:pathData="M34.000,55.800 H43.600 V68.400 H48.400 A14.400,14.400 0 0 0 62.687,55.800 H72.332 A24.000,24.000 0 0 1 48.400,78.000 H34.000 Z" />
 </vector>

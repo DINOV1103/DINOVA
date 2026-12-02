@@ -17,7 +17,7 @@ enum class DateKind { BIRTHDAY, IMPORTANT }
 
 /** Vazifa. Sana — epochDay, vaqt — kun boshidan daqiqalar (ilova vaqt zonasida). */
 @Serializable
-@Entity(tableName = "tasks", indices = [Index("dateEpochDay"), Index("remindAt")])
+@Entity(tableName = "tasks", indices = [Index("dateEpochDay"), Index("remindAt"), Index("seriesId")])
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
@@ -36,6 +36,8 @@ data class TaskEntity(
     val completedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val postponeCount: Int = 0,
+    /** Oxirgi marta eslatma ko'rsatilgan vaqt (DB v2). Takroriy bildirishnomalarning oldini oladi. */
+    val notifiedAt: Long? = null,
 )
 
 @Serializable

@@ -6,21 +6,34 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CurrencyExchange
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +54,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CurrencyExchange
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
@@ -63,9 +75,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -103,6 +112,7 @@ import uz.dinova.app.ui.screens.NotesScreen
 import uz.dinova.app.ui.screens.NotificationsScreen
 import uz.dinova.app.ui.screens.PomodoroScreen
 import uz.dinova.app.ui.screens.PrivacyScreen
+import uz.dinova.app.ui.screens.ProfileScreen
 import uz.dinova.app.ui.screens.SettingsScreen
 import uz.dinova.app.ui.screens.ShoppingScreen
 import uz.dinova.app.ui.screens.SpecialDatesScreen
@@ -125,7 +135,7 @@ sealed interface PendingAction {
     data class OpenRoute(val route: String) : PendingAction
 }
 
-private data class NavItem(val route: String, val icon: ImageVector, val label: String)
+private data class NavItem(val route: String, val icon: ImageVector, val selectedIcon: ImageVector, val label: String)
 
 @Composable
 fun DinovaRoot(pending: PendingAction?, onPendingConsumed: () -> Unit) {
@@ -171,14 +181,15 @@ fun DinovaRoot(pending: PendingAction?, onPendingConsumed: () -> Unit) {
             }
         }
     ) { padding ->
+        val reduced = Dn.reducedMotion
         NavHost(
             navController = nav,
             startDestination = Routes.HOME,
             modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
-            enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 10 } },
-            exitTransition = { fadeOut(tween(160)) },
-            popEnterTransition = { fadeIn(tween(220)) },
-            popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(240)) { it / 10 } },
+            enterTransition = { if (reduced) EnterTransition.None else fadeIn(tween(240)) + slideInHorizontally(tween(280)) { it / 12 } },
+            exitTransition = { if (reduced) ExitTransition.None else fadeOut(tween(180)) },
+            popEnterTransition = { if (reduced) EnterTransition.None else fadeIn(tween(240)) },
+            popExitTransition = { if (reduced) ExitTransition.None else fadeOut(tween(180)) + slideOutHorizontally(tween(260)) { it / 12 } },
         ) {
             val back: () -> Unit = { nav.popBackStack() }
             composable(Routes.HOME) {
@@ -187,7 +198,7 @@ fun DinovaRoot(pending: PendingAction?, onPendingConsumed: () -> Unit) {
                     onOpenTasks = { nav.navigate("tasks") },
                     onOpenWeather = { nav.switchTab(Routes.WEATHER) },
                     onOpenCurrency = { nav.switchTab(Routes.CURRENCY) },
-                    onOpenSettings = { nav.navigate("settings") },
+                    onOpenProfile = { nav.navigate("profile") },
                     openTaskId = openTaskId,
                     onOpenTaskConsumed = { openTaskId = null },
                 )
@@ -221,6 +232,13 @@ fun DinovaRoot(pending: PendingAction?, onPendingConsumed: () -> Unit) {
             composable("shopping") { Sub { ShoppingScreen(back) } }
             composable("alarms") { Sub { AlarmsScreen(back) } }
             composable("about") { Sub { AboutScreen(back) } }
+            composable("profile") {
+                Sub {
+                    ProfileScreen(back) { r ->
+                        if (r in Routes.BOTTOM) nav.switchTab(r) else nav.navigate(r)
+                    }
+                }
+            }
             composable("privacy") { Sub { PrivacyScreen(back) } }
         }
     }
@@ -250,79 +268,96 @@ private fun NavHostController.switchTab(route: String) {
 private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
+    val haptics = rememberHaptics()
+    val reduced = Dn.reducedMotion
     val items = listOf(
-        NavItem(Routes.HOME, Icons.Rounded.Home, s.navHome),
-        NavItem(Routes.CALENDAR, Icons.Rounded.CalendarToday, s.navCalendar),
-        NavItem(Routes.CURRENCY, Icons.Rounded.CurrencyExchange, s.navCurrency),
-        NavItem(Routes.WEATHER, Icons.Rounded.WbSunny, s.navWeather),
-        NavItem(Routes.MORE, Icons.Rounded.GridView, s.navMore),
+        NavItem(Routes.HOME, Icons.Outlined.Home, Icons.Rounded.Home, s.navHome),
+        NavItem(Routes.CALENDAR, Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth, s.navCalendar),
+        NavItem(Routes.CURRENCY, Icons.Outlined.CurrencyExchange, Icons.Rounded.CurrencyExchange, s.navCurrency),
+        NavItem(Routes.WEATHER, Icons.Outlined.WbSunny, Icons.Rounded.WbSunny, s.navWeather),
+        NavItem(Routes.MORE, Icons.Outlined.GridView, Icons.Rounded.GridView, s.navMore),
     )
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(20.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = c.primary.copy(alpha = 0.25f))
+                .drawBehind {
+                    if (c.isDark) {
+                        drawRoundRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, c.primary.copy(alpha = 0.18f))),
+                            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * 0.3f),
+                            size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.85f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx())
+                        )
+                    }
+                }
                 .clip(shape)
-                .background(if (c.isDark) c.card.copy(alpha = 0.97f) else c.card)
-                .border(1.dp, c.sheen, shape)
-                .padding(6.dp),
+                .background(if (c.isDark) Color(0xF2061A2E) else c.card.copy(alpha = 0.97f))
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (c.isDark) 0.05f else 0f), Color.Transparent)))
+                .border(1.dp, c.glassBorder, shape)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
                 val selected = current == item.route
-                val weight by animateFloatAsState(if (selected) 1.9f else 1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "w")
-                val iconScale by animateFloatAsState(if (selected) 1.08f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "s")
-                val pill = RoundedCornerShape(18.dp)
+                val weight by animateFloatAsState(
+                    if (selected) 1.8f else 1f,
+                    if (reduced) snap() else spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+                    label = "w"
+                )
+                val pill = RoundedCornerShape(22.dp)
                 Box(
                     Modifier
                         .weight(weight)
-                        .height(52.dp)
+                        .height(58.dp)
                         .clip(pill)
                         .then(
                             if (selected) Modifier
-                                .background(c.elevated)
-                                .border(1.dp, c.accent.copy(alpha = 0.35f), pill)
-                                .drawWithContent {
-                                    drawContent()
-                                    val w = size.width * 0.34f
-                                    drawLine(
-                                        c.accent,
-                                        androidx.compose.ui.geometry.Offset((size.width - w) / 2, 1.dp.toPx()),
-                                        androidx.compose.ui.geometry.Offset((size.width + w) / 2, 1.dp.toPx()),
-                                        2.dp.toPx(),
-                                        androidx.compose.ui.graphics.StrokeCap.Round
-                                    )
-                                }
+                                .background(
+                                    if (c.isDark) Brush.verticalGradient(listOf(Color(0xFF0B4A8C), Color(0xFF07305E)))
+                                    else Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.16f), c.primary.copy(alpha = 0.10f)))
+                                )
+                                .border(1.2.dp, Brush.verticalGradient(listOf(c.accent, c.primary.copy(alpha = 0.6f))), pill)
                             else Modifier
                         )
-                        .clickable(role = Role.Tab) { onSelect(item.route) },
+                        .selectable(selected = selected, role = Role.Tab) {
+                            if (!selected) haptics.tick()
+                            onSelect(item.route)
+                        }
+                        .semantics { contentDescription = item.label },
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            item.icon,
-                            contentDescription = item.label,
-                            tint = if (selected) c.accent else c.textSecondary,
-                            modifier = Modifier.size(22.dp).scale(iconScale)
-                        )
-                        AnimatedVisibility(
-                            visible = selected,
-                            enter = fadeIn() + expandHorizontally(),
-                            exit = fadeOut() + shrinkHorizontally()
-                        ) {
+                    if (selected) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
+                            Icon(item.selectedIcon, contentDescription = null, tint = if (c.isDark) Color(0xFF3AA0FF) else c.primary, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(7.dp))
                             Text(
                                 item.label,
                                 color = c.text,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.5.sp),
                                 maxLines = 1,
-                                modifier = Modifier.padding(start = 6.dp)
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(item.icon, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(23.dp))
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                item.label,
+                                color = c.textSecondary,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, letterSpacing = 0.sp),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -362,8 +397,8 @@ fun OnboardingScreen(settings: AppSettings, onFinish: (name: String, lang: Strin
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        DinovaLogo(size = 140.dp)
-        Text("DINOVA", style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = 8.sp), fontWeight = FontWeight.Bold, color = c.text)
+        DinovaLogo(size = 112.dp)
+        Text("DINOVA", style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = 7.sp), fontWeight = FontWeight.Bold, color = c.text)
         Text(s.slogan, style = MaterialTheme.typography.titleMedium, color = c.textSecondary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         GlassCard(Modifier.fillMaxWidth()) {

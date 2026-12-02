@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DINOVA lint sozlamalari. Repo'da "app.lint.xml", yig'ilganda app/lint.xml bo'ladi.
+  Faqat loyihaga taalluqli bo'lmagan tekshiruvlar o'chirilgan; qolganlari standart darajada.
+-->
+<lint>
+    <!-- Matnlar Kotlin'da (Strings.kt) lokalizatsiya qilinadi, strings.xml faqat app_name uchun -->
+    <issue id="MissingTranslation" severity="ignore" />
+    <!-- Kutubxona versiyalari ataylab qotirilgan (Compose BOM 2024.12, AGP 8.7) -->
+    <issue id="GradleDependency" severity="informational" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="informational" />
+    <!-- Ilova Google Play'da emas, to'g'ridan-to'g'ri APK sifatida tarqatiladi -->
+    <issue id="ExpiredTargetSdkVersion" severity="informational" />
+</lint>

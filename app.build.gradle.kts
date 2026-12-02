@@ -17,23 +17,14 @@ android {
         applicationId = "uz.dinova.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "3.0.0"
         vectorDrawables { useSupportLibrary = true }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    signingConfigs {
-        getByName("debug") {
-            // Doimiy kalit: har yangi APK eski versiya ustidan o'rnatiladi
-            val ks = rootProject.file("debug.keystore")
-            if (ks.exists()) {
-                storeFile = ks
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-            }
-        }
-    }
+    // Release APK bu yerda imzolanmaydi. Imzolash CI'da sign_release.sh orqali (kalitlar GitHub Secret
+    // bilan ochiladi): yangi kalit + APK Signature Scheme v3 "key rotation" — eski o'rnatmalar yangilanadi.
 
     buildTypes {
         release {
@@ -43,7 +34,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = null
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -61,8 +52,19 @@ android {
     }
 
     lint {
-        abortOnError = false
-        checkReleaseBuilds = false
+        // Release yig'ishda lint tekshiruvi yoqilgan; xatolar build'ni to'xtatadi.
+        checkReleaseBuilds = true
+        abortOnError = true
+        warningsAsErrors = false
+        lintConfig = file("lint.xml")
+        htmlReport = true
+        xmlReport = true
+        sarifReport = false
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        animationsDisabled = true
     }
 
     packaging {
@@ -70,6 +72,11 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+ksp {
+    // Room sxemasi build papkasiga eksport qilinadi (CI natijalariga ilova qilinadi)
+    arg("room.schemaLocation", layout.buildDirectory.dir("room-schemas").get().asFile.absolutePath)
 }
 
 kotlin {
@@ -100,7 +107,6 @@ dependencies {
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
@@ -120,5 +126,16 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // ---- Testlar (APK hajmiga ta'sir qilmaydi) ----
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

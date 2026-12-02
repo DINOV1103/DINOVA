@@ -40,10 +40,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val id = intent.getLongExtra(EXTRA_ID, -1L)
         launchAsync {
             when (intent.action) {
-                ACTION_TASK -> {
-                    val task = c.taskRepository.get(id)
-                    if (task != null && !task.completed) c.notifier.showTaskReminder(task)
-                }
+                ACTION_TASK -> c.taskRepository.onReminderFired(id)
                 ACTION_ALARM -> {
                     val alarm = c.alarmRepository.get(id)
                     if (alarm != null) {
@@ -93,6 +90,7 @@ class BootReceiver : BroadcastReceiver() {
         val c = context.container()
         launchAsync {
             c.taskRepository.rescheduleAll()
+            c.taskRepository.restoreMissed()
             c.alarmRepository.rescheduleAll()
             c.pomodoro.restore()
             WorkScheduler.ensure(context, c.settings.current())

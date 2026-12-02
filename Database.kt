@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -21,8 +23,8 @@ import androidx.room.TypeConverters
         CurrencyRateEntity::class,
         NotificationLogEntity::class,
     ],
-    version = 1,
-    exportSchema = false,
+    version = 2,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class DinovaDatabase : RoomDatabase() {
@@ -39,9 +41,28 @@ abstract class DinovaDatabase : RoomDatabase() {
     abstract fun notifications(): NotificationDao
 
     companion object {
+        const val NAME = "dinova.db"
+
+        /**
+         * v1 (DINOVA 1.0 / 2.0) → v2 (3.0): eslatma holati ustuni va seriya indeksi qo'shiladi.
+         * Hech qanday jadval o'chirilmaydi — foydalanuvchi ma'lumotlari to'liq saqlanadi.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `tasks` ADD COLUMN `notifiedAt` INTEGER")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_tasks_seriesId` ON `tasks` (`seriesId`)")
+            }
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_2)
+
+        /**
+         * Destruktiv migratsiya yo'q: noma'lum sxema o'zgarishi ma'lumotni o'chirish o'rniga xato beradi
+         * (va testlarda ushlanadi).
+         */
         fun build(context: Context): DinovaDatabase =
-            Room.databaseBuilder(context, DinovaDatabase::class.java, "dinova.db")
-                .fallbackToDestructiveMigration()
+            Room.databaseBuilder(context, DinovaDatabase::class.java, NAME)
+                .addMigrations(*MIGRATIONS)
                 .build()
     }
 }

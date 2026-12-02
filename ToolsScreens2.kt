@@ -319,8 +319,8 @@ fun PomodoroScreen(onBack: () -> Unit) {
     val progress = if (total > 0) 1f - remaining.toFloat() / total else 0f
     val phaseColor = when (state.phase) {
         PomoPhase.FOCUS -> c.primary
-        PomoPhase.SHORT_BREAK -> c.success
-        PomoPhase.LONG_BREAK -> c.accent
+        PomoPhase.SHORT_BREAK -> c.accent
+        PomoPhase.LONG_BREAK -> c.borderBlue
     }
     val mm = remaining / 60_000
     val ss = (remaining / 1000) % 60
@@ -394,7 +394,7 @@ fun PomodoroScreen(onBack: () -> Unit) {
                             Text(s.sessions, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(s.minutesShort(sessions.sumOf { it.minutes }), style = MaterialTheme.typography.headlineMedium, color = c.success)
+                            Text(s.minutesShort(sessions.sumOf { it.minutes }), style = MaterialTheme.typography.headlineMedium, color = c.accent)
                             Text(s.focusTime, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                         }
                     }
@@ -663,7 +663,7 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             DnTopBar(if (tab == 0) s.toolBirthdays else s.toolImportantDates, onBack = onBack)
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillChip(s.toolBirthdays, tab == 0, { tab = 0 }, icon = Icons.Rounded.Cake, accent = c.error)
+                PillChip(s.toolBirthdays, tab == 0, { tab = 0 }, icon = Icons.Rounded.Cake, accent = c.accent)
                 PillChip(s.toolImportantDates, tab == 1, { tab = 1 }, icon = Icons.Rounded.Event)
             }
             Spacer(Modifier.height(12.dp))
@@ -685,7 +685,7 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
                     val next = nextOccurrence(d.month, d.day, today)
                     val daysLeft = ChronoUnit.DAYS.between(today, next)
                     val age = d.year?.let { next.year - it }
-                    val accent = if (d.kind == DateKind.BIRTHDAY) c.error else c.primary
+                    val accent = if (d.kind == DateKind.BIRTHDAY) c.accent else c.primary
                     GlassCard(onClick = { editor = d }, padding = 14.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBadge(if (d.kind == DateKind.BIRTHDAY) Icons.Rounded.Cake else Icons.Rounded.Event, accent, size = 44.dp)
@@ -763,7 +763,7 @@ private fun DateEditor(initial: SpecialDateEntity, onDismiss: () -> Unit, onSave
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillChip(s.birthday, kind == DateKind.BIRTHDAY, { kind = DateKind.BIRTHDAY }, accent = c.error)
+                    PillChip(s.birthday, kind == DateKind.BIRTHDAY, { kind = DateKind.BIRTHDAY }, accent = c.accent)
                     PillChip(s.importantDate, kind == DateKind.IMPORTANT, { kind = DateKind.IMPORTANT })
                 }
                 DnTextField(title, { title = it }, if (kind == DateKind.BIRTHDAY) s.personName else s.eventName,

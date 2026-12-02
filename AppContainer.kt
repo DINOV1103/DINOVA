@@ -40,6 +40,28 @@ class AppContainer(val context: Context) {
         BackupRepository(context, db, settings, taskRepository, alarmRepository)
     }
     val pomodoro: PomodoroManager by lazy { PomodoroManager(settings, scheduler, notifier, db.focus()) }
+
+    @Volatile private var lastAutoRefresh = 0L
+
+    /**
+     * Ilova old planga chiqqanda: valyuta (3 soatdan eski bo'lsa) va ob-havo (30 daqiqadan eski bo'lsa)
+     * fonda yangilanadi. Ketma-ket chaqiruvlar 1 daqiqada bir martadan oshmaydi.
+     */
+    fun refreshStale() {
+        val now = System.currentTimeMillis()
+        if (now - lastAutoRefresh < 60_000L) return
+        lastAutoRefresh = now
+        appScope.launch {
+            runCatching { currencyRepository.refreshIfStale() }
+            runCatching {
+                val st = settings.current()
+                val w = weatherRepository.data.value
+                if (w == null || now - w.fetchedAt > 30 * 60_000L || w.city != st.cityName) {
+                    weatherRepository.refresh(st.cityName, st.cityLat, st.cityLon)
+                }
+            }
+        }
+    }
 }
 
 class DinovaApp : Application() {
@@ -56,6 +78,7 @@ class DinovaApp : Application() {
                 WorkScheduler.ensure(this@DinovaApp, st)
                 // Ishonchlilik uchun: har ishga tushganda eslatmalar AlarmManager'da borligini kafolatlash
                 container.taskRepository.rescheduleAll()
+                container.taskRepository.restoreMissed()
                 container.alarmRepository.rescheduleAll()
                 container.pomodoro.restore()
             }

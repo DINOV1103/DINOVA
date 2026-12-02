@@ -1,13 +1,26 @@
 package uz.dinova.app.ui
 
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,9 +44,9 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -47,20 +60,27 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -74,78 +94,186 @@ import uz.dinova.app.data.Priority
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.math.PI
+import kotlin.math.hypot
+import kotlin.math.sin
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer yo'q") }
 val LocalAppSettings = staticCompositionLocalOf { AppSettings() }
 
 // ---------------------------------------------------------------------
-//  Fon va kartalar (Obsidian + titan sirtlar)
+//  Teginish: bosilganda kichrayish va yengil tebranish
+// ---------------------------------------------------------------------
+
+/** Tizim sozlamalariga bo'ysunadigan yengil haptik javob. */
+class Haptics(private val view: View) {
+    fun tick() {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    fun confirm() {
+        view.performHapticFeedback(
+            if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+        )
+    }
+}
+
+@Composable
+fun rememberHaptics(): Haptics {
+    val view = LocalView.current
+    return remember(view) { Haptics(view) }
+}
+
+/** Bosilganda 3% kichrayish (animatsiyalar o'chirilgan bo'lsa — yo'q). */
+fun Modifier.pressScale(source: InteractionSource, enabled: Boolean = true, scale: Float = 0.97f): Modifier =
+    if (!enabled) this else composed {
+        val pressed by source.collectIsPressedAsState()
+        val reduced = LocalReducedMotion.current
+        val s by animateFloatAsState(
+            if (pressed && !reduced) scale else 1f,
+            spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+            label = "press"
+        )
+        graphicsLayer { scaleX = s; scaleY = s }
+    }
+
+/** Bosish effekti + ripple + ixtiyoriy haptik bilan bosiladigan element. */
+fun Modifier.dnClickable(
+    enabled: Boolean = true,
+    role: Role? = Role.Button,
+    label: String? = null,
+    haptic: Boolean = false,
+    shape: Shape? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val haptics = rememberHaptics()
+    this
+        .pressScale(source, enabled)
+        .then(if (shape != null) Modifier.clip(shape) else Modifier)
+        .clickable(
+            interactionSource = source,
+            indication = LocalIndication.current,
+            enabled = enabled,
+            role = role,
+            onClickLabel = label,
+        ) {
+            if (haptic) haptics.tick()
+            onClick()
+        }
+}
+
+// ---------------------------------------------------------------------
+//  Atmosfera foni: chuqur ko'k gradient, yorug'lik to'lqini, ufq va tog'lar
 // ---------------------------------------------------------------------
 
 @Composable
 fun DinovaBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val c = Dn.c
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(c.bg)
-            .drawBehind {
-                drawRect(Brush.verticalGradient(listOf(c.bg, c.bg2)))
-                // Yuqoridan tushuvchi yumshoq kobalt yorug'lik
-                val r = size.width * 1.1f
-                val p = Offset(size.width * 0.5f, -size.width * 0.35f)
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(c.primary.copy(alpha = if (c.isDark) 0.16f else 0.07f), Color.Transparent),
-                        center = p, radius = r
-                    ),
-                    radius = r, center = p
-                )
-                // HUD nuqtali to'r (juda xira)
-                val step = 28.dp.toPx()
-                val dot = 0.9.dp.toPx()
-                val dotColor = (if (c.isDark) Color.White else Color(0xFF0B1220)).copy(alpha = if (c.isDark) 0.035f else 0.05f)
-                var y = step / 2
-                val limit = size.height * 0.45f
-                while (y < limit) {
-                    var x = step / 2
-                    val fade = 1f - y / limit
-                    while (x < size.width) {
-                        drawCircle(dotColor.copy(alpha = dotColor.alpha * fade), dot, Offset(x, y))
-                        x += step
+    Box(modifier.fillMaxSize().background(c.bg)) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer()
+                .drawWithCache {
+                    val w = size.width
+                    val h = size.height
+                    val base = Brush.verticalGradient(
+                        0f to c.bg, 0.45f to c.bg2, 1f to c.bg
+                    )
+                    // Yuqori o'ng burchakdagi yorug'lik yoyi: ekran tashqarisidagi katta aylananing bir qismi
+                    val arcCenter = Offset(w * 1.42f, h * 0.60f)
+                    val arcStart = Offset(w * 0.58f, h * 0.235f)
+                    val arcR = hypot(arcStart.x - arcCenter.x, arcStart.y - arcCenter.y)
+                    val arcPath = Path().apply {
+                        val steps = 48
+                        val a0 = kotlin.math.atan2(arcStart.y - arcCenter.y, arcStart.x - arcCenter.x)
+                        val a1 = kotlin.math.atan2(h * 0.0f - arcCenter.y, w * 1.0f - arcCenter.x) + 0.05f
+                        for (i in 0..steps) {
+                            val a = a0 + (a1 - a0) * i / steps
+                            val p = Offset(arcCenter.x + arcR * kotlin.math.cos(a), arcCenter.y + arcR * kotlin.math.sin(a))
+                            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+                        }
                     }
-                    y += step
+                    val arcBrush = Brush.linearGradient(
+                        listOf(Color.Transparent, c.accent.copy(alpha = if (c.isDark) 0.55f else 0.35f), c.accent.copy(alpha = if (c.isDark) 0.95f else 0.5f)),
+                        start = arcStart, end = Offset(w, h * 0.04f)
+                    )
+                    // Pastki ufq: tepaliklar va nuqtali to'lqin
+                    val hillTop = h * 0.865f
+                    val hills = Path().apply {
+                        moveTo(0f, h)
+                        lineTo(0f, hillTop + h * 0.025f)
+                        cubicTo(w * 0.18f, hillTop - h * 0.012f, w * 0.34f, hillTop + h * 0.02f, w * 0.52f, hillTop + h * 0.004f)
+                        cubicTo(w * 0.70f, hillTop - h * 0.012f, w * 0.86f, hillTop + h * 0.01f, w, hillTop - h * 0.006f)
+                        lineTo(w, h); close()
+                    }
+                    val dotStep = 7.dp.toPx()
+                    val dotR = 0.9.dp.toPx()
+                    val dots = ArrayList<Pair<Offset, Float>>()
+                    var x = w * 0.35f
+                    while (x <= w) {
+                        val t = (x - w * 0.35f) / (w * 0.65f)
+                        for (row in 0 until 6) {
+                            val y = hillTop + row * dotStep * 0.8f - sin((t * PI * 1.2).toFloat()) * h * 0.018f + h * 0.004f
+                            dots += Offset(x, y) to (t * (1f - row / 6f))
+                        }
+                        x += dotStep
+                    }
+                    onDrawBehind {
+                        drawRect(base)
+                        // Yorug'lik yoyi ortidagi yumshoq nur
+                        drawCircle(
+                            Brush.radialGradient(
+                                listOf(c.primary.copy(alpha = if (c.isDark) 0.16f else 0.08f), Color.Transparent),
+                                center = Offset(w * 0.95f, h * 0.10f), radius = w * 0.7f
+                            ),
+                            radius = w * 0.7f, center = Offset(w * 0.95f, h * 0.10f)
+                        )
+                        drawPath(arcPath, c.accent.copy(alpha = if (c.isDark) 0.06f else 0.05f), style = Stroke(18.dp.toPx(), cap = StrokeCap.Round))
+                        drawPath(arcPath, c.accent.copy(alpha = if (c.isDark) 0.10f else 0.06f), style = Stroke(6.dp.toPx(), cap = StrokeCap.Round))
+                        drawPath(arcPath, arcBrush, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+                        // Ufq nuri
+                        drawRect(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, c.primary.copy(alpha = if (c.isDark) 0.10f else 0.05f), Color.Transparent),
+                                startY = hillTop - h * 0.06f, endY = hillTop + h * 0.04f
+                            ),
+                            topLeft = Offset(0f, hillTop - h * 0.06f), size = Size(w, h * 0.10f)
+                        )
+                        drawPath(hills, if (c.isDark) Color(0xFF051425) else Color(0xFFE2ECF6))
+                        drawPath(hills, c.borderBlue.copy(alpha = if (c.isDark) 0.25f else 0.3f), style = Stroke(1.dp.toPx()))
+                        val dotColor = c.accent.copy(alpha = if (c.isDark) 0.55f else 0.35f)
+                        dots.forEach { (p, a) -> drawCircle(dotColor.copy(alpha = dotColor.alpha * a), dotR, p) }
+                    }
                 }
-            },
-        content = content
-    )
+        )
+        content()
+    }
 }
 
-/** HUD burchak qavslari (karta chetlarida). */
-fun Modifier.hudCorners(color: Color, length: Dp = 14.dp, stroke: Dp = 1.5.dp, inset: Dp = 8.dp): Modifier = drawWithContent {
-    drawContent()
-    val l = length.toPx()
-    val w = stroke.toPx()
-    val i = inset.toPx()
-    val W = size.width
-    val H = size.height
-    // chap-yuqori
-    drawLine(color, Offset(i, i), Offset(i + l, i), w, StrokeCap.Round)
-    drawLine(color, Offset(i, i), Offset(i, i + l), w, StrokeCap.Round)
-    // o'ng-yuqori
-    drawLine(color, Offset(W - i, i), Offset(W - i - l, i), w, StrokeCap.Round)
-    drawLine(color, Offset(W - i, i), Offset(W - i, i + l), w, StrokeCap.Round)
-    // chap-past
-    drawLine(color, Offset(i, H - i), Offset(i + l, H - i), w, StrokeCap.Round)
-    drawLine(color, Offset(i, H - i), Offset(i, H - i - l), w, StrokeCap.Round)
-    // o'ng-past
-    drawLine(color, Offset(W - i, H - i), Offset(W - i - l, H - i), w, StrokeCap.Round)
-    drawLine(color, Offset(W - i, H - i), Offset(W - i, H - i - l), w, StrokeCap.Round)
+// ---------------------------------------------------------------------
+//  Kartalar: shisha sirt, ko'k chegara
+// ---------------------------------------------------------------------
+
+private fun DrawScope.drawOuterGlow(color: Color, radius: Float) {
+    val layers = floatArrayOf(1.5f, 3.5f, 6.5f, 10f)
+    val alphas = floatArrayOf(0.22f, 0.12f, 0.06f, 0.025f)
+    for (i in layers.indices) {
+        val d = layers[i] * density
+        drawRoundRect(
+            color = color.copy(alpha = color.alpha * alphas[i]),
+            topLeft = Offset(-d, -d),
+            size = Size(size.width + 2 * d, size.height + 2 * d),
+            cornerRadius = CornerRadius(radius + d, radius + d),
+            style = Stroke(2.2f * density)
+        )
+    }
 }
 
 /**
- * Titan karta. glow = true bo'lsa ko'tarilgan (elevated) sirt, yuqori chetda nozik havorang chiziq
- * va yumshoq kobalt soya bilan — faqat asosiy kartalar uchun.
+ * Asosiy karta. glow = true — ajratilgan karta (yorqin chegara va tashqi nur), faqat
+ * eng muhim bloklar uchun (soat, unumdorlik).
  */
 @Composable
 fun GlassCard(
@@ -153,67 +281,64 @@ fun GlassCard(
     onClick: (() -> Unit)? = null,
     padding: Dp = 16.dp,
     glow: Boolean = false,
+    corner: Dp = 22.dp,
+    onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Dn.c
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(corner)
+    val source = remember { MutableInteractionSource() }
     Column(
         modifier
             .fillMaxWidth()
+            .pressScale(source, enabled = onClick != null, scale = 0.985f)
             .then(
-                when {
-                    glow -> Modifier.shadow(18.dp, shape, ambientColor = c.primary.copy(alpha = 0.22f), spotColor = c.primary.copy(alpha = 0.30f))
-                    !c.isDark -> Modifier.shadow(3.dp, shape, ambientColor = Color(0x140B1220), spotColor = Color(0x1A0B1220))
-                    else -> Modifier
-                }
-            )
-            .clip(shape)
-            .background(if (glow) c.elevated.copy(alpha = if (c.isDark) 0.92f else 1f) else c.card)
-            .then(
-                if (glow && c.isDark) Modifier.drawBehind {
-                    drawRect(Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.06f), Color.Transparent), endY = size.height * 0.6f))
-                } else Modifier
-            )
-            .border(1.dp, c.sheen, shape)
-            .then(
-                if (glow) Modifier.drawWithContent {
-                    drawContent()
-                    val inset = 24.dp.toPx()
-                    drawLine(
-                        Brush.horizontalGradient(listOf(Color.Transparent, c.accent.copy(alpha = 0.7f), Color.Transparent), startX = inset, endX = size.width - inset),
-                        Offset(inset, 0.6f), Offset(size.width - inset, 0.6f), 1.2.dp.toPx()
+                if (glow && c.isDark) Modifier.drawBehind { drawOuterGlow(c.accent, corner.toPx()) }
+                else if (!c.isDark) Modifier.drawBehind {
+                    drawRoundRect(
+                        Color(0x140A3A6B), topLeft = Offset(0f, 3.dp.toPx()), size = size,
+                        cornerRadius = CornerRadius(corner.toPx(), corner.toPx())
                     )
                 } else Modifier
             )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .clip(shape)
+            .background(if (c.isDark) c.card.copy(alpha = if (glow) 0.88f else 0.80f) else c.card)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        (if (c.isDark) Color.White else c.primary).copy(alpha = if (c.isDark) 0.045f else 0.025f),
+                        Color.Transparent
+                    )
+                )
+            )
+            .border(if (glow) 1.3.dp else 1.dp, if (glow) c.glowBorder else c.glassBorder, shape)
+            .then(
+                if (onClick != null) Modifier.clickable(
+                    interactionSource = source,
+                    indication = LocalIndication.current,
+                    onClickLabel = onClickLabel,
+                    onClick = onClick
+                ) else Modifier
+            )
             .padding(padding),
         content = content
     )
 }
 
-/** HUD karta: titan sirt + burchak qavslari. */
+/** Ajratilgan karta (soat va unumdorlik kabi asosiy bloklar). */
 @Composable
-fun HudCard(
+fun GlowCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     padding: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
-) {
-    val c = Dn.c
-    GlassCard(
-        modifier = modifier.hudCorners(c.accent.copy(alpha = if (c.isDark) 0.45f else 0.55f)),
-        onClick = onClick,
-        padding = padding,
-        glow = true,
-        content = content
-    )
-}
+) = GlassCard(modifier = modifier, onClick = onClick, padding = padding, glow = true, corner = 26.dp, content = content)
 
 // ---------------------------------------------------------------------
 //  Tugmalar
 // ---------------------------------------------------------------------
 
-/** Asosiy tugma: to'q kobalt, yuqorida nozik yorug'lik (ortiqcha gradientsiz). */
+/** Asosiy tugma: elektr ko'k, yumshoq nur bilan. */
 @Composable
 fun GradientButton(
     text: String,
@@ -223,16 +348,21 @@ fun GradientButton(
     enabled: Boolean = true,
 ) {
     val c = Dn.c
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier
             .heightIn(min = 52.dp)
-            .then(if (enabled) Modifier.shadow(10.dp, shape, ambientColor = c.primary.copy(alpha = 0.35f), spotColor = c.primary.copy(alpha = 0.45f)) else Modifier)
-            .clip(shape)
-            .background(if (enabled) c.primary else c.textMuted.copy(alpha = 0.3f))
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent)))
-            .border(1.dp, Color.White.copy(alpha = if (enabled) 0.12f else 0.05f), shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(
+                if (enabled && c.isDark) Modifier.drawBehind {
+                    drawRoundRect(
+                        Brush.radialGradient(listOf(c.primary.copy(alpha = 0.35f), Color.Transparent), center = Offset(size.width / 2, size.height), radius = size.width * 0.6f),
+                        topLeft = Offset(0f, size.height * 0.4f), size = Size(size.width, size.height * 0.9f), cornerRadius = CornerRadius(16.dp.toPx())
+                    )
+                } else Modifier
+            )
+            .dnClickable(enabled = enabled, haptic = true, shape = shape, onClick = onClick)
+            .background(if (enabled) c.primaryBrush else SolidColorBrush(c.textMuted.copy(alpha = 0.3f)))
+            .border(1.dp, Color.White.copy(alpha = if (enabled) 0.18f else 0.05f), shape)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -241,11 +371,15 @@ fun GradientButton(
                 Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
     }
 }
 
+@Suppress("FunctionName")
+private fun SolidColorBrush(color: Color): Brush = Brush.linearGradient(listOf(color, color))
+
+/** Ikkinchi darajali tugma: shisha sirt, rangli chegara. */
 @Composable
 fun SoftButton(
     text: String,
@@ -256,14 +390,13 @@ fun SoftButton(
     enabled: Boolean = true,
 ) {
     val c = Dn.c
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .background(c.elevated)
-            .border(1.dp, color.copy(alpha = 0.30f), shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .dnClickable(enabled = enabled, shape = shape, onClick = onClick)
+            .background(if (c.isDark) c.elevated.copy(alpha = 0.7f) else c.card)
+            .border(1.dp, color.copy(alpha = 0.40f), shape)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -273,6 +406,62 @@ fun SoftButton(
             Spacer(Modifier.width(6.dp))
         }
         Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Kvadrat ko'k tugma (masalan sarlavhadagi "+"). */
+@Composable
+fun AccentIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 44.dp) {
+    val c = Dn.c
+    val shape = RoundedCornerShape(size * 0.32f)
+    Box(
+        modifier
+            .size(size)
+            .then(
+                if (c.isDark) Modifier.drawBehind {
+                    drawCircle(Brush.radialGradient(listOf(c.primary.copy(alpha = 0.45f), Color.Transparent)), radius = this.size.minDimension * 0.85f)
+                } else Modifier
+            )
+            .dnClickable(label = contentDescription, haptic = true, shape = shape, onClick = onClick)
+            .background(c.primaryBrush)
+            .border(1.dp, Color.White.copy(alpha = 0.22f), shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
+/** Dumaloq shisha tugma (orqaga, qo'ng'iroqcha va h.k.). */
+@Composable
+fun GlassIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Dn.c.text,
+    size: Dp = 44.dp,
+    badge: Boolean = false,
+) {
+    val c = Dn.c
+    Box(
+        modifier
+            .size(size)
+            .dnClickable(label = contentDescription, shape = CircleShape, onClick = onClick)
+            .background(if (c.isDark) c.card.copy(alpha = 0.6f) else c.card)
+            .border(1.dp, c.glassBorder, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size * 0.5f))
+        if (badge) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = size * 0.2f, end = size * 0.22f)
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(c.accent)
+            )
+        }
     }
 }
 
@@ -287,16 +476,19 @@ fun PillChip(
     accent: Color = Dn.c.accent,
 ) {
     val c = Dn.c
-    val bg by animateColorAsState(if (selected) accent.copy(alpha = if (c.isDark) 0.14f else 0.10f) else c.elevated.copy(alpha = if (c.isDark) 0.7f else 1f), label = "chipBg")
-    val fg by animateColorAsState(if (selected) (if (c.isDark) c.text else accent) else c.textSecondary, label = "chipFg")
+    val bg by animateColorAsState(
+        if (selected) c.primary.copy(alpha = if (c.isDark) 0.22f else 0.12f)
+        else if (c.isDark) c.card.copy(alpha = 0.7f) else c.card,
+        label = "chipBg"
+    )
+    val fg by animateColorAsState(if (selected) (if (c.isDark) c.text else c.primary) else c.textSecondary, label = "chipFg")
     val shape = RoundedCornerShape(50)
     Row(
         modifier
-            .heightIn(min = 36.dp)
-            .clip(shape)
+            .heightIn(min = 40.dp)
+            .dnClickable(role = Role.Tab, shape = shape, onClick = onClick)
             .background(bg)
-            .border(1.dp, if (selected) accent.copy(alpha = 0.65f) else c.border, shape)
-            .clickable(role = Role.Tab, onClick = onClick)
+            .border(1.dp, if (selected) accent.copy(alpha = 0.75f) else c.border, shape)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -327,18 +519,17 @@ fun DnTopBar(
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = LocalStrings.current.back, tint = c.text)
-            }
+            GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, LocalStrings.current.back, onBack, size = 42.dp)
+            Spacer(Modifier.width(12.dp))
         } else {
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(4.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -348,15 +539,23 @@ fun DnTopBar(
 }
 
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
+fun SectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    icon: ImageVector? = null,
+) {
     val c = Dn.c
-    Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 3.dp, height = 12.dp).clip(RoundedCornerShape(2.dp)).background(c.accent))
-        Spacer(Modifier.width(8.dp))
+    Row(modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
-            title.uppercase(),
-            style = HudLabel,
-            color = c.textSecondary,
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = c.text,
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -366,24 +565,41 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? 
                 action,
                 style = MaterialTheme.typography.labelLarge,
                 color = c.accent,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onAction).padding(horizontal = 8.dp, vertical = 4.dp)
+                modifier = Modifier
+                    .dnClickable(shape = RoundedCornerShape(10.dp), onClick = onAction)
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
             )
         }
     }
 }
 
+/** Karta ichidagi kichik sarlavha: ikonka + KATTA HARFLI yorliq. */
+@Composable
+fun CardLabel(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, color: Color = Dn.c.textSecondary) {
+    val c = Dn.c
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text.uppercase(), style = HudLabel, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier, size: Dp = 40.dp, contentDescription: String? = null) {
+    val c = Dn.c
+    val shape = RoundedCornerShape(size * 0.30f)
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.30f))
-            .background(Dn.c.elevated)
+            .clip(shape)
+            .background(if (c.isDark) c.elevated.copy(alpha = 0.8f) else c.elevated)
             .background(tint.copy(alpha = 0.10f))
-            .border(1.dp, tint.copy(alpha = 0.18f), RoundedCornerShape(size * 0.30f)),
+            .border(1.dp, tint.copy(alpha = 0.28f), shape),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size * 0.55f))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size * 0.52f))
     }
 }
 
@@ -391,6 +607,7 @@ fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier, siz
 //  Progress
 // ---------------------------------------------------------------------
 
+/** Doiraviy progress. 0% bo'lsa faqat iz chiziladi — soxta yoy ko'rsatilmaydi. */
 @Composable
 fun ProgressRing(
     progress: Float,
@@ -401,18 +618,34 @@ fun ProgressRing(
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val c = Dn.c
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(900), label = "ring")
-    val b = brush ?: Brush.sweepGradient(listOf(c.primary, c.accent, c.primary))
+    val reduced = Dn.reducedMotion
+    val animated by animateFloatAsState(
+        progress.coerceIn(0f, 1f),
+        if (reduced) snap() else tween(900),
+        label = "ring"
+    )
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val sw = stroke.toPx()
             val inset = sw / 2
-            val arcSize = androidx.compose.ui.geometry.Size(this.size.width - sw, this.size.height - sw)
+            val arcSize = Size(this.size.width - sw, this.size.height - sw)
+            // Ichki to'q disk (chuqurlik)
+            if (c.isDark) {
+                drawCircle(
+                    Brush.radialGradient(listOf(c.bg2, c.bg)),
+                    radius = this.size.minDimension / 2 - sw
+                )
+            }
             drawArc(
-                color = c.textMuted.copy(alpha = if (c.isDark) 0.16f else 0.20f), startAngle = 0f, sweepAngle = 360f, useCenter = false,
+                color = (if (c.isDark) c.borderBlue else c.primary).copy(alpha = if (c.isDark) 0.18f else 0.12f),
+                startAngle = 0f, sweepAngle = 360f, useCenter = false,
                 topLeft = Offset(inset, inset), size = arcSize, style = Stroke(sw)
             )
             if (animated > 0f) {
+                val b = brush ?: Brush.sweepGradient(
+                    0f to c.primary, 0.5f to c.accent, 1f to c.primary,
+                    center = center
+                )
                 drawArc(
                     brush = b, startAngle = -90f, sweepAngle = 360f * animated, useCenter = false,
                     topLeft = Offset(inset, inset), size = arcSize, style = Stroke(sw, cap = StrokeCap.Round)
@@ -426,13 +659,14 @@ fun ProgressRing(
 @Composable
 fun GradientProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 8.dp, brush: Brush? = null) {
     val c = Dn.c
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(800), label = "bar")
+    val reduced = Dn.reducedMotion
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), if (reduced) snap() else tween(800), label = "bar")
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(50))
-            .background(c.textMuted.copy(alpha = if (c.isDark) 0.16f else 0.20f))
+            .background((if (c.isDark) c.borderBlue else c.primary).copy(alpha = if (c.isDark) 0.16f else 0.12f))
     ) {
         if (animated > 0f) {
             Box(
@@ -447,28 +681,113 @@ fun GradientProgressBar(progress: Float, modifier: Modifier = Modifier, height: 
 }
 
 // ---------------------------------------------------------------------
-//  Holatlar
+//  Holatlar: bo'sh holat, yuklanish skeleti, ma'lumot yangiligi
 // ---------------------------------------------------------------------
+
+/** To'rt qirrali uchqun (bo'sh holat illyustratsiyalari uchun). */
+fun DrawScope.drawSparkle(center: Offset, r: Float, color: Color) {
+    val p = Path().apply {
+        moveTo(center.x, center.y - r)
+        quadraticTo(center.x + r * 0.16f, center.y - r * 0.16f, center.x + r, center.y)
+        quadraticTo(center.x + r * 0.16f, center.y + r * 0.16f, center.x, center.y + r)
+        quadraticTo(center.x - r * 0.16f, center.y + r * 0.16f, center.x - r, center.y)
+        quadraticTo(center.x - r * 0.16f, center.y - r * 0.16f, center.x, center.y - r)
+        close()
+    }
+    drawPath(p, color)
+}
+
+/** Illyustratsiya: shisha plitka ichida ikonka va ikki uchqun. */
+@Composable
+fun EmptyIllustration(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 76.dp) {
+    val c = Dn.c
+    val shape = RoundedCornerShape(size * 0.28f)
+    Box(
+        modifier
+            .size(size * 1.5f)
+            .drawBehind {
+                drawCircle(Brush.radialGradient(listOf(c.primary.copy(alpha = if (c.isDark) 0.22f else 0.10f), Color.Transparent)), radius = this.size.minDimension / 2)
+                drawSparkle(Offset(this.size.width * 0.86f, this.size.height * 0.16f), 6.dp.toPx(), c.accent)
+                drawSparkle(Offset(this.size.width * 0.12f, this.size.height * 0.58f), 4.dp.toPx(), c.accent.copy(alpha = 0.8f))
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier
+                .size(size)
+                .clip(shape)
+                .background(if (c.isDark) c.elevated else c.card)
+                .background(Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.10f), Color.Transparent)))
+                .border(1.3.dp, c.glowBorder, shape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(size * 0.46f))
+        }
+    }
+}
 
 @Composable
 fun EmptyState(icon: ImageVector, title: String, subtitle: String? = null, modifier: Modifier = Modifier) {
     val c = Dn.c
     Column(
-        modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 16.dp),
+        modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier.size(64.dp).clip(CircleShape).background(c.elevated).border(1.dp, c.accent.copy(alpha = 0.25f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(28.dp))
-        }
-        Spacer(Modifier.height(12.dp))
+        EmptyIllustration(icon, size = 64.dp)
+        Spacer(Modifier.height(8.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, color = c.text, textAlign = TextAlign.Center)
         if (subtitle != null) {
             Spacer(Modifier.height(4.dp))
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** Yuklanish skeleti: animatsiya faqat ko'rinib turganda va tizimda ruxsat bo'lsa ishlaydi. */
+@Composable
+fun SkeletonBox(modifier: Modifier = Modifier, corner: Dp = 10.dp) {
+    val c = Dn.c
+    val reduced = Dn.reducedMotion
+    val base = (if (c.isDark) c.borderBlue else c.primary).copy(alpha = if (c.isDark) 0.14f else 0.08f)
+    val shift = if (reduced) 0.5f else {
+        val t by rememberInfiniteTransition(label = "sk").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "skT"
+        )
+        t
+    }
+    Box(
+        modifier
+            .clip(RoundedCornerShape(corner))
+            .background(base)
+            .drawBehind {
+                val w = size.width
+                val x = -w + shift * 3 * w
+                drawRect(
+                    Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = if (c.isDark) 0.07f else 0.35f), Color.Transparent),
+                        startX = x, endX = x + w
+                    )
+                )
+            }
+    )
+}
+
+/** Ma'lumot holati: yangi (ko'k nuqta) yoki keshdan (sariq nuqta + vaqt). */
+@Composable
+fun FreshnessBadge(text: String, cached: Boolean, modifier: Modifier = Modifier) {
+    val c = Dn.c
+    val color = if (cached) c.warning else c.accent
+    Row(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.10f))
+            .border(1.dp, color.copy(alpha = 0.30f), RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(5.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = if (cached) color else c.textSecondary, maxLines = 1)
     }
 }
 
@@ -479,7 +798,7 @@ fun InfoBanner(text: String, modifier: Modifier = Modifier, icon: ImageVector = 
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(color.copy(alpha = 0.12f))
+            .background(color.copy(alpha = 0.10f))
             .border(1.dp, color.copy(alpha = 0.35f), shape)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -520,6 +839,7 @@ fun DnTextField(
         trailingIcon = trailing,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = c.accent,
             unfocusedBorderColor = c.border,
@@ -528,8 +848,8 @@ fun DnTextField(
             cursorColor = c.accent,
             focusedTextColor = c.text,
             unfocusedTextColor = c.text,
-            focusedContainerColor = c.elevated.copy(alpha = if (c.isDark) 0.6f else 1f),
-            unfocusedContainerColor = c.card,
+            focusedContainerColor = if (c.isDark) c.card.copy(alpha = 0.9f) else c.card,
+            unfocusedContainerColor = if (c.isDark) c.card.copy(alpha = 0.7f) else c.card,
             focusedLeadingIconColor = c.accent,
             unfocusedLeadingIconColor = c.textSecondary,
         )
@@ -539,15 +859,17 @@ fun DnTextField(
 @Composable
 fun DnSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
     val c = Dn.c
+    val haptics = rememberHaptics()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = { haptics.tick(); onCheckedChange(it) },
         enabled = enabled,
         colors = SwitchDefaults.colors(
             checkedThumbColor = Color.White,
             checkedTrackColor = c.primary,
+            checkedBorderColor = c.accent.copy(alpha = 0.6f),
             uncheckedThumbColor = c.textSecondary,
-            uncheckedTrackColor = c.elevated,
+            uncheckedTrackColor = if (c.isDark) c.card else c.elevated,
             uncheckedBorderColor = c.border,
         )
     )
@@ -569,18 +891,18 @@ fun ConfirmDialog(
     val c = Dn.c
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(text, color = c.textSecondary) },
         confirmButton = {
             TextButton(onClick = { onConfirm(); onDismiss() }) {
-                Text(confirm, color = if (destructive) c.error else c.primary, fontWeight = FontWeight.SemiBold)
+                Text(confirm, color = if (destructive) c.error else c.accent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(LocalStrings.current.cancel, color = c.textSecondary) }
         },
-        containerColor = c.card,
-        shape = RoundedCornerShape(24.dp),
+        containerColor = if (c.isDark) c.elevated else c.card,
+        shape = RoundedCornerShape(26.dp),
     )
 }
 
@@ -592,18 +914,25 @@ fun DnDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (Local
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
+    val colors = DatePickerDefaults.colors(
+        containerColor = if (c.isDark) c.elevated else c.card,
+        selectedDayContainerColor = c.primary,
+        todayDateBorderColor = c.accent,
+        todayContentColor = c.accent,
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        colors = colors,
         confirmButton = {
             TextButton(onClick = {
                 val ms = state.selectedDateMillis
                 if (ms != null) onPick(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate())
                 else onDismiss()
-            }) { Text(s.ok, color = c.primary, fontWeight = FontWeight.SemiBold) }
+            }) { Text(s.ok, color = c.accent, fontWeight = FontWeight.Bold) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
     ) {
-        DatePicker(state = state, showModeToggle = false)
+        DatePicker(state = state, showModeToggle = false, colors = colors)
     }
 }
 
@@ -618,18 +947,18 @@ fun DnTimePickerDialog(initialMinutes: Int, is24: Boolean, onDismiss: () -> Unit
     )
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.card,
+        containerColor = if (c.isDark) c.elevated else c.card,
         shape = RoundedCornerShape(28.dp),
-        title = { Text(s.chooseTime) },
+        title = { Text(s.chooseTime, style = MaterialTheme.typography.titleLarge) },
         text = {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TimePicker(
                     state = state,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = c.elevated,
+                        clockDialColor = if (c.isDark) c.card else c.elevated,
                         selectorColor = c.primary,
                         timeSelectorSelectedContainerColor = c.primary.copy(alpha = 0.3f),
-                        timeSelectorUnselectedContainerColor = c.elevated,
+                        timeSelectorUnselectedContainerColor = if (c.isDark) c.card else c.elevated,
                         periodSelectorSelectedContainerColor = c.primary.copy(alpha = 0.3f),
                     )
                 )
@@ -637,7 +966,7 @@ fun DnTimePickerDialog(initialMinutes: Int, is24: Boolean, onDismiss: () -> Unit
         },
         confirmButton = {
             TextButton(onClick = { onPick(state.hour * 60 + state.minute) }) {
-                Text(s.ok, color = c.primary, fontWeight = FontWeight.SemiBold)
+                Text(s.ok, color = c.accent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
@@ -648,6 +977,7 @@ fun DnTimePickerDialog(initialMinutes: Int, is24: Boolean, onDismiss: () -> Unit
 //  Yordamchilar
 // ---------------------------------------------------------------------
 
+/** Muhimlik — holat ko'rsatkichi, shuning uchun yashil/sariq/qizil ishlatiladi. */
 @Composable
 fun priorityColor(p: Priority): Color = when (p) {
     Priority.LOW -> Dn.c.success
@@ -658,16 +988,4 @@ fun priorityColor(p: Priority): Color = when (p) {
 @Composable
 fun Dot(color: Color, size: Dp = 6.dp) {
     Box(Modifier.size(size).clip(CircleShape).background(color))
-}
-
-@Composable
-fun OutlineBox(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val c = Dn.c
-    Box(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .border(BorderStroke(1.dp, c.border), RoundedCornerShape(16.dp))
-            .background(c.card.copy(alpha = 0.4f)),
-        content = content
-    )
 }

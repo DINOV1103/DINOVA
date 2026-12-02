@@ -1,12 +1,14 @@
 # DINOVA — APK yig'uvchi (Kotlin + Jetpack Compose, native)
-# Tekis repo fayllari assemble.sh orqali Android loyihasiga yig'iladi,
-# release APK (R8) yig'ilib Actions artifact va "latest" Release'ga qo'yiladi.
+# 1) Tekis repo fayllari assemble.sh orqali Android loyihasiga yig'iladi.
+# 2) JVM unit testlar, release Lint va R8 bilan release APK yig'iladi.
+# 3) APK sign_release.sh bilan imzolanadi (kalit GitHub Secret DINOVA_SIGNING_PASSPHRASE bilan ochiladi).
+# 4) Hisobotlar "ci-results" branch'iga, imzolangan APK "latest" va "v<versiya>" Release'lariga yoziladi.
 name: DINOVA APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, v3 ]
     paths-ignore: [ '**.md', '**.svg', '**.png' ]
 
 permissions:
@@ -19,7 +21,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.DINOVA_SIGNING_PASSPHRASE != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,24 +39,74 @@ jobs:
       - name: Loyiha tuzilmasini yig'ish
         run: bash assemble.sh build-project
 
-      - name: Release APK yig'ish
+      - name: Unit testlar, release Lint va release APK
         working-directory: build-project
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle testReleaseUnitTest lintRelease assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
 
-      - name: APK nomlash
-        run: cp build-project/app/build/outputs/apk/release/app-release.apk DINOVA.apk
+      - name: Imzolash (key rotation)
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          DINOVA_SIGNING_PASSPHRASE: ${{ secrets.DINOVA_SIGNING_PASSPHRASE }}
+        run: |
+          bash sign_release.sh build-project/app/build/outputs/apk/release/app-release-unsigned.apk DINOVA.apk 2>&1 | tee signing.txt
+
+      - name: Kalit yo'q — ogohlantirish
+        if: env.HAS_SIGNING_KEY != 'true'
+        run: |
+          echo "::warning::DINOVA_SIGNING_PASSPHRASE secret o'rnatilmagan — APK imzolanmadi, Release yangilanmadi."
+          echo "Imzolanmagan APK: build-project/app/build/outputs/apk/release/app-release-unsigned.apk" > signing.txt
+
+      - name: Hisobotlarni yig'ish
+        if: always()
+        run: |
+          R=ci-out
+          mkdir -p $R/unit $R/lint $R/schema
+          cp -r build-project/app/build/test-results/testReleaseUnitTest/*.xml $R/unit/ 2>/dev/null || true
+          cp -r build-project/app/build/reports/tests/testReleaseUnitTest $R/unit/html 2>/dev/null || true
+          cp build-project/app/build/reports/lint-results-release.* $R/lint/ 2>/dev/null || true
+          cp -r build-project/app/build/room-schemas/* $R/schema/ 2>/dev/null || true
+          cp build.log signing.txt $R/ 2>/dev/null || true
+          grep -E "^w: " build.log | sort -u > $R/kotlin-warnings.txt || true
+          ls -l build-project/app/build/outputs/apk/release/ > $R/apk-files.txt 2>/dev/null || true
+          [ -f DINOVA.apk ] && stat -c '%s DINOVA.apk' DINOVA.apk >> $R/apk-files.txt || true
+          echo "${GITHUB_SHA}" > $R/commit.txt
 
       - uses: actions/upload-artifact@v4
+        if: env.HAS_SIGNING_KEY == 'true' && github.ref == 'refs/heads/main'
         with:
           name: DINOVA-apk
           path: DINOVA.apk
 
-      - name: Release (latest)
+      - name: Release (latest + versiya) — faqat main
+        if: env.HAS_SIGNING_KEY == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VER=$(grep -m1 'versionName' app.build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest DINOVA.apk \
-            --title "DINOVA — oxirgi versiya" \
-            --notes "Avtomatik yig'ilgan APK. Commit: ${GITHUB_SHA::7}" \
+            --title "DINOVA — oxirgi versiya ($VER)" \
+            --notes "Avtomatik yig'ilgan, imzolangan APK. Versiya $VER, commit ${GITHUB_SHA::7}." \
             --target "$GITHUB_SHA"
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" DINOVA.apk --clobber
+          else
+            gh release create "v$VER" DINOVA.apk --title "DINOVA $VER" \
+              --notes "DINOVA $VER — o'zgarishlar: CHANGELOG.md" --target "$GITHUB_SHA"
+          fi
+
+      - name: Hisobotlarni branch'ga yozish
+        if: always()
+        run: |
+          cp -r ci-out /tmp/ci-out
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rf . -q
+          git clean -ffdxq
+          cp -r /tmp/ci-out/* .
+          git add -A
+          git commit -q -m "ci ${GITHUB_SHA::7}" || true
+          git push -f origin ci-results

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.LocalDrink
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.StickyNote2
@@ -126,6 +127,7 @@ fun MoreScreen(onOpen: (String) -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
     val tools = listOf(
+        ToolItem("profile", Icons.Rounded.Person, s.profile, s.profileSubtitle, c.accent),
         ToolItem("alarms", Icons.Rounded.Alarm, s.toolAlarm, s.toolAlarmDesc, c.accent),
         ToolItem("notes", Icons.Rounded.StickyNote2, s.toolNotes, s.toolNotesDesc, c.accent),
         ToolItem("goals", Icons.Rounded.Flag, s.toolGoals, s.toolGoalsDesc, c.accent),
@@ -165,9 +167,13 @@ fun MoreScreen(onOpen: (String) -> Unit) {
 //  Qaydlar (Notes)
 // =====================================================================
 
+/**
+ * Qayd va odat yorliqlari: faqat brend ko'k oilasidagi 6 ta ton. Indekslar 1.0/2.0 bilan bir xil
+ * (bazadagi qiymatlar o'zgarmaydi), faqat ranglar yagona palitraga moslandi.
+ */
 val NOTE_COLORS = listOf(
-    Color(0xFF00C8FF), Color(0xFF2563EB), Color(0xFF10B981),
-    Color(0xFFF59E0B), Color(0xFFEF4444), Color(0xFF94A3B8),
+    Color(0xFF00C8FF), Color(0xFF007BFF), Color(0xFF168DCA),
+    Color(0xFF5AB8FF), Color(0xFF7C9CFF), Color(0xFF94B0C8),
 )
 
 class NotesViewModel(private val c: AppContainer) : ViewModel() {
@@ -307,7 +313,7 @@ fun NoteEditScreen(noteId: Long, onBack: () -> Unit) {
                 }
             }
             IconButton(onClick = { vm.save(title, content, color, pinned, onBack) }) {
-                Icon(Icons.Rounded.Check, contentDescription = s.save, tint = c.success)
+                Icon(Icons.Rounded.Check, contentDescription = s.save, tint = c.accent)
             }
         }
         Column(
@@ -401,7 +407,7 @@ fun GoalsScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Text(s.goalsProgress(done, goals.size), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                     Spacer(Modifier.height(8.dp))
-                    GradientProgressBar(if (goals.isEmpty()) 0f else done.toFloat() / goals.size, brush = c.successBrush)
+                    GradientProgressBar(if (goals.isEmpty()) 0f else done.toFloat() / goals.size, brush = c.gradient)
                 }
             }
             item {
@@ -413,7 +419,7 @@ fun GoalsScreen(onBack: () -> Unit) {
             items(goals, key = { it.id }) { g ->
                 GlassCard(padding = 4.dp, modifier = Modifier.animateItem()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CheckCircle(g.done, c.success, { vm.toggle(g) }, s.markDone)
+                        CheckCircle(g.done, c.accent, { vm.toggle(g) }, s.markDone)
                         Text(
                             g.title,
                             style = MaterialTheme.typography.bodyLarge,
@@ -517,7 +523,7 @@ fun HabitsScreen(onBack: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.habit.name, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = if (r.streak > 0) c.warning else c.textMuted, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = if (r.streak > 0) c.accent else c.textMuted, modifier = Modifier.size(14.dp))
                                     Text(s.streakDays(r.streak), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
                                 }
                             }
@@ -661,14 +667,14 @@ fun ShoppingScreen(onBack: () -> Unit) {
                 }
             }
             if (items.isNotEmpty()) {
-                item { GradientProgressBar(if (items.isEmpty()) 0f else checked.toFloat() / items.size, brush = c.successBrush) }
+                item { GradientProgressBar(if (items.isEmpty()) 0f else checked.toFloat() / items.size, brush = c.gradient) }
             } else {
                 item { EmptyState(Icons.Rounded.ShoppingCart, s.noShopping, s.noShoppingHint) }
             }
             items(items, key = { it.id }) { i ->
                 GlassCard(padding = 4.dp, modifier = Modifier.animateItem()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CheckCircle(i.checked, c.success, { vm.toggle(i) }, s.markDone)
+                        CheckCircle(i.checked, c.accent, { vm.toggle(i) }, s.markDone)
                         Column(Modifier.weight(1f)) {
                             Text(
                                 i.name,

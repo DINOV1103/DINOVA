@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,12 +91,15 @@ import uz.dinova.app.ui.Dn
 import uz.dinova.app.ui.DnTextField
 import uz.dinova.app.ui.DnTopBar
 import uz.dinova.app.ui.EmptyState
+import uz.dinova.app.ui.FreshnessBadge
 import uz.dinova.app.ui.GlassCard
 import uz.dinova.app.ui.IconBadge
 import uz.dinova.app.ui.InfoBanner
 import uz.dinova.app.ui.LocalAppSettings
+import uz.dinova.app.ui.NumberStyle
 import uz.dinova.app.ui.SectionHeader
 import uz.dinova.app.ui.SoftButton
+import uz.dinova.app.ui.WeatherGlyph
 import uz.dinova.app.ui.dinovaViewModel
 import uz.dinova.app.ui.stateIn
 import uz.dinova.app.ui.weatherIcon
@@ -237,8 +241,8 @@ fun WeatherScreen() {
                 Icon(Icons.Rounded.Search, contentDescription = s.changeCity, tint = c.text)
             }
             IconButton(onClick = { requestLocation() }, enabled = !locating) {
-                if (locating) CircularProgressIndicator(Modifier.size(20.dp), color = c.primary, strokeWidth = 2.dp)
-                else Icon(Icons.Rounded.MyLocation, contentDescription = s.myLocation, tint = c.primary)
+                if (locating) CircularProgressIndicator(Modifier.size(20.dp), color = c.accent, strokeWidth = 2.dp)
+                else Icon(Icons.Rounded.MyLocation, contentDescription = s.myLocation, tint = c.accent)
             }
         }
         PullToRefreshBox(isRefreshing = loading, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
@@ -327,14 +331,14 @@ fun WeatherScreen() {
                         }
                     }
                     item {
-                        Text(
-                            s.updatedAt(
-                                s.shortDate(w.fetchedAt.toLocalDate(settings.zone)) + " " +
-                                    Fmt.time(w.fetchedAt.toLocalTime(settings.zone), settings.use24h)
-                            ) + " · Open-Meteo",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.textMuted
-                        )
+                        val stamp = s.shortDate(w.fetchedAt.toLocalDate(settings.zone)) + " " +
+                            Fmt.time(w.fetchedAt.toLocalTime(settings.zone), settings.use24h)
+                        val cached = error || System.currentTimeMillis() - w.fetchedAt > 60 * 60_000L
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FreshnessBadge(if (cached) s.cachedAt(stamp) else s.updatedAt(stamp), cached = cached)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Open-Meteo", style = MaterialTheme.typography.labelSmall, color = c.textMuted)
+                        }
                     }
                 }
             }
@@ -355,13 +359,13 @@ private fun CurrentWeatherCard(w: WeatherData) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(w.city, style = MaterialTheme.typography.titleSmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     Fmt.temp(w.current.temp),
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
+                    style = NumberStyle.copy(fontSize = 62.sp, fontWeight = FontWeight.SemiBold),
                     color = c.text
                 )
                 Text(s.weatherDesc(w.current.code), style = MaterialTheme.typography.titleMedium, color = c.text)
@@ -370,12 +374,7 @@ private fun CurrentWeatherCard(w: WeatherData) {
                     Text("${s.max} ${Fmt.temp(today.max)} · ${s.min} ${Fmt.temp(today.min)}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 }
             }
-            Icon(
-                weatherIcon(w.current.code, w.current.isDay),
-                contentDescription = s.weatherDesc(w.current.code),
-                tint = weatherTint(w.current.code, w.current.isDay),
-                modifier = Modifier.size(96.dp)
-            )
+            WeatherGlyph(w.current.code, w.current.isDay, Modifier.size(112.dp), bg = c.card)
         }
     }
 }
@@ -389,14 +388,14 @@ private fun DetailsGrid(w: WeatherData) {
     fun clock(iso: String?): String =
         iso?.let { runCatching { Fmt.time(LocalDateTime.parse(it).toLocalTime(), settings.use24h) }.getOrNull() } ?: "—"
     val tiles = listOf(
-        Triple(Icons.Rounded.Opacity, s.humidity, "${w.current.humidity}%"),
-        Triple(Icons.Rounded.Toys, s.wind, s.windValue(w.current.wind)),
-        Triple(Icons.Rounded.Speed, s.pressure, s.pressureValue(w.current.pressureHpa)),
+        Triple(Icons.Rounded.Opacity, s.humidity, w.current.humidity?.let { "$it%" } ?: "—"),
+        Triple(Icons.Rounded.Toys, s.wind, w.current.wind?.let { s.windValue(it) } ?: "—"),
+        Triple(Icons.Rounded.Speed, s.pressure, w.current.pressureHpa?.let { s.pressureValue(it) } ?: "—"),
         Triple(Icons.Rounded.WbTwilight, s.sunrise, clock(today?.sunrise)),
         Triple(Icons.Rounded.NightsStay, s.sunset, clock(today?.sunset)),
         Triple(Icons.Rounded.BeachAccess, s.precipitation, today?.precip?.let { "$it%" } ?: "—"),
     )
-    val colors = listOf(c.accent, c.accent, c.accent, c.warning, c.primary, c.accent)
+    val colors = listOf(c.accent, c.accent, c.accent, c.accent, c.primary, c.accent)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(3).forEachIndexed { row, chunk ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -438,7 +437,7 @@ private fun TempBar(min: Double, max: Double, gMin: Double, gMax: Double, modifi
                     .weight((end - start).coerceAtLeast(0.04f))
                     .height(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(c.accent, c.warning)))
+                    .background(Brush.horizontalGradient(listOf(c.primary, c.accent)))
             )
             if (end < 1f) Spacer(Modifier.weight(1f - end))
         }

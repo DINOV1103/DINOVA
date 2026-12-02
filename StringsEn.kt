@@ -1,6 +1,5 @@
 package uz.dinova.app.core
 
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -94,12 +93,16 @@ object EnStrings : Strings {
     override val noNextTaskHint = "Add a task with a time — DINOVA will count down to it."
     override val startsIn = "Starts in"
     override val todayTimeline = "Today's timeline"
-    override val clockStyle = "Clock style"
-    override fun clockModeName(m: ClockMode) = when (m) {
-        ClockMode.HUD -> "HUD ring"
-        ClockMode.FLIP -> "Flip"
-        ClockMode.MINIMAL -> "Minimal"
-    }
+    override val currentTime = "Current time"
+    override val profile = "Profile"
+    override val profileSubtitle = "Name, results and shortcuts"
+    override val profileResults = "Results"
+    override val focusTotal = "Total focus"
+    override val saved = "Saved"
+    override val postpone = "Postpone"
+    override val cached = "Cached"
+    override fun cachedAt(time: String) = "Cached · $time"
+    override val missedReminder = "Missed reminder"
 
     override val newTask = "New task"
     override val editTask = "Edit task"
@@ -480,7 +483,7 @@ object EnStrings : Strings {
         else -> "Oʻzbekcha"
     }
     override fun themeName(m: ThemeMode) = when (m) {
-        ThemeMode.DARK -> "Dark (neon)"
+        ThemeMode.DARK -> "Dark"
         ThemeMode.LIGHT -> "Light"
         ThemeMode.SYSTEM -> "System default"
     }

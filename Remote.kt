@@ -53,7 +53,7 @@ data class CurrentDto(
     @SerialName("relative_humidity_2m") val humidity: Double? = null,
     @SerialName("apparent_temperature") val feelsLike: Double? = null,
     @SerialName("is_day") val isDay: Int? = 1,
-    @SerialName("weather_code") val code: Int? = 0,
+    @SerialName("weather_code") val code: Int? = null,
     @SerialName("wind_speed_10m") val wind: Double? = null,
     @SerialName("surface_pressure") val pressure: Double? = null,
 )
@@ -134,7 +134,7 @@ object Network {
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
-                        .header("User-Agent", "DINOVA-Android/1.0")
+                        .header("User-Agent", "DINOVA-Android/3.0")
                         .header("Accept", "application/json")
                         .build()
                 )

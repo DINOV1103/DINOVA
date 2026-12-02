@@ -54,6 +54,9 @@ class ReminderScheduler(private val context: Context) {
 
     fun cancelTask(id: Long) = cancel(ReminderReceiver.ACTION_TASK, id)
 
+    /** Diagnostika va testlar uchun: vazifa uchun signal rejalanganmi. */
+    fun isTaskScheduled(id: Long): Boolean = receiverPI(ReminderReceiver.ACTION_TASK, id, noCreate = true) != null
+
     // ---- Budilnik: setAlarmClock (status panelida soat belgisi, Doze'dan ozod) ----
     fun scheduleAlarm(id: Long, at: Long) {
         val op = receiverPI(ReminderReceiver.ACTION_ALARM, id) ?: return
@@ -70,6 +73,8 @@ class ReminderScheduler(private val context: Context) {
     }
 
     fun cancelAlarm(id: Long) = cancel(ReminderReceiver.ACTION_ALARM, id)
+
+    fun isAlarmScheduled(id: Long): Boolean = receiverPI(ReminderReceiver.ACTION_ALARM, id, noCreate = true) != null
 
     // ---- Pomodoro ----
     fun schedulePomodoro(at: Long) {

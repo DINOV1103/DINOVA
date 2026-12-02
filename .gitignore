@@ -4,3 +4,10 @@ build/
 *.apk
 local.properties
 .idea/
+# Imzo kalitlari hech qachon ochiq holda commit qilinmaydi (faqat shifrlangan signing.enc)
+*.jks
+*.keystore
+*.p12
+signing.properties
+smoke-out/
+ci-out/

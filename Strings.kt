@@ -1,7 +1,6 @@
 package uz.dinova.app.core
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -72,8 +71,20 @@ interface Strings {
     val noNextTaskHint: String
     val startsIn: String
     val todayTimeline: String
-    val clockStyle: String
-    fun clockModeName(m: ClockMode): String
+    /** Salomlashuvning o'zi (ismsiz, emojisiz): "Xayrli kun" */
+    fun greetingWord(hour: Int): String = greeting(hour, "").removeSuffix("👋").trim()
+    val currentTime: String
+
+    // ---- 3.0: profil, ma'lumot holati, amallar ----
+    val profile: String
+    val profileSubtitle: String
+    val profileResults: String
+    val focusTotal: String
+    val saved: String
+    val postpone: String
+    val cached: String
+    fun cachedAt(time: String): String
+    val missedReminder: String
 
     // ---- Vazifalar ----
     val newTask: String
