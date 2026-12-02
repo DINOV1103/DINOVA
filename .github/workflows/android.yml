@@ -97,11 +97,12 @@ jobs:
             --title "DINOVA — oxirgi versiya ($VER)" \
             --notes "Avtomatik yig'ilgan, imzolangan APK. Versiya $VER, commit ${GITHUB_SHA::7}." \
             --target "$GITHUB_SHA"
+          NOTES="DINOVA $VER. Imzo: yangi kalit + v3 key rotation (1.0/2.0 ustidan yangilanadi). Commit ${GITHUB_SHA::7}. O'zgarishlar: CHANGELOG.md"
           if gh release view "v$VER" >/dev/null 2>&1; then
             gh release upload "v$VER" DINOVA.apk --clobber
+            gh release edit "v$VER" --notes "$NOTES"
           else
-            gh release create "v$VER" DINOVA.apk --title "DINOVA $VER" \
-              --notes "DINOVA $VER — o'zgarishlar: CHANGELOG.md" --target "$GITHUB_SHA"
+            gh release create "v$VER" DINOVA.apk --title "DINOVA $VER" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
 
       - name: Hisobotlarni branch'ga yozish
