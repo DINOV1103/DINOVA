@@ -126,18 +126,18 @@ fun MoreScreen(onOpen: (String) -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
     val tools = listOf(
-        ToolItem("alarms", Icons.Rounded.Alarm, s.toolAlarm, s.toolAlarmDesc, c.purple),
-        ToolItem("notes", Icons.Rounded.StickyNote2, s.toolNotes, s.toolNotesDesc, c.amber),
-        ToolItem("goals", Icons.Rounded.Flag, s.toolGoals, s.toolGoalsDesc, c.green),
-        ToolItem("habits", Icons.Rounded.Autorenew, s.toolHabits, s.toolHabitsDesc, c.blue),
-        ToolItem("water", Icons.Rounded.LocalDrink, s.toolWater, s.toolWaterDesc, c.blue),
-        ToolItem("dates/0", Icons.Rounded.Cake, s.toolBirthdays, s.toolBirthdaysDesc, c.red),
-        ToolItem("dates/1", Icons.Rounded.Event, s.toolImportantDates, s.toolImportantDatesDesc, c.purple),
-        ToolItem("pomodoro", Icons.Rounded.Timer, s.toolPomodoro, s.toolPomodoroDesc, c.red),
-        ToolItem("shopping", Icons.Rounded.ShoppingCart, s.toolShopping, s.toolShoppingDesc, c.green),
-        ToolItem("analytics", Icons.Rounded.BarChart, s.toolStats, s.toolStatsDesc, c.purple),
-        ToolItem("tasks", Icons.Rounded.FormatListBulleted, s.allTasks, s.allTasksDesc, c.amber),
-        ToolItem("settings", Icons.Rounded.Settings, s.settings, s.settingsDesc, c.textSecondary),
+        ToolItem("alarms", Icons.Rounded.Alarm, s.toolAlarm, s.toolAlarmDesc, c.accent),
+        ToolItem("notes", Icons.Rounded.StickyNote2, s.toolNotes, s.toolNotesDesc, c.accent),
+        ToolItem("goals", Icons.Rounded.Flag, s.toolGoals, s.toolGoalsDesc, c.accent),
+        ToolItem("habits", Icons.Rounded.Autorenew, s.toolHabits, s.toolHabitsDesc, c.accent),
+        ToolItem("water", Icons.Rounded.LocalDrink, s.toolWater, s.toolWaterDesc, c.accent),
+        ToolItem("dates/0", Icons.Rounded.Cake, s.toolBirthdays, s.toolBirthdaysDesc, c.accent),
+        ToolItem("dates/1", Icons.Rounded.Event, s.toolImportantDates, s.toolImportantDatesDesc, c.accent),
+        ToolItem("pomodoro", Icons.Rounded.Timer, s.toolPomodoro, s.toolPomodoroDesc, c.accent),
+        ToolItem("shopping", Icons.Rounded.ShoppingCart, s.toolShopping, s.toolShoppingDesc, c.accent),
+        ToolItem("analytics", Icons.Rounded.BarChart, s.toolStats, s.toolStatsDesc, c.accent),
+        ToolItem("tasks", Icons.Rounded.FormatListBulleted, s.allTasks, s.allTasksDesc, c.accent),
+        ToolItem("settings", Icons.Rounded.Settings, s.settings, s.settingsDesc, c.accent),
     )
     Column(Modifier.fillMaxSize()) {
         DnTopBar(title = s.navMore, subtitle = s.moreSubtitle)
@@ -166,8 +166,8 @@ fun MoreScreen(onOpen: (String) -> Unit) {
 // =====================================================================
 
 val NOTE_COLORS = listOf(
-    Color(0xFF8B35FF), Color(0xFF387BFF), Color(0xFF00E5A0),
-    Color(0xFFFFB547), Color(0xFFFF4D6D), Color(0xFF8E8AA3),
+    Color(0xFF00C8FF), Color(0xFF2563EB), Color(0xFF10B981),
+    Color(0xFFF59E0B), Color(0xFFEF4444), Color(0xFF94A3B8),
 )
 
 class NotesViewModel(private val c: AppContainer) : ViewModel() {
@@ -236,7 +236,7 @@ fun NotesScreen(onBack: () -> Unit, onOpenNote: (Long) -> Unit) {
         }
         FloatingActionButton(
             onClick = { onOpenNote(0L) },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
@@ -299,15 +299,15 @@ fun NoteEditScreen(noteId: Long, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().imePadding()) {
         DnTopBar(if (noteId == 0L) s.newNote else s.editNote, onBack = onBack) {
             IconButton(onClick = { pinned = !pinned }) {
-                Icon(Icons.Rounded.PushPin, contentDescription = s.pin, tint = if (pinned) c.purple else c.textSecondary)
+                Icon(Icons.Rounded.PushPin, contentDescription = s.pin, tint = if (pinned) c.primary else c.textSecondary)
             }
             if (noteId != 0L) {
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Rounded.Delete, contentDescription = s.delete, tint = c.red)
+                    Icon(Icons.Rounded.Delete, contentDescription = s.delete, tint = c.error)
                 }
             }
             IconButton(onClick = { vm.save(title, content, color, pinned, onBack) }) {
-                Icon(Icons.Rounded.Check, contentDescription = s.save, tint = c.green)
+                Icon(Icons.Rounded.Check, contentDescription = s.save, tint = c.success)
             }
         }
         Column(
@@ -401,7 +401,7 @@ fun GoalsScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Text(s.goalsProgress(done, goals.size), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                     Spacer(Modifier.height(8.dp))
-                    GradientProgressBar(if (goals.isEmpty()) 0f else done.toFloat() / goals.size, brush = c.gradientGreen)
+                    GradientProgressBar(if (goals.isEmpty()) 0f else done.toFloat() / goals.size, brush = c.successBrush)
                 }
             }
             item {
@@ -413,7 +413,7 @@ fun GoalsScreen(onBack: () -> Unit) {
             items(goals, key = { it.id }) { g ->
                 GlassCard(padding = 4.dp, modifier = Modifier.animateItem()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CheckCircle(g.done, c.green, { vm.toggle(g) }, s.markDone)
+                        CheckCircle(g.done, c.success, { vm.toggle(g) }, s.markDone)
                         Text(
                             g.title,
                             style = MaterialTheme.typography.bodyLarge,
@@ -442,7 +442,7 @@ fun AddRow(value: String, onChange: (String) -> Unit, hint: String, onAdd: () ->
         )
         Spacer(Modifier.width(10.dp))
         Box(
-            Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.gradient).clickable(onClick = onAdd),
+            Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.primary).clickable(onClick = onAdd),
             contentAlignment = Alignment.Center
         ) { Icon(Icons.Rounded.Add, contentDescription = s.add, tint = Color.White) }
     }
@@ -517,7 +517,7 @@ fun HabitsScreen(onBack: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.habit.name, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = if (r.streak > 0) c.amber else c.textMuted, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = if (r.streak > 0) c.warning else c.textMuted, modifier = Modifier.size(14.dp))
                                     Text(s.streakDays(r.streak), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
                                 }
                             }
@@ -534,7 +534,7 @@ fun HabitsScreen(onBack: () -> Unit) {
                                         Modifier
                                             .size(36.dp)
                                             .clip(CircleShape)
-                                            .then(if (done) Modifier.background(accent) else Modifier.background(c.cardHigh))
+                                            .then(if (done) Modifier.background(accent) else Modifier.background(c.elevated))
                                             .border(1.dp, if (d == today) accent else Color.Transparent, CircleShape)
                                             .clickable(role = Role.Checkbox) { vm.toggle(r.habit.id, d.toEpochDay(), done) },
                                         contentAlignment = Alignment.Center
@@ -551,7 +551,7 @@ fun HabitsScreen(onBack: () -> Unit) {
         }
         FloatingActionButton(
             onClick = { addOpen = true },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
@@ -576,7 +576,7 @@ fun HabitsScreen(onBack: () -> Unit) {
                                 Modifier
                                     .size(40.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (icon == e) c.purple.copy(alpha = 0.3f) else c.cardHigh)
+                                    .background(if (icon == e) c.primary.copy(alpha = 0.3f) else c.elevated)
                                     .clickable { icon = e },
                                 contentAlignment = Alignment.Center
                             ) { Text(e, fontSize = 20.sp) }
@@ -595,7 +595,7 @@ fun HabitsScreen(onBack: () -> Unit) {
             },
             confirmButton = {
                 TextButton(onClick = { vm.add(name, icon, color); addOpen = false }, enabled = name.isNotBlank()) {
-                    Text(s.add, color = c.purple, fontWeight = FontWeight.SemiBold)
+                    Text(s.add, color = c.primary, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = { TextButton(onClick = { addOpen = false }) { Text(s.cancel, color = c.textSecondary) } },
@@ -635,7 +635,7 @@ fun ShoppingScreen(onBack: () -> Unit) {
         DnTopBar(s.toolShopping, onBack = onBack, subtitle = s.shoppingProgress(checked, items.size)) {
             if (checked > 0) {
                 IconButton(onClick = { vm.clearChecked() }) {
-                    Icon(Icons.Rounded.DeleteSweep, contentDescription = s.clearChecked, tint = c.red)
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = s.clearChecked, tint = c.error)
                 }
             }
         }
@@ -661,14 +661,14 @@ fun ShoppingScreen(onBack: () -> Unit) {
                 }
             }
             if (items.isNotEmpty()) {
-                item { GradientProgressBar(if (items.isEmpty()) 0f else checked.toFloat() / items.size, brush = c.gradientGreen) }
+                item { GradientProgressBar(if (items.isEmpty()) 0f else checked.toFloat() / items.size, brush = c.successBrush) }
             } else {
                 item { EmptyState(Icons.Rounded.ShoppingCart, s.noShopping, s.noShoppingHint) }
             }
             items(items, key = { it.id }) { i ->
                 GlassCard(padding = 4.dp, modifier = Modifier.animateItem()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CheckCircle(i.checked, c.green, { vm.toggle(i) }, s.markDone)
+                        CheckCircle(i.checked, c.success, { vm.toggle(i) }, s.markDone)
                         Column(Modifier.weight(1f)) {
                             Text(
                                 i.name,

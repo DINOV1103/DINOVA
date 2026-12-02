@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# DINOVA smoke test: emulatorda APK'ni o'rnatib, asosiy ekranlarni ochadi, skrinshot oladi va crash'larni tekshiradi.
+# DINOVA smoke test (v2): emulatorda APK'ni o'rnatib, asosiy oqimlarni bosib chiqadi, skrinshot oladi,
+# haqiqiy AlarmManager eslatmasini (qurilma soatini oldinga surib) tekshiradi va crash'larni yig'adi.
 set -u
 OUT=smoke-out
 PKG=uz.dinova.app
@@ -20,6 +21,7 @@ swipe_down() { adb shell input swipe 540 700 540 1900 300; sleep 1; }
 ensure_app() { adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 2; }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+adb shell settings put global auto_time 0 || true
 adb logcat -c
 adb install -r DINOVA.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
@@ -28,95 +30,90 @@ shot 01_onboarding 6
 
 tap "Ismingiz" && sleep 1 && adb shell input text "Muhiddin" && back
 tap "Boshlash"
-shot 02_home 6
+shot 02_home_hud 6
 
 for t in "Hisobot%stayyorlash" "Sport%szal" "Kitob%soqish"; do
   tap "Tezkor vazifa" && sleep 1 && adb shell input text "$t" && back
   tap "Qoʻshish"; sleep 1
 done
-shot 03_home_tasks 2
 
-# Muharrir: yangi vazifa + eslatma
+# Muharrir: eslatmali, yuqori muhimlikdagi vazifa (vaqt = keyingi to'liq soat)
+REM_H=$(( ($(adb shell date +%H | tr -d '\r' | sed 's/^0//') + 1) % 24 ))
+echo "reminder hour: $REM_H"
 tap "Yangi vazifa"; sleep 2
 tap "Vazifa nomi" && sleep 1 && adb shell input text "Uchrashuv%smijoz%sbilan" && back
 tap "Yuqori"
-shot 04_task_editor 1
+tap "Eslatma"
+shot 03_task_editor 1
 tap "Saqlash"
-shot 05_home_after_save 2
-# Bitta vazifani bajarildi deb belgilash
-tap "Bajarildi deb belgilash"
-shot 06_home_done 2
-swipe_up; shot 07_home_bottom 1
+shot 04_home_after_save 2
 
-tap "Kalendar"; shot 08_calendar 3
-tap "Valyuta"; shot 09_currency 10
-swipe_up; swipe_up; shot 10_currency_chart 4
-tap "Ob-havo"; shot 11_weather 10
-swipe_up; shot 12_weather_forecast 2
-tap "Boshqalar"; shot 13_more 2
+# Soat rejimlari
+tap "Soat koʻrinishi"; shot 05_clock_flip 3
+tap "Soat koʻrinishi"; shot 06_clock_minimal 3
+tap "Soat koʻrinishi"; sleep 1
 
+swipe_up; shot 07_home_bento 1
+swipe_up; shot 08_home_timeline 1
+tap "Bajarildi deb belgilash"; shot 09_timeline_done 2
+swipe_up; shot 10_home_reminders 1
+
+tap "Kalendar"; shot 11_calendar 3
+tap "Valyuta"; shot 12_currency 10
+swipe_up; swipe_up; shot 13_currency_chart 4
+tap "Ob-havo"; shot 14_weather 10
+tap "Boshqalar"; shot 15_more 2
 tap "Budilnik"; sleep 2
 tap "Yangi budilnik"; sleep 2
-shot 14_alarm_editor 1
-tap "Saqlash"
-shot 15_alarms 2
+tap "Saqlash"; shot 16_alarms 2
 back
-tap "Qaydlar"; sleep 2
-tap "Yangi qayd"; sleep 2
-tap "Sarlavha" && sleep 1 && adb shell input text "Goyalar" && back
-tap "Matn" && sleep 1 && adb shell input text "DINOVA%suchun%syangi%sfunksiyalar" && back
-tap "Saqlash"; sleep 1
-shot 16_notes 2
-back
-tap "Odatlar"; shot 17_habits 2; back
-tap "Suv ichish"; sleep 2; tap "+250 ml"; tap "+500 ml"; shot 18_water 2; back
-tap "Pomodoro"; sleep 1; tap "Boshlash"; shot 19_pomodoro 3; back
-tap "Tugʻilgan kunlar"; shot 20_birthdays 2; back
+tap "Pomodoro"; sleep 1; tap "Boshlash"; shot 17_pomodoro 3; back
 swipe_up
-tap "Statistika"; shot 21_stats 3; swipe_up; shot 22_stats_more 1; back
+tap "Statistika"; shot 18_stats 3; back
 swipe_up; swipe_up
-tap "Sozlamalar"; shot 23_settings 2
-swipe_up; shot 24_settings_more 1
+tap "Sozlamalar"; shot 19_settings 2
 back
 
-# Bildirishnoma: vazifa eslatmasi (id=1)
-adb shell am broadcast -n $PKG/.notify.ReminderReceiver -a uz.dinova.app.action.REMIND_TASK --el dinova_id 1
-sleep 3
+# ---- Haqiqiy eslatma: qurilma soatini eslatma vaqtidan 20 s keyinga surish ----
+DEV_DATE=$(adb shell date +%Y-%m-%d | tr -d '\r')
+SETSTR=$(python3 - "$DEV_DATE" "$REM_H" <<'EOF'
+import sys, datetime
+d = datetime.date.fromisoformat(sys.argv[1]); h = int(sys.argv[2])
+if h == 0: d = d + datetime.timedelta(days=1)
+t = datetime.datetime(d.year, d.month, d.day, h, 0, 20)
+print(t.strftime("%m%d%H%M%Y.%S"))
+EOF
+)
+echo "set device time -> $SETSTR"
+adb shell date "$SETSTR"
+sleep 12
 adb shell cmd statusbar expand-notifications
-shot 25_notification 3
-tap "Boshqa vaqt" && shot 26_reschedule 4
+shot 20_real_reminder 3
+tap "Boshqa vaqt" && shot 21_reschedule 4
 back
 adb shell cmd statusbar collapse
 
-# Budilnik ekrani (to'liq ekran)
+# Budilnik ekrani
 adb shell am start -n $PKG/.notify.AlarmActivity --el alarm_id 1 >/dev/null
-shot 27_alarm_screen 3
+shot 22_alarm_screen 4
 tap "Oʻchirish" || back
 
-# Bildirishnomalar markazi
+# Rus tili + kunduzgi mavzu
 ensure_app
 tap "Bosh sahifa" || true
 swipe_down; swipe_down
-tap "Bildirishnomalar"; shot 28_notifications 2; back
-
-# Til: ruscha (Activity qayta yaratiladi)
-swipe_down
 tap "Sozlamalar"; sleep 1
 tap "Til"; sleep 1
-tap "Русский"; shot 29_russian_settings 4
-back
-tap "Главная"; shot 30_home_ru 3
-
-# Kunduzgi mavzu
-swipe_down; swipe_down
-tap "Настройки"; sleep 1
+tap "Русский"; sleep 4
 tap "Тема"; sleep 1
 tap "Светлая"; sleep 2
 back
-tap "Главная"; shot 31_home_light 3
+tap "Главная"; swipe_down; shot 23_home_ru_light 3
+swipe_up; shot 24_home_ru_light_bento 1
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION" -A 40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
-grep -E "E/.*(dinova|DINOVA)|DINOVA" "$OUT/logcat.txt" | tail -200 > "$OUT/app_log.txt" || true
+grep -iE "dinova" "$OUT/logcat.txt" | grep -E " [EW] " | tail -200 > "$OUT/app_log.txt" || true
+adb shell dumpsys alarm | grep -A3 "uz.dinova" | head -60 > "$OUT/alarms.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then echo "=== CRASH ==="; head -80 "$OUT/crashes.txt"; else echo "No crashes"; fi
 exit 0

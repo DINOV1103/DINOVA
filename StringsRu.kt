@@ -1,5 +1,6 @@
 package uz.dinova.app.core
 
+import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -98,6 +99,17 @@ object RuStrings : Strings {
     override val noUpcoming = "Запланированных напоминаний нет."
     override val notifications = "Уведомления"
     override val sum = "сум"
+    override val nextTask = "Следующая задача"
+    override val noNextTask = "Нет задач со временем"
+    override val noNextTaskHint = "Добавьте задачу со временем — DINOVA начнёт обратный отсчёт."
+    override val startsIn = "До начала"
+    override val todayTimeline = "План на сегодня"
+    override val clockStyle = "Вид часов"
+    override fun clockModeName(m: ClockMode) = when (m) {
+        ClockMode.HUD -> "HUD-кольцо"
+        ClockMode.FLIP -> "Перекидные"
+        ClockMode.MINIMAL -> "Минимал"
+    }
 
     override val newTask = "Новая задача"
     override val editTask = "Редактировать задачу"

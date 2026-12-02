@@ -53,6 +53,17 @@ import uz.dinova.app.ui.DinovaTheme
 import uz.dinova.app.ui.Dn
 import uz.dinova.app.ui.GradientButton
 import uz.dinova.app.ui.SoftButton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import uz.dinova.app.data.ClockMode
+import uz.dinova.app.ui.DinovaClock
+import uz.dinova.app.ui.HudLabel
+import uz.dinova.app.ui.rememberClockTime
+import uz.dinova.app.ui.zoneLabel
 import java.time.LocalTime
 
 /** To'liq ekranli budilnik (qulflangan ekranda ham ko'rinadi). */
@@ -86,44 +97,61 @@ class AlarmActivity : ComponentActivity() {
             val st by c.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
             var alarm by remember { mutableStateOf<AlarmEntity?>(null) }
             LaunchedEffect(alarmId) { alarm = c.alarmRepository.get(alarmId) }
-            val now by produceState(LocalTime.now(st.zone), st.zone) {
-                while (true) {
-                    value = LocalTime.now(st.zone)
-                    delay(1000)
-                }
-            }
             val s = Strings.of(st.language)
             CompositionLocalProvider(LocalStrings provides s) {
                 DinovaTheme(dark = true) {
                     DinovaBackground {
+                        val nowState = rememberClockTime(st.zone)
+                        val now = nowState.value
                         val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-                            0.92f, 1.08f,
-                            infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+                            0.35f, 1f,
+                            infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Reverse),
                             label = "p"
                         )
+                        val c = Dn.c
                         Column(
                             Modifier
                                 .fillMaxSize()
                                 .statusBarsPadding()
                                 .navigationBarsPadding()
-                                .padding(28.dp),
+                                .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            DinovaLogo(Modifier.scale(pulse), size = 120.dp)
-                            Spacer(Modifier.height(24.dp))
-                            Text(
-                                Fmt.time(now, st.use24h),
-                                style = MaterialTheme.typography.displayLarge.copy(brush = Dn.c.gradient)
-                            )
-                            Spacer(Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                DinovaLogo(size = 26.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(s.alarmTitle.uppercase(), style = HudLabel, color = c.accent)
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            Box(
+                                Modifier.drawBehind {
+                                    val r = size.minDimension * 0.62f
+                                    drawCircle(
+                                        Brush.radialGradient(listOf(c.accent.copy(alpha = 0.22f * pulse), Color.Transparent), center, r),
+                                        r, center
+                                    )
+                                },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                DinovaClock(
+                                    now = now,
+                                    mode = ClockMode.HUD,
+                                    is24 = st.use24h,
+                                    dateText = s.weekdayDate(now.toLocalDate()),
+                                    zoneText = zoneLabel(st.zone, now),
+                                    description = s.alarmTitle,
+                                    maxDial = 300.dp,
+                                )
+                            }
+                            Spacer(Modifier.height(14.dp))
                             Text(
                                 alarm?.label?.ifBlank { null } ?: s.alarmTitle,
                                 style = MaterialTheme.typography.headlineSmall,
-                                color = Dn.c.text,
+                                color = c.text,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(Modifier.height(48.dp))
+                            Spacer(Modifier.height(36.dp))
                             GradientButton(s.alarmDismiss, { dismiss() }, Modifier.fillMaxWidth(), icon = Icons.Rounded.AlarmOff)
                             Spacer(Modifier.height(12.dp))
                             SoftButton(s.alarmSnooze, { snooze() }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Snooze)

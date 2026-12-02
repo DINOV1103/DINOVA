@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -184,6 +186,7 @@ fun DinovaRoot(pending: PendingAction?, onPendingConsumed: () -> Unit) {
                     onOpenNotifications = { nav.navigate("notifications") },
                     onOpenTasks = { nav.navigate("tasks") },
                     onOpenWeather = { nav.switchTab(Routes.WEATHER) },
+                    onOpenCurrency = { nav.switchTab(Routes.CURRENCY) },
                     onOpenSettings = { nav.navigate("settings") },
                     openTaskId = openTaskId,
                     onOpenTaskConsumed = { openTaskId = null },
@@ -254,7 +257,7 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
         NavItem(Routes.WEATHER, Icons.Rounded.WbSunny, s.navWeather),
         NavItem(Routes.MORE, Icons.Rounded.GridView, s.navMore),
     )
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(24.dp)
     Box(
         Modifier
             .fillMaxWidth()
@@ -264,23 +267,40 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(24.dp, shape, ambientColor = c.purple.copy(alpha = 0.25f), spotColor = c.purple.copy(alpha = 0.35f))
+                .shadow(20.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = c.primary.copy(alpha = 0.25f))
                 .clip(shape)
-                .background(if (c.isDark) c.bg2.copy(alpha = 0.96f) else c.card)
-                .border(1.dp, c.border, shape)
+                .background(if (c.isDark) c.card.copy(alpha = 0.97f) else c.card)
+                .border(1.dp, c.sheen, shape)
                 .padding(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
                 val selected = current == item.route
-                val weight by animateFloatAsState(if (selected) 1.9f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "w")
-                val iconScale by animateFloatAsState(if (selected) 1.12f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "s")
+                val weight by animateFloatAsState(if (selected) 1.9f else 1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "w")
+                val iconScale by animateFloatAsState(if (selected) 1.08f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "s")
+                val pill = RoundedCornerShape(18.dp)
                 Box(
                     Modifier
                         .weight(weight)
                         .height(52.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .then(if (selected) Modifier.background(c.gradient) else Modifier)
+                        .clip(pill)
+                        .then(
+                            if (selected) Modifier
+                                .background(c.elevated)
+                                .border(1.dp, c.accent.copy(alpha = 0.35f), pill)
+                                .drawWithContent {
+                                    drawContent()
+                                    val w = size.width * 0.34f
+                                    drawLine(
+                                        c.accent,
+                                        androidx.compose.ui.geometry.Offset((size.width - w) / 2, 1.dp.toPx()),
+                                        androidx.compose.ui.geometry.Offset((size.width + w) / 2, 1.dp.toPx()),
+                                        2.dp.toPx(),
+                                        androidx.compose.ui.graphics.StrokeCap.Round
+                                    )
+                                }
+                            else Modifier
+                        )
                         .clickable(role = Role.Tab) { onSelect(item.route) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -288,7 +308,7 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
                         Icon(
                             item.icon,
                             contentDescription = item.label,
-                            tint = if (selected) Color.White else c.textSecondary,
+                            tint = if (selected) c.accent else c.textSecondary,
                             modifier = Modifier.size(22.dp).scale(iconScale)
                         )
                         AnimatedVisibility(
@@ -298,7 +318,7 @@ private fun DinovaBottomBar(current: String, onSelect: (String) -> Unit) {
                         ) {
                             Text(
                                 item.label,
-                                color = Color.White,
+                                color = c.text,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -343,7 +363,7 @@ fun OnboardingScreen(settings: AppSettings, onFinish: (name: String, lang: Strin
     ) {
         Spacer(Modifier.height(24.dp))
         DinovaLogo(size = 140.dp)
-        Text("DINOVA", style = MaterialTheme.typography.displaySmall.copy(brush = c.gradient), fontWeight = FontWeight.Black)
+        Text("DINOVA", style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = 8.sp), fontWeight = FontWeight.Bold, color = c.text)
         Text(s.slogan, style = MaterialTheme.typography.titleMedium, color = c.textSecondary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         GlassCard(Modifier.fillMaxWidth()) {
@@ -365,7 +385,7 @@ fun OnboardingScreen(settings: AppSettings, onFinish: (name: String, lang: Strin
         if (!notifGranted && Build.VERSION.SDK_INT >= 33) {
             GlassCard(Modifier.fillMaxWidth(), onClick = { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.NotificationsActive, c.blue)
+                    IconBadge(Icons.Rounded.NotificationsActive, c.accent)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.allowNotifications, style = MaterialTheme.typography.titleSmall, color = c.text)

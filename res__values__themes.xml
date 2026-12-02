@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="dinova_bg">#FF080713</color>
-    <color name="dinova_purple">#FF8B35FF</color>
+    <color name="dinova_bg">#FF080B10</color>
+    <color name="dinova_accent">#FF2563EB</color>
 
     <!-- Asosiy oyna mavzusi (Compose o'zi chizadi) -->
     <style name="Theme.Dinova" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/dinova_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:colorAccent">@color/dinova_purple</item>
+        <item name="android:colorAccent">@color/dinova_accent</item>
     </style>
 
     <!-- Splash ekran (Android 12+ SplashScreen API, eski versiyalar uchun compat) -->
@@ -28,7 +28,7 @@
         <item name="android:autoSizeMaxTextSize">12sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#FFA66BFF</item>
+        <item name="android:textColor">#FF3B82F6</item>
         <item name="android:background">@drawable/notif_button_bg</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>

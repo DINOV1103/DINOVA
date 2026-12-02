@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 300 100">
   <defs>
     <linearGradient id="d" x1="36" y1="33" x2="72" y2="75" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B35FF"/>
-      <stop offset="1" stop-color="#387BFF"/>
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#00C8FF"/>
     </linearGradient>
     <linearGradient id="ob" x1="23" y1="54" x2="85" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#8B35FF" stop-opacity="0.4"/>
+      <stop offset="0" stop-color="#00C8FF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0.4"/>
     </linearGradient>
     <linearGradient id="of" x1="85" y1="54" x2="23" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF"/>
-      <stop offset="1" stop-color="#8B35FF"/>
+      <stop offset="0" stop-color="#00C8FF"/>
+      <stop offset="1" stop-color="#2563EB"/>
     </linearGradient>
     <linearGradient id="word" x1="100" y1="0" x2="290" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#C9B8FF"/>
+      <stop offset="1" stop-color="#9FDFFF"/>
     </linearGradient>
     <radialGradient id="glow" cx="76" cy="32" r="7" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#00E5A0" stop-opacity="0.6"/>
-      <stop offset="1" stop-color="#00E5A0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#00C8FF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#00C8FF" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="300" height="100" fill="#080713"/>
+  <rect width="300" height="100" fill="#080B10"/>
   <g transform="translate(-4,-4)">
     <g transform="rotate(-28 54 54)">
       <path d="M23,54 A31,11 0 0,1 85,54" fill="none" stroke="url(#ob)" stroke-width="2.4" stroke-linecap="round"/>
@@ -34,5 +34,5 @@
     <path fill="#FFFFFF" d="M76,27 Q76.7,31.3 81,32 Q76.7,32.7 76,37 Q75.3,32.7 71,32 Q75.3,31.3 76,27 Z"/>
   </g>
   <text x="100" y="56" font-family="Montserrat, Poppins, 'DejaVu Sans', Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="6" fill="url(#word)">DINOVA</text>
-  <text x="101" y="74" font-family="Montserrat, Poppins, 'DejaVu Sans', Arial, sans-serif" font-weight="500" font-size="7" letter-spacing="1.5" fill="#A8A2BB">ONE APP. EVERYTHING IN CONTROL.</text>
+  <text x="101" y="74" font-family="Montserrat, Poppins, 'DejaVu Sans', Arial, sans-serif" font-weight="500" font-size="7" letter-spacing="1.5" fill="#94A3B8">ONE APP. EVERYTHING IN CONTROL.</text>
 </svg>

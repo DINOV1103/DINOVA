@@ -23,6 +23,9 @@ enum class ThemeMode { DARK, LIGHT, SYSTEM }
 enum class SoundMode { SOUND, VIBRATE, SILENT }
 enum class PomoPhase { FOCUS, SHORT_BREAK, LONG_BREAK }
 
+/** Bosh sahifadagi DinovaClock ko'rinishi. */
+enum class ClockMode { HUD, FLIP, MINIMAL }
+
 data class AppSettings(
     val userName: String = "",
     val language: String = "uz",
@@ -45,6 +48,7 @@ data class AppSettings(
     val shortBreakMin: Int = 5,
     val longBreakMin: Int = 15,
     val onboarded: Boolean = false,
+    val clockMode: ClockMode = ClockMode.HUD,
 ) {
     val zone: ZoneId get() = runCatching { ZoneId.of(timezone) }.getOrElse { ZoneId.of(DEFAULT_ZONE) }
 }
@@ -89,6 +93,7 @@ class SettingsRepository(private val context: Context) {
         val shortMin = intPreferencesKey("short_min")
         val longMin = intPreferencesKey("long_min")
         val onboarded = booleanPreferencesKey("onboarded")
+        val clockMode = stringPreferencesKey("clock_mode")
 
         val pomoPhase = stringPreferencesKey("pomo_phase")
         val pomoEndAt = longPreferencesKey("pomo_end_at")
@@ -139,6 +144,7 @@ class SettingsRepository(private val context: Context) {
             p[K.shortMin] = s.shortBreakMin
             p[K.longMin] = s.longBreakMin
             p[K.onboarded] = s.onboarded
+            p[K.clockMode] = s.clockMode.name
         }
         // Til activity yaratilishidan oldin sinxron kerak bo'ladi
         val lang = current().language
@@ -178,6 +184,7 @@ class SettingsRepository(private val context: Context) {
             shortBreakMin = p[K.shortMin] ?: d.shortBreakMin,
             longBreakMin = p[K.longMin] ?: d.longBreakMin,
             onboarded = p[K.onboarded] ?: d.onboarded,
+            clockMode = p[K.clockMode]?.let { runCatching { ClockMode.valueOf(it) }.getOrNull() } ?: d.clockMode,
         )
     }
 }

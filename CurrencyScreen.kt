@@ -172,7 +172,7 @@ fun CurrencyScreen() {
     Column(Modifier.fillMaxSize()) {
         DnTopBar(title = s.currency, subtitle = s.currencySubtitle) {
             IconButton(onClick = { vm.refresh() }, enabled = !refreshing) {
-                Icon(Icons.Rounded.Refresh, contentDescription = s.refresh, tint = c.purple)
+                Icon(Icons.Rounded.Refresh, contentDescription = s.refresh, tint = c.primary)
             }
         }
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
@@ -203,7 +203,7 @@ fun CurrencyScreen() {
                         GlassCard {
                             if (refreshing) {
                                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = c.purple)
+                                    CircularProgressIndicator(color = c.primary)
                                 }
                             } else {
                                 EmptyState(Icons.Rounded.CurrencyExchange, s.ratesUnavailable, s.checkInternet)
@@ -227,7 +227,7 @@ fun CurrencyScreen() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CurrencyPicker(from, rates, Modifier.weight(1f)) { vm.from.value = it }
                                 IconButton(onClick = { vm.swap() }) {
-                                    Icon(Icons.Rounded.SwapVert, contentDescription = s.swap, tint = c.purple)
+                                    Icon(Icons.Rounded.SwapVert, contentDescription = s.swap, tint = c.primary)
                                 }
                                 CurrencyPicker(to, rates, Modifier.weight(1f)) { vm.to.value = it }
                             }
@@ -236,7 +236,8 @@ fun CurrencyScreen() {
                             val result = amt?.let { CurrencyViewModel.convert(it, from, to, rates) }
                             Text(
                                 if (result != null) "${Fmt.smart(result)} $to" else "—",
-                                style = MaterialTheme.typography.headlineMedium.copy(brush = c.gradient),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = c.accent,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -256,11 +257,11 @@ fun CurrencyScreen() {
                         GlassCard(
                             onClick = { vm.select(r.code) },
                             padding = 14.dp,
-                            modifier = if (isSel) Modifier.border(1.dp, c.purple.copy(alpha = 0.6f), RoundedCornerShape(24.dp)) else Modifier
+                            modifier = if (isSel) Modifier.border(1.dp, c.primary.copy(alpha = 0.6f), RoundedCornerShape(24.dp)) else Modifier
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(
-                                    Modifier.size(44.dp).clip(CircleShape).background(c.cardHigh),
+                                    Modifier.size(44.dp).clip(CircleShape).background(c.elevated),
                                     contentAlignment = Alignment.Center
                                 ) { Text(CURRENCY_FLAGS[r.code] ?: "💱", fontSize = 22.sp) }
                                 Spacer(Modifier.width(12.dp))
@@ -278,13 +279,13 @@ fun CurrencyScreen() {
                                         Icon(
                                             if (up) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
                                             contentDescription = if (up) s.increased else s.decreased,
-                                            tint = if (up) c.green else c.red,
+                                            tint = if (up) c.success else c.error,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
                                             "${Fmt.signed(r.diff)} (${Fmt.signed(pct)}%)",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = if (up) c.green else c.red
+                                            color = if (up) c.success else c.error
                                         )
                                     }
                                 }
@@ -302,7 +303,7 @@ fun CurrencyScreen() {
                                     color = c.text,
                                     modifier = Modifier.weight(1f)
                                 )
-                                if (historyLoading) CircularProgressIndicator(Modifier.size(18.dp), color = c.purple, strokeWidth = 2.dp)
+                                if (historyLoading) CircularProgressIndicator(Modifier.size(18.dp), color = c.primary, strokeWidth = 2.dp)
                             }
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -322,7 +323,7 @@ fun CurrencyScreen() {
                                         Text(
                                             "${Fmt.signed(change)}%",
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = if (change >= 0) c.green else c.red
+                                            color = if (change >= 0) c.success else c.error
                                         )
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
@@ -366,7 +367,7 @@ private fun CurrencyPicker(value: String, rates: List<CurrencyRateEntity>, modif
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(c.cardHigh)
+                .background(c.elevated)
                 .clickable { open = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -376,7 +377,7 @@ private fun CurrencyPicker(value: String, rates: List<CurrencyRateEntity>, modif
             Text(value, style = MaterialTheme.typography.titleMedium, color = c.text, modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = c.textSecondary)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.cardHigh) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.elevated) {
             codes.forEach { code ->
                 DropdownMenuItem(
                     text = { Text("${CURRENCY_FLAGS[code] ?: ""}  $code") },

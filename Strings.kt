@@ -1,6 +1,7 @@
 package uz.dinova.app.core
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -66,6 +67,13 @@ interface Strings {
     val noUpcoming: String
     val notifications: String
     val sum: String
+    val nextTask: String
+    val noNextTask: String
+    val noNextTaskHint: String
+    val startsIn: String
+    val todayTimeline: String
+    val clockStyle: String
+    fun clockModeName(m: ClockMode): String
 
     // ---- Vazifalar ----
     val newTask: String

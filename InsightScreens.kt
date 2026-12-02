@@ -235,15 +235,15 @@ fun AnalyticsScreen(onBack: () -> Unit) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MiniStat(Icons.Rounded.DoneAll, s.thisWeek, a.weekDone.toString(), c.green, Modifier.weight(1f))
-                    MiniStat(Icons.Rounded.ErrorOutline, s.missed, a.missed.toString(), c.red, Modifier.weight(1f))
-                    MiniStat(Icons.Rounded.LocalFireDepartment, s.streak, a.streak.toString(), c.amber, Modifier.weight(1f))
+                    MiniStat(Icons.Rounded.DoneAll, s.thisWeek, a.weekDone.toString(), c.success, Modifier.weight(1f))
+                    MiniStat(Icons.Rounded.ErrorOutline, s.missed, a.missed.toString(), c.error, Modifier.weight(1f))
+                    MiniStat(Icons.Rounded.LocalFireDepartment, s.streak, a.streak.toString(), c.warning, Modifier.weight(1f))
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MiniStat(Icons.Rounded.CheckCircle, s.totalCompleted, a.totalDone.toString(), c.purple, Modifier.weight(1f))
-                    MiniStat(Icons.Rounded.Timer, s.focusWeek, s.minutesShort(a.focusWeek), c.blue, Modifier.weight(1f))
+                    MiniStat(Icons.Rounded.CheckCircle, s.totalCompleted, a.totalDone.toString(), c.primary, Modifier.weight(1f))
+                    MiniStat(Icons.Rounded.Timer, s.focusWeek, s.minutesShort(a.focusWeek), c.accent, Modifier.weight(1f))
                 }
             }
             item {
@@ -405,7 +405,7 @@ fun AllTasksScreen(onBack: () -> Unit) {
         }
         FloatingActionButton(
             onClick = { editorFor = null; editorOpen = true },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
@@ -471,7 +471,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
                 val at = t.remindAt ?: 0L
                 GlassCard(padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.NotificationsActive, c.blue, size = 36.dp)
+                        IconBadge(Icons.Rounded.NotificationsActive, c.accent, size = 36.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(t.title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -490,11 +490,11 @@ fun NotificationsScreen(onBack: () -> Unit) {
             }
             items(logs, key = { "l" + it.id }) { l ->
                 val (icon, color) = when (l.type) {
-                    NotifType.TASK -> Icons.Rounded.Notifications to c.purple
-                    NotifType.ALARM -> Icons.Rounded.Alarm to c.amber
-                    NotifType.WATER -> Icons.Rounded.LocalDrink to c.blue
-                    NotifType.DATE -> Icons.Rounded.Cake to c.red
-                    NotifType.FOCUS -> Icons.Rounded.Timer to c.green
+                    NotifType.TASK -> Icons.Rounded.Notifications to c.primary
+                    NotifType.ALARM -> Icons.Rounded.Alarm to c.warning
+                    NotifType.WATER -> Icons.Rounded.LocalDrink to c.accent
+                    NotifType.DATE -> Icons.Rounded.Cake to c.error
+                    NotifType.FOCUS -> Icons.Rounded.Timer to c.success
                     else -> Icons.Rounded.WbSunny to c.textSecondary
                 }
                 GlassCard(padding = 12.dp) {

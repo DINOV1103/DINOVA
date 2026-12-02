@@ -153,7 +153,7 @@ fun CalendarScreen() {
             item {
                 DnTopBar(title = s.calendar, subtitle = s.calendarSubtitle) {
                     IconButton(onClick = { vm.goToday() }) {
-                        Icon(Icons.Rounded.Today, contentDescription = s.today, tint = c.purple)
+                        Icon(Icons.Rounded.Today, contentDescription = s.today, tint = c.primary)
                     }
                 }
             }
@@ -182,7 +182,7 @@ fun CalendarScreen() {
                                 modifier = Modifier.weight(1f),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (d == DayOfWeek.SATURDAY || d == DayOfWeek.SUNDAY) c.purple else c.textSecondary
+                                color = if (d == DayOfWeek.SATURDAY || d == DayOfWeek.SUNDAY) c.primary else c.textSecondary
                             )
                         }
                     }
@@ -248,7 +248,7 @@ fun CalendarScreen() {
                         Modifier
                             .size(56.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(c.gradient)
+                            .background(c.primary)
                             .clickable { vm.quickAdd(quick, selected); quick = "" },
                         contentAlignment = Alignment.Center
                     ) {
@@ -282,7 +282,7 @@ fun CalendarScreen() {
 
         FloatingActionButton(
             onClick = { editorFor = null; editorOpen = true },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp)
@@ -329,8 +329,8 @@ private fun DayCell(
             .clip(shape)
             .then(
                 when {
-                    isSelected -> Modifier.background(c.gradient)
-                    isToday -> Modifier.border(1.5.dp, c.purple, shape)
+                    isSelected -> Modifier.background(c.primary).border(1.dp, c.accent.copy(alpha = 0.6f), shape)
+                    isToday -> Modifier.border(1.5.dp, c.primary, shape)
                     else -> Modifier
                 }
             )
@@ -346,7 +346,7 @@ private fun DayCell(
             color = when {
                 isSelected -> Color.White
                 !inMonth -> c.textMuted.copy(alpha = 0.5f)
-                isToday -> c.purple
+                isToday -> c.primary
                 else -> c.text
             }
         )
@@ -357,7 +357,7 @@ private fun DayCell(
                 Dot(if (isSelected) Color.White else priorityColor(t.priority), 5.dp)
             }
             if (dots.isEmpty() && tasks.isNotEmpty()) {
-                Dot(if (isSelected) Color.White.copy(alpha = 0.7f) else c.green.copy(alpha = 0.7f), 5.dp)
+                Dot(if (isSelected) Color.White.copy(alpha = 0.7f) else c.success.copy(alpha = 0.7f), 5.dp)
             }
         }
     }

@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.max
 
 // ---------------------------------------------------------------------
@@ -89,15 +90,15 @@ fun BarChart(
             values.forEachIndexed { i, v ->
                 val x = slot * i + (slot - barW) / 2
                 drawRoundRect(
-                    color = c.textMuted.copy(alpha = 0.12f),
+                    color = c.textMuted.copy(alpha = if (c.isDark) 0.10f else 0.14f),
                     topLeft = Offset(x, 0f),
                     size = Size(barW, size.height),
                     cornerRadius = radius
                 )
                 val h = (v / maxV) * size.height
                 if (h > 0f) {
-                    val brush = if (i == highlightIndex) Brush.verticalGradient(listOf(c.blue, c.purple))
-                    else Brush.verticalGradient(listOf(c.purple.copy(alpha = 0.75f), c.purple.copy(alpha = 0.35f)))
+                    val brush = if (i == highlightIndex) Brush.verticalGradient(listOf(c.accent, c.primary))
+                    else Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.55f), c.primary.copy(alpha = 0.25f)))
                     drawRoundRect(
                         brush = brush,
                         topLeft = Offset(x, size.height - h),
@@ -132,7 +133,7 @@ fun LineChart(
     values: List<Double>,
     modifier: Modifier = Modifier,
     height: Dp = 160.dp,
-    lineColor: Color = Dn.c.purple,
+    lineColor: Color = Dn.c.accent,
     description: String = "",
 ) {
     val c = Dn.c
@@ -174,10 +175,10 @@ fun LineChart(
             lineTo(0f, size.height)
             close()
         }
-        drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.35f), Color.Transparent)))
+        drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.22f), Color.Transparent)))
         drawPath(
             line,
-            Brush.horizontalGradient(listOf(c.blue, lineColor)),
+            Brush.horizontalGradient(listOf(c.primary, lineColor)),
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
         )
         val last = pt(values.lastIndex)
@@ -212,7 +213,7 @@ fun ActivityHeatmap(
             val col = i / rows
             val row = i % rows
             val alpha = if (v == 0) 0.10f else 0.30f + 0.70f * (v.toFloat() / maxV)
-            val color = if (v == 0) c.textMuted else c.green
+            val color = if (v == 0) c.textMuted else c.accent
             drawRoundRect(
                 color = color.copy(alpha = alpha),
                 topLeft = Offset(col * (cell + gap), row * (cell + gap)),
@@ -235,7 +236,7 @@ private fun DrawScope.drawLogo(c: DinovaColors, starAlpha: Float) {
     val orbitFront = Path().apply { addArc(androidx.compose.ui.geometry.Rect(23f * s, 43f * s, 85f * s, 65f * s), 0f, 180f) }
 
     rotate(-28f, pivot = o(54f, 54f)) {
-        drawPath(orbitBack, Brush.linearGradient(listOf(c.blue.copy(alpha = 0.4f), c.purple.copy(alpha = 0.4f)), o(23f, 54f), o(85f, 54f)), style = Stroke(2.4f * s, cap = StrokeCap.Round))
+        drawPath(orbitBack, Brush.linearGradient(listOf(c.accent.copy(alpha = 0.4f), c.primary.copy(alpha = 0.4f)), o(23f, 54f), o(85f, 54f)), style = Stroke(2.4f * s, cap = StrokeCap.Round))
     }
     val d = Path().apply {
         fillType = PathFillType.EvenOdd
@@ -246,12 +247,12 @@ private fun DrawScope.drawLogo(c: DinovaColors, starAlpha: Float) {
         arcTo(androidx.compose.ui.geometry.Rect(36f * s, 40f * s, 64f * s, 68f * s), -90f, 180f, false)
         lineTo(43f * s, 68f * s); close()
     }
-    drawPath(d, Brush.linearGradient(listOf(c.purple, c.blue), o(36f, 33f), o(72f, 75f)))
+    drawPath(d, Brush.linearGradient(listOf(c.primary, c.accent), o(36f, 33f), o(72f, 75f)))
     rotate(-28f, pivot = o(54f, 54f)) {
-        drawPath(orbitFront, Brush.linearGradient(listOf(c.blue, c.purple), o(85f, 54f), o(23f, 54f)), style = Stroke(2.6f * s, cap = StrokeCap.Round))
+        drawPath(orbitFront, Brush.linearGradient(listOf(c.accent, c.primary), o(85f, 54f), o(23f, 54f)), style = Stroke(2.6f * s, cap = StrokeCap.Round))
     }
     // Yulduz
-    drawCircle(Brush.radialGradient(listOf(c.green.copy(alpha = 0.6f * starAlpha), Color.Transparent), o(76f, 32f), 8f * s), 8f * s, o(76f, 32f))
+    drawCircle(Brush.radialGradient(listOf(c.accent.copy(alpha = 0.6f * starAlpha), Color.Transparent), o(76f, 32f), 8f * s), 8f * s, o(76f, 32f))
     val star = Path().apply {
         moveTo(76f * s, 27f * s)
         quadraticBezierTo(76.7f * s, 31.3f * s, 81f * s, 32f * s)
@@ -287,7 +288,8 @@ fun DinovaWordmark(modifier: Modifier = Modifier, logoSize: Dp = 34.dp) {
         DinovaLogo(size = logoSize)
         Text(
             "DINOVA",
-            style = MaterialTheme.typography.titleLarge.copy(brush = Brush.linearGradient(listOf(c.text, c.purple.copy(alpha = 0.9f)))),
+            style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 3.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+            color = c.text,
             modifier = Modifier.padding(end = 2.dp)
         )
     }
@@ -316,11 +318,11 @@ fun weatherIcon(code: Int, isDay: Boolean): androidx.compose.ui.graphics.vector.
 fun weatherTint(code: Int, isDay: Boolean): Color {
     val c = Dn.c
     return when (code) {
-        0, 1 -> if (isDay) c.amber else c.purple
+        0, 1 -> if (isDay) c.warning else c.accent
         2, 3, 45, 48 -> c.textSecondary
-        in 51..67, in 80..82 -> c.blue
+        in 51..67, in 80..82 -> c.accent
         in 71..77, 85, 86 -> Color(0xFF9AD8FF)
-        in 95..99 -> c.amber
-        else -> c.blue
+        in 95..99 -> c.warning
+        else -> c.accent
     }
 }

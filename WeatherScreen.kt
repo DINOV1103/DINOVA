@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.ViewModel
@@ -236,8 +237,8 @@ fun WeatherScreen() {
                 Icon(Icons.Rounded.Search, contentDescription = s.changeCity, tint = c.text)
             }
             IconButton(onClick = { requestLocation() }, enabled = !locating) {
-                if (locating) CircularProgressIndicator(Modifier.size(20.dp), color = c.purple, strokeWidth = 2.dp)
-                else Icon(Icons.Rounded.MyLocation, contentDescription = s.myLocation, tint = c.purple)
+                if (locating) CircularProgressIndicator(Modifier.size(20.dp), color = c.primary, strokeWidth = 2.dp)
+                else Icon(Icons.Rounded.MyLocation, contentDescription = s.myLocation, tint = c.primary)
             }
         }
         PullToRefreshBox(isRefreshing = loading, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
@@ -254,7 +255,7 @@ fun WeatherScreen() {
                         GlassCard {
                             if (loading) {
                                 Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = c.purple)
+                                    CircularProgressIndicator(color = c.primary)
                                 }
                             } else {
                                 EmptyState(Icons.Rounded.WbSunny, s.weatherUnavailable, s.checkInternet)
@@ -284,7 +285,7 @@ fun WeatherScreen() {
                                         Text(Fmt.temp(h.temp), style = MaterialTheme.typography.titleMedium, color = c.text)
                                         val p = h.precip
                                         if (p != null && p > 0) {
-                                            Text("$p%", style = MaterialTheme.typography.labelSmall, color = c.blue)
+                                            Text("$p%", style = MaterialTheme.typography.labelSmall, color = c.accent)
                                         }
                                     }
                                 }
@@ -314,7 +315,7 @@ fun WeatherScreen() {
                                     Text(
                                         d.precip?.takeIf { it > 0 }?.let { "$it%" } ?: "",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = c.blue,
+                                        color = c.accent,
                                         modifier = Modifier.width(34.dp)
                                     )
                                     Text(Fmt.temp(d.min), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.width(36.dp))
@@ -354,13 +355,14 @@ private fun CurrentWeatherCard(w: WeatherData) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.purple, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(w.city, style = MaterialTheme.typography.titleSmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     Fmt.temp(w.current.temp),
-                    style = MaterialTheme.typography.displayLarge.copy(brush = Brush.verticalGradient(listOf(c.text, c.purple)))
+                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp),
+                    color = c.text
                 )
                 Text(s.weatherDesc(w.current.code), style = MaterialTheme.typography.titleMedium, color = c.text)
                 Text("${s.feelsLike} ${Fmt.temp(w.current.feelsLike)}", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
@@ -394,7 +396,7 @@ private fun DetailsGrid(w: WeatherData) {
         Triple(Icons.Rounded.NightsStay, s.sunset, clock(today?.sunset)),
         Triple(Icons.Rounded.BeachAccess, s.precipitation, today?.precip?.let { "$it%" } ?: "—"),
     )
-    val colors = listOf(c.blue, c.green, c.purple, c.amber, c.purple, c.blue)
+    val colors = listOf(c.accent, c.accent, c.accent, c.warning, c.primary, c.accent)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(3).forEachIndexed { row, chunk ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -436,7 +438,7 @@ private fun TempBar(min: Double, max: Double, gMin: Double, gMax: Double, modifi
                     .weight((end - start).coerceAtLeast(0.04f))
                     .height(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Brush.horizontalGradient(listOf(c.blue, c.amber)))
+                    .background(Brush.horizontalGradient(listOf(c.accent, c.warning)))
             )
             if (end < 1f) Spacer(Modifier.weight(1f - end))
         }
@@ -468,9 +470,9 @@ private fun CityDialog(vm: WeatherViewModel, onDismiss: () -> Unit) {
                 )
                 SoftButton(s.search, { vm.search(query) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Search, enabled = !searching)
                 if (searching) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.purple) }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.primary) }
                 }
-                if (searchError) Text(s.checkInternet, color = c.red, style = MaterialTheme.typography.bodySmall)
+                if (searchError) Text(s.checkInternet, color = c.error, style = MaterialTheme.typography.bodySmall)
                 LazyColumn(Modifier.heightIn(max = 260.dp)) {
                     items(results) { p ->
                         Row(
@@ -481,7 +483,7 @@ private fun CityDialog(vm: WeatherViewModel, onDismiss: () -> Unit) {
                                 .padding(vertical = 10.dp, horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.purple, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 Text(p.name, style = MaterialTheme.typography.titleSmall, color = c.text)

@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
   <defs>
     <radialGradient id="bg1" cx="38" cy="36" r="66" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B35FF" stop-opacity="0.33"/>
-      <stop offset="1" stop-color="#080713" stop-opacity="0"/>
+      <stop offset="0" stop-color="#2563EB" stop-opacity="0.33"/>
+      <stop offset="1" stop-color="#080B10" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="bg2" cx="84" cy="86" r="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="#387BFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#00C8FF" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#00C8FF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="d" x1="36" y1="33" x2="72" y2="75" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B35FF"/>
-      <stop offset="1" stop-color="#387BFF"/>
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#00C8FF"/>
     </linearGradient>
     <linearGradient id="ob" x1="23" y1="54" x2="85" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#8B35FF" stop-opacity="0.4"/>
+      <stop offset="0" stop-color="#00C8FF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0.4"/>
     </linearGradient>
     <linearGradient id="of" x1="85" y1="54" x2="23" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF"/>
-      <stop offset="1" stop-color="#8B35FF"/>
+      <stop offset="0" stop-color="#00C8FF"/>
+      <stop offset="1" stop-color="#2563EB"/>
     </linearGradient>
     <radialGradient id="glow" cx="76" cy="32" r="7" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#00E5A0" stop-opacity="0.6"/>
-      <stop offset="1" stop-color="#00E5A0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#00C8FF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#00C8FF" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="108" height="108" rx="24" fill="#080713"/>
+  <rect width="108" height="108" rx="24" fill="#080B10"/>
   <rect width="108" height="108" rx="24" fill="url(#bg1)"/>
   <rect width="108" height="108" rx="24" fill="url(#bg2)"/>
   <g transform="rotate(-28 54 54)">

@@ -1,5 +1,6 @@
 package uz.dinova.app.core
 
+import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -89,6 +90,17 @@ object UzStrings : Strings {
     override val noUpcoming = "Rejalashtirilgan eslatmalar yoʻq."
     override val notifications = "Bildirishnomalar"
     override val sum = "soʻm"
+    override val nextTask = "Keyingi vazifa"
+    override val noNextTask = "Rejada vaqtli vazifa yoʻq"
+    override val noNextTaskHint = "Vaqt belgilab vazifa qoʻshing — DINOVA ortga sanaydi."
+    override val startsIn = "Boshlanishiga"
+    override val todayTimeline = "Bugungi reja"
+    override val clockStyle = "Soat koʻrinishi"
+    override fun clockModeName(m: ClockMode) = when (m) {
+        ClockMode.HUD -> "HUD halqa"
+        ClockMode.FLIP -> "Varaqlanuvchi"
+        ClockMode.MINIMAL -> "Minimal"
+    }
 
     // ---- Vazifalar ----
     override val newTask = "Yangi vazifa"

@@ -19,10 +19,10 @@
             android:strokeLineCap="round">
             <aapt:attr name="android:strokeColor">
                 <gradient
-                    android:endColor="#668B35FF"
+                    android:endColor="#662563EB"
                     android:endX="85"
                     android:endY="54"
-                    android:startColor="#66387BFF"
+                    android:startColor="#6600C8FF"
                     android:startX="23"
                     android:startY="54"
                     android:type="linear" />
@@ -36,10 +36,10 @@
         android:pathData="M36,33 L51,33 A21,21 0 0,1 51,75 L36,75 Z M43,40 L50,40 A14,14 0 0,1 50,68 L43,68 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endColor="#FF387BFF"
+                android:endColor="#FF00C8FF"
                 android:endX="72"
                 android:endY="75"
-                android:startColor="#FF8B35FF"
+                android:startColor="#FF2563EB"
                 android:startX="36"
                 android:startY="33"
                 android:type="linear" />
@@ -58,10 +58,10 @@
             android:strokeLineCap="round">
             <aapt:attr name="android:strokeColor">
                 <gradient
-                    android:endColor="#FF8B35FF"
+                    android:endColor="#FF2563EB"
                     android:endX="23"
                     android:endY="54"
-                    android:startColor="#FF387BFF"
+                    android:startColor="#FF00C8FF"
                     android:startX="85"
                     android:startY="54"
                     android:type="linear" />
@@ -75,9 +75,9 @@
             <gradient
                 android:centerX="76"
                 android:centerY="32"
-                android:endColor="#0000E5A0"
+                android:endColor="#0000C8FF"
                 android:gradientRadius="7"
-                android:startColor="#9900E5A0"
+                android:startColor="#9900C8FF"
                 android:type="radial" />
         </aapt:attr>
     </path>

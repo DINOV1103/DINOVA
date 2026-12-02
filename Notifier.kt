@@ -56,7 +56,7 @@ class Notifier(
         const val SUMMARY_ID = 2_000_003
         const val TEST_ID = 2_000_004
 
-        private const val PURPLE = 0xFF8B35FF.toInt()
+        private const val PURPLE = 0xFF2563EB.toInt()
 
         fun taskNotifId(id: Long): Int = 100_000 + (id % 800_000).toInt()
         fun alarmNotifId(id: Long): Int = 1_000_000 + (id % 800_000).toInt()

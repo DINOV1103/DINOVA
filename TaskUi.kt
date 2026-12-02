@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -106,7 +107,7 @@ fun CheckCircle(checked: Boolean, color: Color, onToggle: () -> Unit, descriptio
                 .size(26.dp)
                 .scale(scale)
                 .clip(CircleShape)
-                .then(if (checked) Modifier.background(c.gradient) else Modifier)
+                .then(if (checked) Modifier.background(c.primary) else Modifier)
                 .border(2.dp, border, CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -159,17 +160,17 @@ fun TaskCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Dot(pColor)
                     if (showDate || overdue) {
-                        MetaText(Icons.Rounded.Event, s.shortDate(LocalDate.ofEpochDay(task.dateEpochDay)), if (overdue) c.red else c.textSecondary)
+                        MetaText(Icons.Rounded.Event, s.shortDate(LocalDate.ofEpochDay(task.dateEpochDay)), if (overdue) c.error else c.textSecondary)
                     }
-                    task.timeMinutes?.let { MetaText(Icons.Rounded.Schedule, Fmt.time(it, settings.use24h), if (overdue) c.red else c.textSecondary) }
+                    task.timeMinutes?.let { MetaText(Icons.Rounded.Schedule, Fmt.time(it, settings.use24h), if (overdue) c.error else c.textSecondary) }
                     if (task.reminderEnabled && !task.completed) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = s.reminder, tint = c.blue, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.NotificationsActive, contentDescription = s.reminder, tint = c.accent, modifier = Modifier.size(14.dp))
                     }
                     if (task.recurrence != Recurrence.NONE) {
-                        Icon(Icons.Rounded.Repeat, contentDescription = s.repeat, tint = c.purple, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Repeat, contentDescription = s.repeat, tint = c.primary, modifier = Modifier.size(14.dp))
                     }
                     if (overdue) {
-                        Text(s.overdue, style = MaterialTheme.typography.labelSmall, color = c.red)
+                        Text(s.overdue, style = MaterialTheme.typography.labelSmall, color = c.error)
                     }
                 }
             }
@@ -177,7 +178,7 @@ fun TaskCard(
                 IconButton(onClick = { menu = true }) {
                     Icon(Icons.Rounded.MoreVert, contentDescription = s.more, tint = c.textSecondary)
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.cardHigh) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.elevated) {
                     DropdownMenuItem(
                         text = { Text(s.edit) },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
@@ -201,8 +202,8 @@ fun TaskCard(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text(s.delete, color = c.red) },
-                        leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = c.red) },
+                        text = { Text(s.delete, color = c.error) },
+                        leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = c.error) },
                         onClick = { menu = false; onAction(TaskAction.DELETE) }
                     )
                 }
@@ -286,7 +287,7 @@ fun TaskEditorSheet(
                 label = s.taskTitle,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
-            if (showError) Text(s.titleRequired, color = c.red, style = MaterialTheme.typography.bodySmall)
+            if (showError) Text(s.titleRequired, color = c.error, style = MaterialTheme.typography.bodySmall)
             DnTextField(
                 value = description,
                 onValueChange = { description = it },
@@ -331,8 +332,14 @@ fun TaskEditorSheet(
 
             // Eslatma
             GlassCard(padding = 14.dp) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconIconBadge(Icons.Rounded.Notifications, c.blue)
+                Row(
+                    Modifier.toggleable(value = reminder, role = Role.Switch) {
+                        reminder = it
+                        if (it && time == null) time = defaultTime()
+                    },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconIconBadge(Icons.Rounded.Notifications, c.accent)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.reminder, style = MaterialTheme.typography.titleSmall, color = c.text)
@@ -350,7 +357,7 @@ fun TaskEditorSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(0, 5, 15, 30, 60).forEach { m ->
-                            PillChip(s.reminderOffset(m), offset == m, { offset = m }, accent = c.blue)
+                            PillChip(s.reminderOffset(m), offset == m, { offset = m }, accent = c.accent)
                         }
                     }
                 }
@@ -374,7 +381,7 @@ fun TaskEditorSheet(
                             Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .then(if (on) Modifier.background(c.gradient) else Modifier.background(c.card))
+                                .then(if (on) Modifier.background(c.primary) else Modifier.background(c.elevated))
                                 .border(1.dp, if (on) Color.Transparent else c.border, CircleShape)
                                 .clickable(role = Role.Checkbox) { days = Days.toggle(days, d) },
                             contentAlignment = Alignment.Center
@@ -393,7 +400,7 @@ fun TaskEditorSheet(
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (initial != null && onDelete != null) {
-                    SoftButton(s.delete, { confirmDelete = true }, icon = Icons.Rounded.Delete, color = c.red)
+                    SoftButton(s.delete, { confirmDelete = true }, icon = Icons.Rounded.Delete, color = c.error)
                 }
                 GradientButton(
                     text = s.save,
@@ -492,7 +499,7 @@ fun RescheduleDialog(
                 }
                 GlassCard(onClick = { pickDate = true }, padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Event, null, tint = c.purple)
+                        Icon(Icons.Rounded.Event, null, tint = c.primary)
                         Spacer(Modifier.width(10.dp))
                         Text(s.date, color = c.textSecondary, modifier = Modifier.weight(1f))
                         Text(s.longDate(date), color = c.text, style = MaterialTheme.typography.titleSmall)
@@ -500,7 +507,7 @@ fun RescheduleDialog(
                 }
                 GlassCard(onClick = { pickTime = true }, padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Schedule, null, tint = c.blue)
+                        Icon(Icons.Rounded.Schedule, null, tint = c.accent)
                         Spacer(Modifier.width(10.dp))
                         Text(s.time, color = c.textSecondary, modifier = Modifier.weight(1f))
                         Text(time?.let { Fmt.time(it, settings.use24h) } ?: s.noTime, color = c.text, style = MaterialTheme.typography.titleSmall)
@@ -510,7 +517,7 @@ fun RescheduleDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(date, time); onDismiss() }) {
-                Text(s.save, color = c.purple, fontWeight = FontWeight.SemiBold)
+                Text(s.save, color = c.primary, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },

@@ -171,9 +171,9 @@ fun WaterScreen(onBack: () -> Unit) {
             item {
                 GlassCard(glow = true, padding = 20.dp) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        ProgressRing(progress, size = 180.dp, stroke = 16.dp, brush = Brush.sweepGradient(listOf(c.blue, c.green, c.blue))) {
+                        ProgressRing(progress, size = 180.dp, stroke = 16.dp, brush = Brush.sweepGradient(listOf(c.primary, c.accent, c.primary))) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.LocalDrink, contentDescription = null, tint = c.blue, modifier = Modifier.size(28.dp))
+                                Icon(Icons.Rounded.LocalDrink, contentDescription = null, tint = c.accent, modifier = Modifier.size(28.dp))
                                 Text(s.ml(total), style = MaterialTheme.typography.headlineMedium, color = c.text)
                                 Text("/ ${s.ml(st.waterGoalMl)}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                             }
@@ -183,16 +183,16 @@ fun WaterScreen(onBack: () -> Unit) {
                     Text(
                         if (total >= st.waterGoalMl) s.waterGoalReached else s.waterLeft(st.waterGoalMl - total),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (total >= st.waterGoalMl) c.green else c.textSecondary,
+                        color = if (total >= st.waterGoalMl) c.success else c.textSecondary,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(150, 250, 500).forEach { ml ->
-                            SoftButton("+${s.ml(ml)}", { vm.add(ml) }, Modifier.weight(1f), color = c.blue)
+                            SoftButton("+${s.ml(ml)}", { vm.add(ml) }, Modifier.weight(1f), color = c.accent)
                         }
-                        SoftButton("…", { custom = true }, color = c.purple)
+                        SoftButton("…", { custom = true }, color = c.primary)
                     }
                 }
             }
@@ -221,7 +221,7 @@ fun WaterScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(10.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(60, 90, 120, 180).forEach { m ->
-                                PillChip(s.everyMinutes(m), st.waterIntervalMin == m, { vm.setReminders(true, m) }, accent = c.blue)
+                                PillChip(s.everyMinutes(m), st.waterIntervalMin == m, { vm.setReminders(true, m) }, accent = c.accent)
                             }
                         }
                     }
@@ -234,7 +234,7 @@ fun WaterScreen(onBack: () -> Unit) {
                         onValueChangeFinished = { vm.setGoal((goal / 250f).toInt() * 250) },
                         valueRange = 1000f..4000f,
                         steps = 11,
-                        colors = SliderDefaults.colors(thumbColor = c.blue, activeTrackColor = c.blue)
+                        colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent)
                     )
                 }
             }
@@ -242,7 +242,7 @@ fun WaterScreen(onBack: () -> Unit) {
             items(logs, key = { it.id }) { l ->
                 GlassCard(padding = 10.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.LocalDrink, c.blue, size = 34.dp)
+                        IconBadge(Icons.Rounded.LocalDrink, c.accent, size = 34.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(s.ml(l.amountMl), style = MaterialTheme.typography.titleSmall, color = c.text, modifier = Modifier.weight(1f))
                         Text(Fmt.time(l.at.toLocalTime(st.zone), st.use24h), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
@@ -261,7 +261,7 @@ fun WaterScreen(onBack: () -> Unit) {
             text = { DnTextField(v, { v = it.filter(Char::isDigit).take(4) }, s.amountMl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) },
             confirmButton = {
                 TextButton(onClick = { v.toIntOrNull()?.takeIf { it in 1..3000 }?.let { vm.add(it) }; custom = false }) {
-                    Text(s.add, color = c.purple)
+                    Text(s.add, color = c.primary)
                 }
             },
             dismissButton = { TextButton(onClick = { custom = false }) { Text(s.cancel, color = c.textSecondary) } },
@@ -318,9 +318,9 @@ fun PomodoroScreen(onBack: () -> Unit) {
     }
     val progress = if (total > 0) 1f - remaining.toFloat() / total else 0f
     val phaseColor = when (state.phase) {
-        PomoPhase.FOCUS -> c.purple
-        PomoPhase.SHORT_BREAK -> c.green
-        PomoPhase.LONG_BREAK -> c.blue
+        PomoPhase.FOCUS -> c.primary
+        PomoPhase.SHORT_BREAK -> c.success
+        PomoPhase.LONG_BREAK -> c.accent
     }
     val mm = remaining / 60_000
     val ss = (remaining / 1000) % 60
@@ -343,7 +343,7 @@ fun PomodoroScreen(onBack: () -> Unit) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         ProgressRing(
                             progress, size = 240.dp, stroke = 14.dp,
-                            brush = Brush.sweepGradient(listOf(phaseColor, c.blue, phaseColor))
+                            brush = Brush.sweepGradient(listOf(phaseColor, c.accent, phaseColor))
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
@@ -386,11 +386,11 @@ fun PomodoroScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     Row {
                         Column(Modifier.weight(1f)) {
-                            Text(sessions.size.toString(), style = MaterialTheme.typography.headlineMedium, color = c.purple)
+                            Text(sessions.size.toString(), style = MaterialTheme.typography.headlineMedium, color = c.primary)
                             Text(s.sessions, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(s.minutesShort(sessions.sumOf { it.minutes }), style = MaterialTheme.typography.headlineMedium, color = c.green)
+                            Text(s.minutesShort(sessions.sumOf { it.minutes }), style = MaterialTheme.typography.headlineMedium, color = c.success)
                             Text(s.focusTime, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                         }
                     }
@@ -416,7 +416,7 @@ private fun RoundIconButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
         Modifier
             .size(52.dp)
             .clip(CircleShape)
-            .background(c.cardHigh)
+            .background(c.elevated)
             .border(1.dp, c.border, CircleShape)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -441,7 +441,7 @@ private fun DurationSlider(label: String, value: Int, range: ClosedFloatingPoint
         onValueChangeFinished = { onDone(v.toInt()) },
         valueRange = range,
         enabled = enabled,
-        colors = SliderDefaults.colors(thumbColor = c.purple, activeTrackColor = c.purple)
+        colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary)
     )
 }
 
@@ -513,7 +513,8 @@ fun AlarmsScreen(onBack: () -> Unit) {
                             Text(s.nextAlarm, style = MaterialTheme.typography.labelLarge, color = c.textSecondary)
                             Text(
                                 Fmt.time(next.hour * 60 + next.minute, st.use24h),
-                                style = MaterialTheme.typography.displaySmall.copy(brush = c.gradient)
+                                style = MaterialTheme.typography.displaySmall,
+                                color = c.text
                             )
                             Text(s.inDuration(mins), style = MaterialTheme.typography.bodyMedium, color = c.text)
                         }
@@ -546,7 +547,7 @@ fun AlarmsScreen(onBack: () -> Unit) {
         }
         FloatingActionButton(
             onClick = { editor = AlarmEntity(id = 0, hour = 7, minute = 0) },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
@@ -582,12 +583,12 @@ private fun AlarmEditor(initial: AlarmEntity, st: AppSettings, onDismiss: () -> 
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .background(c.cardHigh)
+                        .background(c.elevated)
                         .clickable { pickTime = true }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(Fmt.time(minutes, st.use24h), style = MaterialTheme.typography.displaySmall.copy(brush = c.gradient))
+                    Text(Fmt.time(minutes, st.use24h), style = MaterialTheme.typography.displaySmall, color = c.accent)
                 }
                 DnTextField(label, { label = it }, s.alarmLabel, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -597,7 +598,7 @@ private fun AlarmEditor(initial: AlarmEntity, st: AppSettings, onDismiss: () -> 
                             Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .then(if (on) Modifier.background(c.gradient) else Modifier.background(c.cardHigh))
+                                .then(if (on) Modifier.background(c.primary) else Modifier.background(c.elevated))
                                 .clickable(role = Role.Checkbox) { days = Days.toggle(days, d) },
                             contentAlignment = Alignment.Center
                         ) {
@@ -619,7 +620,7 @@ private fun AlarmEditor(initial: AlarmEntity, st: AppSettings, onDismiss: () -> 
         confirmButton = {
             TextButton(onClick = {
                 onSave(initial.copy(hour = minutes / 60, minute = minutes % 60, label = label.trim(), daysMask = days, vibrate = vibrate, enabled = true))
-            }) { Text(s.save, color = c.purple, fontWeight = FontWeight.SemiBold) }
+            }) { Text(s.save, color = c.primary, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
     )
@@ -658,7 +659,7 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             DnTopBar(if (tab == 0) s.toolBirthdays else s.toolImportantDates, onBack = onBack)
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillChip(s.toolBirthdays, tab == 0, { tab = 0 }, icon = Icons.Rounded.Cake, accent = c.red)
+                PillChip(s.toolBirthdays, tab == 0, { tab = 0 }, icon = Icons.Rounded.Cake, accent = c.error)
                 PillChip(s.toolImportantDates, tab == 1, { tab = 1 }, icon = Icons.Rounded.Event)
             }
             Spacer(Modifier.height(12.dp))
@@ -680,7 +681,7 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
                     val next = nextOccurrence(d.month, d.day, today)
                     val daysLeft = ChronoUnit.DAYS.between(today, next)
                     val age = d.year?.let { next.year - it }
-                    val accent = if (d.kind == DateKind.BIRTHDAY) c.red else c.purple
+                    val accent = if (d.kind == DateKind.BIRTHDAY) c.error else c.primary
                     GlassCard(onClick = { editor = d }, padding = 14.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconBadge(if (d.kind == DateKind.BIRTHDAY) Icons.Rounded.Cake else Icons.Rounded.Event, accent, size = 44.dp)
@@ -714,7 +715,7 @@ fun SpecialDatesScreen(initialTab: Int, onBack: () -> Unit) {
             onClick = {
                 editor = SpecialDateEntity(title = "", kind = kind, month = today.monthValue, day = today.dayOfMonth)
             },
-            containerColor = c.purple,
+            containerColor = c.primary,
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
@@ -758,13 +759,13 @@ private fun DateEditor(initial: SpecialDateEntity, onDismiss: () -> Unit, onSave
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillChip(s.birthday, kind == DateKind.BIRTHDAY, { kind = DateKind.BIRTHDAY }, accent = c.red)
+                    PillChip(s.birthday, kind == DateKind.BIRTHDAY, { kind = DateKind.BIRTHDAY }, accent = c.error)
                     PillChip(s.importantDate, kind == DateKind.IMPORTANT, { kind = DateKind.IMPORTANT })
                 }
                 DnTextField(title, { title = it }, if (kind == DateKind.BIRTHDAY) s.personName else s.eventName,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
                 Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.cardHigh).clickable { pick = true }.padding(14.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.elevated).clickable { pick = true }.padding(14.dp)
                 ) {
                     Text(
                         if (yearKnown) s.longDate(date) else s.dayMonth(date.dayOfMonth, date.monthValue),
@@ -782,7 +783,7 @@ private fun DateEditor(initial: SpecialDateEntity, onDismiss: () -> Unit, onSave
                 }
                 DnTextField(note, { note = it }, s.note, singleLine = false)
                 if (onDelete != null) {
-                    SoftButton(s.delete, onDelete, Modifier.fillMaxWidth(), icon = Icons.Rounded.Delete, color = c.red)
+                    SoftButton(s.delete, onDelete, Modifier.fillMaxWidth(), icon = Icons.Rounded.Delete, color = c.error)
                 }
             }
         },
@@ -797,7 +798,7 @@ private fun DateEditor(initial: SpecialDateEntity, onDismiss: () -> Unit, onSave
                         )
                     )
                 }
-            ) { Text(s.save, color = c.purple, fontWeight = FontWeight.SemiBold) }
+            ) { Text(s.save, color = c.primary, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
     )

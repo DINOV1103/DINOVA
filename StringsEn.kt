@@ -1,5 +1,6 @@
 package uz.dinova.app.core
 
+import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.DateKind
 import uz.dinova.app.data.PomoPhase
 import uz.dinova.app.data.Priority
@@ -88,6 +89,17 @@ object EnStrings : Strings {
     override val noUpcoming = "No scheduled reminders."
     override val notifications = "Notifications"
     override val sum = "UZS"
+    override val nextTask = "Next task"
+    override val noNextTask = "No timed tasks scheduled"
+    override val noNextTaskHint = "Add a task with a time — DINOVA will count down to it."
+    override val startsIn = "Starts in"
+    override val todayTimeline = "Today's timeline"
+    override val clockStyle = "Clock style"
+    override fun clockModeName(m: ClockMode) = when (m) {
+        ClockMode.HUD -> "HUD ring"
+        ClockMode.FLIP -> "Flip"
+        ClockMode.MINIMAL -> "Minimal"
+    }
 
     override val newTask = "New task"
     override val editTask = "Edit task"

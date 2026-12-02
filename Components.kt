@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -78,7 +79,7 @@ val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppConta
 val LocalAppSettings = staticCompositionLocalOf { AppSettings() }
 
 // ---------------------------------------------------------------------
-//  Fon va kartalar
+//  Fon va kartalar (Obsidian + titan sirtlar)
 // ---------------------------------------------------------------------
 
 @Composable
@@ -90,29 +91,62 @@ fun DinovaBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
             .background(c.bg)
             .drawBehind {
                 drawRect(Brush.verticalGradient(listOf(c.bg, c.bg2)))
-                val r1 = size.width * 0.95f
-                val p1 = Offset(size.width * 0.05f, size.height * 0.02f)
+                // Yuqoridan tushuvchi yumshoq kobalt yorug'lik
+                val r = size.width * 1.1f
+                val p = Offset(size.width * 0.5f, -size.width * 0.35f)
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(c.purple.copy(alpha = if (c.isDark) 0.22f else 0.10f), Color.Transparent),
-                        center = p1, radius = r1
+                        listOf(c.primary.copy(alpha = if (c.isDark) 0.16f else 0.07f), Color.Transparent),
+                        center = p, radius = r
                     ),
-                    radius = r1, center = p1
+                    radius = r, center = p
                 )
-                val r2 = size.width * 0.8f
-                val p2 = Offset(size.width * 1.0f, size.height * 0.18f)
-                drawCircle(
-                    Brush.radialGradient(
-                        listOf(c.blue.copy(alpha = if (c.isDark) 0.14f else 0.07f), Color.Transparent),
-                        center = p2, radius = r2
-                    ),
-                    radius = r2, center = p2
-                )
+                // HUD nuqtali to'r (juda xira)
+                val step = 28.dp.toPx()
+                val dot = 0.9.dp.toPx()
+                val dotColor = (if (c.isDark) Color.White else Color(0xFF0B1220)).copy(alpha = if (c.isDark) 0.035f else 0.05f)
+                var y = step / 2
+                val limit = size.height * 0.45f
+                while (y < limit) {
+                    var x = step / 2
+                    val fade = 1f - y / limit
+                    while (x < size.width) {
+                        drawCircle(dotColor.copy(alpha = dotColor.alpha * fade), dot, Offset(x, y))
+                        x += step
+                    }
+                    y += step
+                }
             },
         content = content
     )
 }
 
+/** HUD burchak qavslari (karta chetlarida). */
+fun Modifier.hudCorners(color: Color, length: Dp = 14.dp, stroke: Dp = 1.5.dp, inset: Dp = 8.dp): Modifier = drawWithContent {
+    drawContent()
+    val l = length.toPx()
+    val w = stroke.toPx()
+    val i = inset.toPx()
+    val W = size.width
+    val H = size.height
+    // chap-yuqori
+    drawLine(color, Offset(i, i), Offset(i + l, i), w, StrokeCap.Round)
+    drawLine(color, Offset(i, i), Offset(i, i + l), w, StrokeCap.Round)
+    // o'ng-yuqori
+    drawLine(color, Offset(W - i, i), Offset(W - i - l, i), w, StrokeCap.Round)
+    drawLine(color, Offset(W - i, i), Offset(W - i, i + l), w, StrokeCap.Round)
+    // chap-past
+    drawLine(color, Offset(i, H - i), Offset(i + l, H - i), w, StrokeCap.Round)
+    drawLine(color, Offset(i, H - i), Offset(i, H - i - l), w, StrokeCap.Round)
+    // o'ng-past
+    drawLine(color, Offset(W - i, H - i), Offset(W - i - l, H - i), w, StrokeCap.Round)
+    drawLine(color, Offset(W - i, H - i), Offset(W - i, H - i - l), w, StrokeCap.Round)
+}
+
+/**
+ * Titan karta. glow = true bo'lsa ko'tarilgan (elevated) sirt, yuqori chetda nozik havorang chiziq
+ * va yumshoq kobalt soya bilan — faqat asosiy kartalar uchun.
+ */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -122,23 +156,55 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Dn.c
-    val shape = RoundedCornerShape(24.dp)
-    val borderBrush = if (c.isDark) {
-        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.03f)))
-    } else SolidColor(c.border)
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .fillMaxWidth()
             .then(
-                if (glow) Modifier.shadow(20.dp, shape, ambientColor = c.purple.copy(alpha = 0.35f), spotColor = c.purple.copy(alpha = 0.5f))
-                else if (!c.isDark) Modifier.shadow(6.dp, shape, ambientColor = c.purple.copy(alpha = 0.10f), spotColor = c.purple.copy(alpha = 0.12f))
-                else Modifier
+                when {
+                    glow -> Modifier.shadow(18.dp, shape, ambientColor = c.primary.copy(alpha = 0.22f), spotColor = c.primary.copy(alpha = 0.30f))
+                    !c.isDark -> Modifier.shadow(3.dp, shape, ambientColor = Color(0x140B1220), spotColor = Color(0x1A0B1220))
+                    else -> Modifier
+                }
             )
             .clip(shape)
-            .background(if (c.isDark) c.card.copy(alpha = 0.82f) else c.card)
-            .border(1.dp, borderBrush, shape)
+            .background(if (glow) c.elevated.copy(alpha = if (c.isDark) 0.92f else 1f) else c.card)
+            .then(
+                if (glow && c.isDark) Modifier.drawBehind {
+                    drawRect(Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.06f), Color.Transparent), endY = size.height * 0.6f))
+                } else Modifier
+            )
+            .border(1.dp, c.sheen, shape)
+            .then(
+                if (glow) Modifier.drawWithContent {
+                    drawContent()
+                    val inset = 24.dp.toPx()
+                    drawLine(
+                        Brush.horizontalGradient(listOf(Color.Transparent, c.accent.copy(alpha = 0.7f), Color.Transparent), startX = inset, endX = size.width - inset),
+                        Offset(inset, 0.6f), Offset(size.width - inset, 0.6f), 1.2.dp.toPx()
+                    )
+                } else Modifier
+            )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
+        content = content
+    )
+}
+
+/** HUD karta: titan sirt + burchak qavslari. */
+@Composable
+fun HudCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    padding: Dp = 18.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val c = Dn.c
+    GlassCard(
+        modifier = modifier.hudCorners(c.accent.copy(alpha = if (c.isDark) 0.45f else 0.55f)),
+        onClick = onClick,
+        padding = padding,
+        glow = true,
         content = content
     )
 }
@@ -147,6 +213,7 @@ fun GlassCard(
 //  Tugmalar
 // ---------------------------------------------------------------------
 
+/** Asosiy tugma: to'q kobalt, yuqorida nozik yorug'lik (ortiqcha gradientsiz). */
 @Composable
 fun GradientButton(
     text: String,
@@ -156,13 +223,15 @@ fun GradientButton(
     enabled: Boolean = true,
 ) {
     val c = Dn.c
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier
             .heightIn(min = 52.dp)
-            .then(if (enabled) Modifier.shadow(12.dp, shape, ambientColor = c.purple.copy(alpha = 0.4f), spotColor = c.purple.copy(alpha = 0.5f)) else Modifier)
+            .then(if (enabled) Modifier.shadow(10.dp, shape, ambientColor = c.primary.copy(alpha = 0.35f), spotColor = c.primary.copy(alpha = 0.45f)) else Modifier)
             .clip(shape)
-            .background(if (enabled) c.gradient else SolidColor(c.textMuted.copy(alpha = 0.3f)))
+            .background(if (enabled) c.primary else c.textMuted.copy(alpha = 0.3f))
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent)))
+            .border(1.dp, Color.White.copy(alpha = if (enabled) 0.12f else 0.05f), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
@@ -183,16 +252,17 @@ fun SoftButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    color: Color = Dn.c.purple,
+    color: Color = Dn.c.accent,
     enabled: Boolean = true,
 ) {
+    val c = Dn.c
     val shape = RoundedCornerShape(14.dp)
     Row(
         modifier
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(color.copy(alpha = 0.14f))
-            .border(1.dp, color.copy(alpha = 0.35f), shape)
+            .background(c.elevated)
+            .border(1.dp, color.copy(alpha = 0.30f), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -214,25 +284,28 @@ fun PillChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    accent: Color = Dn.c.purple,
+    accent: Color = Dn.c.accent,
 ) {
     val c = Dn.c
-    val bg by animateColorAsState(if (selected) accent.copy(alpha = 0.22f) else c.card.copy(alpha = 0.6f), label = "chipBg")
-    val fg by animateColorAsState(if (selected) (if (c.isDark) Color.White else accent) else c.textSecondary, label = "chipFg")
+    val bg by animateColorAsState(if (selected) accent.copy(alpha = if (c.isDark) 0.14f else 0.10f) else c.elevated.copy(alpha = if (c.isDark) 0.7f else 1f), label = "chipBg")
+    val fg by animateColorAsState(if (selected) (if (c.isDark) c.text else accent) else c.textSecondary, label = "chipFg")
     val shape = RoundedCornerShape(50)
     Row(
         modifier
             .heightIn(min = 36.dp)
             .clip(shape)
             .background(bg)
-            .border(1.dp, if (selected) accent.copy(alpha = 0.7f) else c.border, shape)
+            .border(1.dp, if (selected) accent.copy(alpha = 0.65f) else c.border, shape)
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
+            Icon(icon, contentDescription = null, tint = if (selected) accent else c.textSecondary, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
+        } else if (selected) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
+            Spacer(Modifier.width(7.dp))
         }
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
@@ -277,13 +350,22 @@ fun DnTopBar(
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     val c = Dn.c
-    Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text, modifier = Modifier.weight(1f))
+    Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 3.dp, height = 12.dp).clip(RoundedCornerShape(2.dp)).background(c.accent))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            title.uppercase(),
+            style = HudLabel,
+            color = c.textSecondary,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         if (action != null && onAction != null) {
             Text(
                 action,
                 style = MaterialTheme.typography.labelLarge,
-                color = c.purple,
+                color = c.accent,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onAction).padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
@@ -295,8 +377,10 @@ fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier, siz
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(tint.copy(alpha = 0.16f)),
+            .clip(RoundedCornerShape(size * 0.30f))
+            .background(Dn.c.elevated)
+            .background(tint.copy(alpha = 0.10f))
+            .border(1.dp, tint.copy(alpha = 0.18f), RoundedCornerShape(size * 0.30f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(size * 0.55f))
@@ -318,14 +402,14 @@ fun ProgressRing(
 ) {
     val c = Dn.c
     val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(900), label = "ring")
-    val b = brush ?: Brush.sweepGradient(listOf(c.purple, c.blue, c.green, c.purple))
+    val b = brush ?: Brush.sweepGradient(listOf(c.primary, c.accent, c.primary))
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val sw = stroke.toPx()
             val inset = sw / 2
             val arcSize = androidx.compose.ui.geometry.Size(this.size.width - sw, this.size.height - sw)
             drawArc(
-                color = c.textMuted.copy(alpha = 0.18f), startAngle = 0f, sweepAngle = 360f, useCenter = false,
+                color = c.textMuted.copy(alpha = if (c.isDark) 0.16f else 0.20f), startAngle = 0f, sweepAngle = 360f, useCenter = false,
                 topLeft = Offset(inset, inset), size = arcSize, style = Stroke(sw)
             )
             if (animated > 0f) {
@@ -348,7 +432,7 @@ fun GradientProgressBar(progress: Float, modifier: Modifier = Modifier, height: 
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(50))
-            .background(c.textMuted.copy(alpha = 0.18f))
+            .background(c.textMuted.copy(alpha = if (c.isDark) 0.16f else 0.20f))
     ) {
         if (animated > 0f) {
             Box(
@@ -374,10 +458,10 @@ fun EmptyState(icon: ImageVector, title: String, subtitle: String? = null, modif
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(64.dp).clip(CircleShape).background(c.purple.copy(alpha = 0.12f)),
+            Modifier.size(64.dp).clip(CircleShape).background(c.elevated).border(1.dp, c.accent.copy(alpha = 0.25f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = c.purple, modifier = Modifier.size(30.dp))
+            Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(28.dp))
         }
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, color = c.text, textAlign = TextAlign.Center)
@@ -389,7 +473,7 @@ fun EmptyState(icon: ImageVector, title: String, subtitle: String? = null, modif
 }
 
 @Composable
-fun InfoBanner(text: String, modifier: Modifier = Modifier, icon: ImageVector = Icons.Rounded.CloudOff, color: Color = Dn.c.amber) {
+fun InfoBanner(text: String, modifier: Modifier = Modifier, icon: ImageVector = Icons.Rounded.CloudOff, color: Color = Dn.c.warning) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         modifier
@@ -437,16 +521,16 @@ fun DnTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = c.purple,
+            focusedBorderColor = c.accent,
             unfocusedBorderColor = c.border,
-            focusedLabelColor = c.purple,
+            focusedLabelColor = c.accent,
             unfocusedLabelColor = c.textSecondary,
-            cursorColor = c.purple,
+            cursorColor = c.accent,
             focusedTextColor = c.text,
             unfocusedTextColor = c.text,
-            focusedContainerColor = c.card.copy(alpha = 0.5f),
-            unfocusedContainerColor = c.card.copy(alpha = 0.35f),
-            focusedLeadingIconColor = c.purple,
+            focusedContainerColor = c.elevated.copy(alpha = if (c.isDark) 0.6f else 1f),
+            unfocusedContainerColor = c.card,
+            focusedLeadingIconColor = c.accent,
             unfocusedLeadingIconColor = c.textSecondary,
         )
     )
@@ -461,9 +545,9 @@ fun DnSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Bool
         enabled = enabled,
         colors = SwitchDefaults.colors(
             checkedThumbColor = Color.White,
-            checkedTrackColor = c.purple,
+            checkedTrackColor = c.primary,
             uncheckedThumbColor = c.textSecondary,
-            uncheckedTrackColor = c.card,
+            uncheckedTrackColor = c.elevated,
             uncheckedBorderColor = c.border,
         )
     )
@@ -489,7 +573,7 @@ fun ConfirmDialog(
         text = { Text(text, color = c.textSecondary) },
         confirmButton = {
             TextButton(onClick = { onConfirm(); onDismiss() }) {
-                Text(confirm, color = if (destructive) c.red else c.purple, fontWeight = FontWeight.SemiBold)
+                Text(confirm, color = if (destructive) c.error else c.primary, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
@@ -515,7 +599,7 @@ fun DnDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (Local
                 val ms = state.selectedDateMillis
                 if (ms != null) onPick(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate())
                 else onDismiss()
-            }) { Text(s.ok, color = c.purple, fontWeight = FontWeight.SemiBold) }
+            }) { Text(s.ok, color = c.primary, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
     ) {
@@ -542,18 +626,18 @@ fun DnTimePickerDialog(initialMinutes: Int, is24: Boolean, onDismiss: () -> Unit
                 TimePicker(
                     state = state,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = c.cardHigh,
-                        selectorColor = c.purple,
-                        timeSelectorSelectedContainerColor = c.purple.copy(alpha = 0.3f),
-                        timeSelectorUnselectedContainerColor = c.cardHigh,
-                        periodSelectorSelectedContainerColor = c.purple.copy(alpha = 0.3f),
+                        clockDialColor = c.elevated,
+                        selectorColor = c.primary,
+                        timeSelectorSelectedContainerColor = c.primary.copy(alpha = 0.3f),
+                        timeSelectorUnselectedContainerColor = c.elevated,
+                        periodSelectorSelectedContainerColor = c.primary.copy(alpha = 0.3f),
                     )
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onPick(state.hour * 60 + state.minute) }) {
-                Text(s.ok, color = c.purple, fontWeight = FontWeight.SemiBold)
+                Text(s.ok, color = c.primary, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel, color = c.textSecondary) } },
@@ -566,9 +650,9 @@ fun DnTimePickerDialog(initialMinutes: Int, is24: Boolean, onDismiss: () -> Unit
 
 @Composable
 fun priorityColor(p: Priority): Color = when (p) {
-    Priority.LOW -> Dn.c.green
-    Priority.MEDIUM -> Dn.c.amber
-    Priority.HIGH -> Dn.c.red
+    Priority.LOW -> Dn.c.success
+    Priority.MEDIUM -> Dn.c.warning
+    Priority.HIGH -> Dn.c.error
 }
 
 @Composable

@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 120 120">
   <defs>
     <linearGradient id="d" x1="36" y1="33" x2="72" y2="75" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B35FF"/>
-      <stop offset="1" stop-color="#387BFF"/>
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#00C8FF"/>
     </linearGradient>
     <linearGradient id="of" x1="85" y1="54" x2="23" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#387BFF"/>
-      <stop offset="1" stop-color="#8B35FF"/>
+      <stop offset="0" stop-color="#00C8FF"/>
+      <stop offset="1" stop-color="#2563EB"/>
     </linearGradient>
   </defs>
-  <rect width="120" height="120" fill="#080713"/>
+  <rect width="120" height="120" fill="#080B10"/>
   <g transform="translate(6,-4)">
     <g transform="rotate(-28 54 54)">
-      <path d="M23,54 A31,11 0 0,1 85,54" fill="none" stroke="#387BFF" stroke-opacity="0.4" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M23,54 A31,11 0 0,1 85,54" fill="none" stroke="#00C8FF" stroke-opacity="0.4" stroke-width="2.4" stroke-linecap="round"/>
     </g>
     <path fill-rule="evenodd" fill="url(#d)" d="M36,33 L51,33 A21,21 0 0,1 51,75 L36,75 Z M43,40 L50,40 A14,14 0 0,1 50,68 L43,68 Z"/>
     <g transform="rotate(-28 54 54)">
       <path d="M85,54 A31,11 0 0,1 23,54" fill="none" stroke="url(#of)" stroke-width="2.6" stroke-linecap="round"/>
     </g>
-    <path fill="#00E5A0" d="M76,27 Q76.7,31.3 81,32 Q76.7,32.7 76,37 Q75.3,32.7 71,32 Q75.3,31.3 76,27 Z"/>
+    <path fill="#00C8FF" d="M76,27 Q76.7,31.3 81,32 Q76.7,32.7 76,37 Q75.3,32.7 71,32 Q75.3,31.3 76,27 Z"/>
   </g>
   <text x="60" y="104" text-anchor="middle" font-family="Montserrat, Poppins, 'DejaVu Sans', Arial, sans-serif" font-weight="800" font-size="14" letter-spacing="4" fill="#FFFFFF">DINOVA</text>
 </svg>

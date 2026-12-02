@@ -80,6 +80,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -94,6 +95,7 @@ import uz.dinova.app.core.COMMON_ZONES
 import uz.dinova.app.core.LocalStrings
 import uz.dinova.app.core.Strings
 import uz.dinova.app.data.AppSettings
+import uz.dinova.app.data.ClockMode
 import uz.dinova.app.data.SoundMode
 import uz.dinova.app.data.ThemeMode
 import uz.dinova.app.notify.WorkScheduler
@@ -212,9 +214,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionGeneral) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingRow(Icons.Rounded.Person, s.yourName, st.userName.ifBlank { s.notSet }, c.purple) { dialog = "name" }
-                    SettingRow(Icons.Rounded.Language, s.language, s.languageName(st.language), c.blue) { dialog = "language" }
-                    SettingRow(Icons.Rounded.DarkMode, s.theme, s.themeName(st.theme), c.purple) { dialog = "theme" }
+                    SettingRow(Icons.Rounded.Person, s.yourName, st.userName.ifBlank { s.notSet }, c.primary) { dialog = "name" }
+                    SettingRow(Icons.Rounded.Language, s.language, s.languageName(st.language), c.accent) { dialog = "language" }
+                    SettingRow(Icons.Rounded.DarkMode, s.theme, s.themeName(st.theme), c.primary) { dialog = "theme" }
+                    SettingRow(Icons.Rounded.Schedule, s.clockStyle, s.clockModeName(st.clockMode), c.accent) { dialog = "clock" }
                 }
             }
 
@@ -222,37 +225,37 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionNotifications) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingSwitch(Icons.Rounded.Notifications, s.notifications, s.notificationsHint, c.purple, st.notificationsEnabled) { on ->
+                    SettingSwitch(Icons.Rounded.Notifications, s.notifications, s.notificationsHint, c.primary, st.notificationsEnabled) { on ->
                         vm.update { it.copy(notificationsEnabled = on) }
                     }
                     if (!canPost) {
-                        SettingRow(Icons.Rounded.Warning, s.permissionNotifications, s.tapToGrant, c.red) {
+                        SettingRow(Icons.Rounded.Warning, s.permissionNotifications, s.tapToGrant, c.error) {
                             if (Build.VERSION.SDK_INT >= 33 &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                             ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                             else openAppNotificationSettings()
                         }
                     } else {
-                        SettingRow(Icons.Rounded.CheckCircle, s.permissionNotifications, s.granted, c.green) { openAppNotificationSettings() }
+                        SettingRow(Icons.Rounded.CheckCircle, s.permissionNotifications, s.granted, c.success) { openAppNotificationSettings() }
                     }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        SettingRow(Icons.Rounded.Alarm, s.exactAlarms, if (canExact) s.granted else s.exactAlarmWarning, if (canExact) c.green else c.red) {
+                        SettingRow(Icons.Rounded.Alarm, s.exactAlarms, if (canExact) s.granted else s.exactAlarmWarning, if (canExact) c.success else c.error) {
                             runCatching {
                                 context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)))
                             }
                         }
                     }
                     if (Build.VERSION.SDK_INT >= 34) {
-                        SettingRow(Icons.Rounded.PhoneAndroid, s.fullScreenAlarms, if (canFull) s.granted else s.fullScreenWarning, if (canFull) c.green else c.amber) {
+                        SettingRow(Icons.Rounded.PhoneAndroid, s.fullScreenAlarms, if (canFull) s.granted else s.fullScreenWarning, if (canFull) c.success else c.warning) {
                             runCatching {
                                 context.startActivity(Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + context.packageName)))
                             }
                         }
                     }
-                    SettingRow(Icons.Rounded.BatteryAlert, s.batteryOptimization, s.batteryOptimizationHint, c.amber) {
+                    SettingRow(Icons.Rounded.BatteryAlert, s.batteryOptimization, s.batteryOptimizationHint, c.warning) {
                         runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                     }
-                    SettingRow(Icons.Rounded.NotificationsActive, s.testNotification, s.testNotificationHint, c.blue) { vm.testNotification() }
+                    SettingRow(Icons.Rounded.NotificationsActive, s.testNotification, s.testNotificationHint, c.accent) { vm.testNotification() }
                 }
             }
 
@@ -267,7 +270,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                     }
                     if (st.soundMode == SoundMode.SOUND) {
                         Spacer(Modifier.height(6.dp))
-                        SettingRow(Icons.Rounded.LibraryMusic, s.notificationTone, st.toneName.ifBlank { s.defaultTone }, c.purple) {
+                        SettingRow(Icons.Rounded.LibraryMusic, s.notificationTone, st.toneName.ifBlank { s.defaultTone }, c.primary) {
                             val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                                 putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
                                 putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, s.notificationTone)
@@ -285,11 +288,11 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionDateTime) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingSwitch(Icons.Rounded.Schedule, s.format24h, if (st.use24h) "14:30" else "2:30 PM", c.blue, st.use24h) { on ->
+                    SettingSwitch(Icons.Rounded.Schedule, s.format24h, if (st.use24h) "14:30" else "2:30 PM", c.accent, st.use24h) { on ->
                         vm.update { it.copy(use24h = on) }
                     }
-                    SettingRow(Icons.Rounded.Public, s.timezone, st.timezone, c.green) { dialog = "zone" }
-                    SettingRow(Icons.Rounded.CalendarToday, s.weekStart, if (st.weekStartsMonday) s.monday else s.sunday, c.purple) {
+                    SettingRow(Icons.Rounded.Public, s.timezone, st.timezone, c.success) { dialog = "zone" }
+                    SettingRow(Icons.Rounded.CalendarToday, s.weekStart, if (st.weekStartsMonday) s.monday else s.sunday, c.primary) {
                         vm.update { it.copy(weekStartsMonday = !it.weekStartsMonday) }
                     }
                 }
@@ -299,12 +302,12 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionLocation) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingSwitch(Icons.Rounded.LocationOn, s.useLocation, st.cityName, c.blue, st.useLocation) { on ->
+                    SettingSwitch(Icons.Rounded.LocationOn, s.useLocation, st.cityName, c.accent, st.useLocation) { on ->
                         if (!on) vm.setLocation(context, false, s.currentLocation)
                         else if (LocationHelper.hasPermission(context)) vm.setLocation(context, true, s.currentLocation)
                         else locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                     }
-                    SettingRow(Icons.Rounded.Public, s.changeCity, st.cityName, c.purple) { onOpen("weather") }
+                    SettingRow(Icons.Rounded.Public, s.changeCity, st.cityName, c.primary) { onOpen("weather") }
                 }
             }
 
@@ -312,10 +315,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionData) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingRow(Icons.Rounded.CloudUpload, s.backup, s.backupHint, c.green) {
+                    SettingRow(Icons.Rounded.CloudUpload, s.backup, s.backupHint, c.success) {
                         exportLauncher.launch("dinova-backup-${java.time.LocalDate.now()}.json")
                     }
-                    SettingRow(Icons.Rounded.CloudDownload, s.restore, s.restoreHint, c.amber) {
+                    SettingRow(Icons.Rounded.CloudDownload, s.restore, s.restoreHint, c.warning) {
                         importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }
                 }
@@ -325,8 +328,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             item { SectionHeader(s.sectionAbout) }
             item {
                 GlassCard(padding = 6.dp) {
-                    SettingRow(Icons.Rounded.Info, s.aboutDinova, "v${BuildConfig.VERSION_NAME}", c.purple) { onOpen("about") }
-                    SettingRow(Icons.Rounded.PrivacyTip, s.privacyPolicy, s.privacyShort, c.blue) { onOpen("privacy") }
+                    SettingRow(Icons.Rounded.Info, s.aboutDinova, "v${BuildConfig.VERSION_NAME}", c.primary) { onOpen("about") }
+                    SettingRow(Icons.Rounded.PrivacyTip, s.privacyPolicy, s.privacyShort, c.accent) { onOpen("privacy") }
                 }
             }
         }
@@ -340,7 +343,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 containerColor = c.card,
                 title = { Text(s.yourName) },
                 text = { DnTextField(name, { name = it.take(30) }, s.yourName, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)) },
-                confirmButton = { TextButton(onClick = { vm.update { it.copy(userName = name.trim()) }; dialog = null }) { Text(s.save, color = c.purple) } },
+                confirmButton = { TextButton(onClick = { vm.update { it.copy(userName = name.trim()) }; dialog = null }) { Text(s.save, color = c.primary) } },
                 dismissButton = { TextButton(onClick = { dialog = null }) { Text(s.cancel, color = c.textSecondary) } },
             )
         }
@@ -359,6 +362,14 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             label = { s.themeName(it) },
             onDismiss = { dialog = null },
             onPick = { m -> vm.update { it.copy(theme = m) } }
+        )
+        "clock" -> ChoiceDialog(
+            title = s.clockStyle,
+            options = ClockMode.values().toList(),
+            selected = st.clockMode,
+            label = { s.clockModeName(it) },
+            onDismiss = { dialog = null },
+            onPick = { m -> vm.update { it.copy(clockMode = m) } }
         )
         "zone" -> {
             val device = ZoneId.systemDefault().id
@@ -413,7 +424,7 @@ private fun <T> ChoiceDialog(
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = o == selected, onClick = { onPick(o); onDismiss() }, colors = RadioButtonDefaults.colors(selectedColor = c.purple))
+                        RadioButton(selected = o == selected, onClick = { onPick(o); onDismiss() }, colors = RadioButtonDefaults.colors(selectedColor = c.primary))
                         Text(label(o), color = c.text, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -485,7 +496,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         DinovaLogo(size = 120.dp)
                         Spacer(Modifier.height(8.dp))
-                        Text("DINOVA", style = MaterialTheme.typography.headlineLarge.copy(brush = c.gradient), fontWeight = FontWeight.Black)
+                        Text("DINOVA", style = MaterialTheme.typography.headlineLarge.copy(letterSpacing = 8.sp), fontWeight = FontWeight.Bold, color = c.text)
                         Text("Smart Life Assistant", style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
                         Spacer(Modifier.height(8.dp))
                         Text(s.slogan, style = MaterialTheme.typography.bodyLarge, color = c.text, textAlign = TextAlign.Center)
@@ -502,7 +513,7 @@ fun AboutScreen(onBack: () -> Unit) {
             item { SectionHeader(s.features) }
             items(s.featureList) { f ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(c.gradient))
+                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(c.accent))
                     Spacer(Modifier.width(10.dp))
                     Text(f, style = MaterialTheme.typography.bodyMedium, color = c.text)
                 }
@@ -534,7 +545,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
             items(s.privacySections) { (title, body) ->
                 GlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Security, contentDescription = null, tint = c.purple, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Security, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(title, style = MaterialTheme.typography.titleSmall, color = c.text)
                     }
