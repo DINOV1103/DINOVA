@@ -141,11 +141,24 @@ class HomeViewModel(c: AppContainer) : TaskHostViewModel(c) {
     }.stateIn(this, null)
 
     val weather: StateFlow<WeatherData?> = c.weatherRepository.data
+    val weatherLoading = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     val unread: StateFlow<Int> = c.db.notifications().observeUnreadCount().stateIn(this, 0)
 
     val usd: StateFlow<CurrencyRateEntity?> =
         c.currencyRepository.observeLatest().map { l -> l.firstOrNull { it.code == "USD" } }.stateIn(this, null)
+
+    /** Tarmoq beqaror bo'lsa 3 marta urinadi (3 s, 10 s oraliq bilan). */
+    fun refreshWeather() = viewModelScope.launch {
+        if (weatherLoading.value) return@launch
+        weatherLoading.value = true
+        val st = c.settings.current()
+        for (attempt in 0 until 3) {
+            if (c.weatherRepository.refresh(st.cityName, st.cityLat, st.cityLon).isSuccess) break
+            kotlinx.coroutines.delay(if (attempt == 0) 3_000L else 10_000L)
+        }
+        weatherLoading.value = false
+    }
 
     fun cycleClockMode() = viewModelScope.launch {
         c.settings.update {
@@ -160,7 +173,7 @@ class HomeViewModel(c: AppContainer) : TaskHostViewModel(c) {
             val w = c.weatherRepository.data.value
             val stale = w == null || System.currentTimeMillis() - w.fetchedAt > 30 * 60_000L ||
                 w.city != st.cityName || w.lat != st.cityLat
-            if (stale) c.weatherRepository.refresh(st.cityName, st.cityLat, st.cityLon)
+            if (stale) refreshWeather()
         }
         viewModelScope.launch { c.currencyRepository.refresh() }
     }
@@ -196,6 +209,7 @@ fun HomeScreen(
     val overdue by vm.overdue.collectAsStateWithLifecycle()
     val usd by vm.usd.collectAsStateWithLifecycle()
     val nextTask by vm.nextTask.collectAsStateWithLifecycle()
+    val weatherLoading by vm.weatherLoading.collectAsStateWithLifecycle()
 
     // Soniyalik vaqt: faqat soat va hisoblagich o'qiydi — butun ekran har soniyada qayta chizilmaydi
     val nowState = rememberClockTime(settings.zone)
@@ -232,7 +246,7 @@ fun HomeScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ---- Minimal sarlavha ----
@@ -243,6 +257,19 @@ fun HomeScreen(
                 ) {
                     DinovaWordmark(logoSize = 30.dp)
                     Spacer(Modifier.weight(1f))
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c.primary)
+                            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)))
+                            .clickable(onClickLabel = s.newTask) { editorFor = null; editorOpen = true }
+                            .semantics { contentDescription = s.newTask },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(4.dp))
                     IconButton(onClick = onOpenNotifications) {
                         BadgedBox(badge = {
                             if (unread > 0) Badge(containerColor = c.accent, contentColor = Color(0xFF00131A)) {
@@ -331,7 +358,10 @@ fun HomeScreen(
             // ---- Bento: ob-havo + valyuta ----
             item {
                 Row(Modifier.fillMaxWidth().height(132.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WeatherTile(weather, Modifier.weight(1.25f).fillMaxHeight(), onOpenWeather)
+                    WeatherTile(
+                        weather, weatherLoading, Modifier.weight(1.25f).fillMaxHeight(),
+                        onClick = { if (weather == null) vm.refreshWeather() else onOpenWeather() }
+                    )
                     CurrencyTile(usd, Modifier.weight(1f).fillMaxHeight(), onOpenCurrency)
                 }
             }
@@ -415,16 +445,6 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-
-        FloatingActionButton(
-            onClick = { editorFor = null; editorOpen = true },
-            containerColor = c.primary,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 22.dp)
-        ) {
-            Icon(Icons.Rounded.Add, contentDescription = s.newTask)
         }
     }
 
@@ -556,14 +576,15 @@ private fun Countdown(task: TaskEntity, nowState: State<ZonedDateTime>) {
 }
 
 @Composable
-private fun WeatherTile(w: WeatherData?, modifier: Modifier, onClick: () -> Unit) {
+private fun WeatherTile(w: WeatherData?, loading: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = Dn.c
     val s = LocalStrings.current
     GlassCard(modifier, onClick = onClick, padding = 14.dp) {
         Text(s.weather.uppercase(), style = HudLabel, color = c.textSecondary, maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (w == null) {
-            Text(s.loading, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            Text("—", style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Light, color = c.textMuted))
+            Text(if (loading) s.loading else s.retry, style = MaterialTheme.typography.bodySmall, color = if (loading) c.textSecondary else c.accent)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

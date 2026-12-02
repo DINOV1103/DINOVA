@@ -334,7 +334,11 @@ fun PomodoroScreen(onBack: () -> Unit) {
         ) {
             item {
                 GlassCard(glow = true, padding = 24.dp) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         PomoPhase.values().forEach { p ->
                             PillChip(s.phaseName(p), state.phase == p, {}, accent = phaseColor)
                         }

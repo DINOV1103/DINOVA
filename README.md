@@ -1,4 +1,4 @@
-# DINOVA — Smart Life Assistant
+# DINOVA 2.0 — Smart Life Assistant
 
 **Bitta ilova. Hammasi nazoratda.** · *One App. Everything in Control.*
 
@@ -17,7 +17,7 @@ APK doimiy kalit (`debug.keystore`) bilan imzolanadi, shuning uchun yangi versiy
 
 | Bo'lim | Nimalar bor |
 |---|---|
-| **Bosh sahifa** | Ismli salomlashish, jonli soat, aqlli xulosa, progress halqasi, ob-havo va USD vidjeti, tezkor vazifa, bugungi vazifalar, yaqin eslatmalar, bildirishnomalar markazi |
+| **Bosh sahifa** | Boshqaruv markazi: DinovaClock (HUD / varaqlanuvchi / minimal), bento to'r — unumdorlik halqasi, keyingi vazifa va ortga sanoq, ob-havo, USD; tezkor vazifa, bugungi reja vaqt chizig'i, yaqin eslatmalar, bildirishnomalar markazi |
 | **Vazifalar** | Yaratish/tahrirlash/o'chirish, sana va aniq vaqt, tavsif, muhimlik (past/o'rta/yuqori), eslatma (vaqtida / 5–60 daq oldin), takrorlash (har kuni/hafta/oy/maxsus kunlar), bajarildi, kechiktirish, boshqa sanaga ko'chirish |
 | **Eslatmalar** | AlarmManager (aniq vaqt, Doze'da ham), 4 tezkor tugma: *Bajarildi / +10 daq / +30 daq / Boshqa vaqt*, ovoz rejimi (ovoz/tebranish/ovozsiz + o'z ringtone), qayta yuklanganda tiklash |
 | **Kalendar** | Oylik to'r, nuqta-indikatorlar (muhimlik rangida), bugungi kun, swipe/strelka bilan oy almashtirish, kunlik reja, tezkor qo'shish |
@@ -80,4 +80,4 @@ Samsung/Xiaomi kabi qurilmalarda eslatmalar kechikmasligi uchun: **Sozlamalar �
 
 Ilova soxta yoki taxminiy moliyaviy ma'lumot ko'rsatmaydi: grafik nuqtalari faqat CBU javobidagi haqiqiy sanalar bilan saqlanadi.
 
-Brend qo'llanmasi: [BRENDING.md](BRENDING.md)
+Brend qo'llanmasi: [BRENDING.md](BRENDING.md) · O'zgarishlar: [CHANGELOG.md](CHANGELOG.md)

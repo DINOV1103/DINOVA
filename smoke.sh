@@ -16,8 +16,11 @@ tap() {
   echo "NOT FOUND: $1"; cp /tmp/ui.xml "$OUT/notfound_$(date +%s%N).xml" 2>/dev/null; return 1
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
-swipe_up() { adb shell input swipe 540 1700 540 700 300; sleep 1; }
-swipe_down() { adb shell input swipe 540 700 540 1900 300; sleep 1; }
+swipe_up() { adb shell input swipe 540 1700 540 700 300; sleep 2; }
+swipe_down() { adb shell input swipe 540 700 540 1900 300; sleep 2; }
+# Element topilmasa pastga aylantirib qayta qidiradi
+tap_scroll() { for i in 1 2 3; do tap "$1" && return 0; swipe_up; done; return 1; }
+top() { swipe_down; swipe_down; swipe_down; }
 ensure_app() { adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 2; }
 
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
@@ -33,9 +36,10 @@ tap "Boshlash"
 shot 02_home_hud 6
 
 for t in "Hisobot%stayyorlash" "Sport%szal" "Kitob%soqish"; do
-  tap "Tezkor vazifa" && sleep 1 && adb shell input text "$t" && back
+  tap_scroll "Tezkor vazifa" && sleep 1 && adb shell input text "$t" && back
   tap "Qoʻshish"; sleep 1
 done
+top
 
 # Muharrir: eslatmali, yuqori muhimlikdagi vazifa (vaqt = keyingi to'liq soat)
 REM_H=$(( ($(adb shell date +%H | tr -d '\r' | sed 's/^0//') + 1) % 24 ))
@@ -55,8 +59,8 @@ tap "Soat koʻrinishi"; sleep 1
 
 swipe_up; shot 07_home_bento 1
 swipe_up; shot 08_home_timeline 1
-tap "Bajarildi deb belgilash"; shot 09_timeline_done 2
-swipe_up; shot 10_home_reminders 1
+swipe_up; shot 09_home_reminders 1
+top
 
 tap "Kalendar"; shot 11_calendar 3
 tap "Valyuta"; shot 12_currency 10
@@ -92,6 +96,11 @@ shot 20_real_reminder 3
 tap "Boshqa vaqt" && shot 21_reschedule 4
 back
 adb shell cmd statusbar collapse
+ensure_app
+# Vaqt chizig'ida bajarildi deb belgilash
+tap "Bosh sahifa" || true
+swipe_up; swipe_up
+tap "Bajarildi deb belgilash"; shot 10_timeline_done 2
 
 # Budilnik ekrani
 adb shell am start -n $PKG/.notify.AlarmActivity --el alarm_id 1 >/dev/null
@@ -101,14 +110,14 @@ tap "Oʻchirish" || back
 # Rus tili + kunduzgi mavzu
 ensure_app
 tap "Bosh sahifa" || true
-swipe_down; swipe_down
-tap "Sozlamalar"; sleep 1
+top
+tap "Sozlamalar"; sleep 2
 tap "Til"; sleep 1
 tap "Русский"; sleep 4
 tap "Тема"; sleep 1
 tap "Светлая"; sleep 2
 back
-tap "Главная"; swipe_down; shot 23_home_ru_light 3
+tap "Главная"; top; shot 23_home_ru_light 3
 swipe_up; shot 24_home_ru_light_bento 1
 
 adb logcat -d > "$OUT/logcat.txt"

@@ -16,9 +16,9 @@ Ovoz ohangi: qisqa, aniq, do'stona, maqtanchoqliksiz. Ilova "aqlli yordamchi" si
 
 **Belgi** uch qismdan iborat:
 
-1. **Geometrik "D"** — to'g'ri ustun + aniq yarim doira, ichida bir xil qalinlikdagi bo'shliq. Binafsha → elektr ko'k gradient (chap-yuqoridan o'ng-pastga).
+1. **Geometrik "D"** — to'g'ri ustun + aniq yarim doira, ichida bir xil qalinlikdagi bo'shliq. Kobalt → elektr havorang gradient (chap-yuqoridan o'ng-pastga).
 2. **Orbital halqa** — D atrofida −28° qiyalikdagi ellips. Orqa yarmi D ortidan (40% shaffoflik), old yarmi D ustidan o'tadi — hajm hissi.
-3. **Yulduz** — o'ng yuqorida 4 nurli kichik yulduz, yashil neon nur bilan. "Yangi g'oya, uchqun" ramzi.
+3. **Yulduz** — o'ng yuqorida 4 nurli kichik yulduz, havorang nur bilan. "Yangi g'oya, uchqun" ramzi.
 
 | Fayl | Qo'llanilishi |
 |---|---|
@@ -35,23 +35,27 @@ Ovoz ohangi: qisqa, aniq, do'stona, maqtanchoqliksiz. Ilova "aqlli yordamchi" si
 
 **Qilmang:** ranglarni almashtirmang, orbitani olib tashlamang, logotipni cho'zmang/aylantirmang, och fon ustiga to'q-binafsha D'ni qo'ymang (o'rniga monoxrom versiya), soya va boshqa effektlar qo'shmang.
 
-## 4. Ranglar
+## 4. Ranglar (2.0 — Obsidian / Titanium)
 
 | Nom | HEX | Qo'llanilishi |
 |---|---|---|
-| Background | `#080713` | Asosiy fon, splash, ikonka foni |
-| Secondary | `#100D20` | Gradient fon, bottom bar, sheetlar |
-| Cards | `#171329` | Karta va dialoglar (glass, 82% shaffoflik) |
-| Neon Purple | `#8B35FF` | Asosiy aksent, tugmalar, tanlangan holat |
-| Electric Blue | `#387BFF` | Ikkinchi aksent, gradient oxiri, ma'lumot |
-| Neon Green | `#00E5A0` | Muvaffaqiyat, o'sish, yulduz nuri |
-| White | `#FFFFFF` | Asosiy matn |
-| Secondary Text | `#A8A2BB` | Ikkinchi darajali matn |
+| Primary background | `#080B10` | Asosiy fon, splash, ikonka foni |
+| Secondary background | `#0D131C` | Fon gradienti, varaqlar |
+| Card | `#121923` | Oddiy kartalar |
+| Elevated | `#1B2533` | Ko'tarilgan sirtlar: asosiy kartalar, tanlangan menyu, chiplar |
+| Cobalt | `#2563EB` | Asosiy amal (tugmalar, FAB, tanlangan kun), logotip D boshlanishi |
+| Electric cyan | `#00C8FF` | HUD yorug'ligi: soniya yoyi, indikatorlar, havolalar, yulduz nuri |
+| Primary text | `#E8EDF5` | Asosiy matn |
+| Secondary text | `#94A3B8` | Ikkinchi darajali matn, HUD yorliqlari |
+| Success | `#10B981` | Bajarildi, o'sish |
+| Warning | `#F59E0B` | O'rta muhimlik, ogohlantirish |
+| Error | `#EF4444` | Yuqori muhimlik, xato, pasayish |
 
-Qo'shimcha holat ranglari: xato/yuqori muhimlik `#FF4D6D`, ogohlantirish/o'rta `#FFB547`.
-**Asosiy gradient:** `#8B35FF → #387BFF` (135°). Neon soyalar faqat asosiy kartalar va tugmalarda, 35–50% shaffoflikda.
+**Qoida:** binafsha, pushti va ko'p rangli gradientlar ishlatilmaydi. Gradient (`#2563EB → #00C8FF`) faqat kichik
+urg'ularda — progress chiziqlari, logotip. Yorug'lik effekti yaxlit rang + nozik havorang chiziq bilan beriladi.
 
-Kunduzgi mavzu: fon `#F4F2FB`, karta `#FFFFFF`, matn `#14112A`, aksentlar biroz to'qroq (`#7A2BF0`, `#2F6BEF`, `#00A877`) — kontrast WCAG AA.
+Kunduzgi mavzu: fon `#F3F6FA`, karta `#FFFFFF`, ko'tarilgan `#EEF2F7`, matn `#0B1220` / `#475569`,
+kobalt `#2563EB`, havorang `#0891B2` (kontrast uchun to'qroq).
 
 ## 5. Tipografiya
 
@@ -80,4 +84,10 @@ Material Symbols **Rounded** to'plami. Faol holat: oq ikonka gradient "pill" ich
 
 ## 8. Splash ekran
 
-Fon `#080713`, markazda adaptive ikonka foreground'i (D + orbita + yulduz). Android 12+ SplashScreen API, eski versiyalarda compat kutubxona orqali bir xil ko'rinish.
+Fon `#080B10`, markazda adaptive ikonka foreground'i (D + orbita + yulduz). Android 12+ SplashScreen API, eski versiyalarda compat kutubxona orqali bir xil ko'rinish.
+
+## 9. DinovaClock
+
+Brendning imzo elementi. HUD rejimida: tashqi xira halqa, 60 ta belgi (o'tgan soniyalar havorang), havorang soniya yoyi
+dumi xiralashib boradi, ichki kobalt daqiqa halqasi, markazda ingichka (Light) katta raqamlar.
+Boshqa rejimlar — varaqlanuvchi va minimal. Soat hech qachon ko'p rangli bo'lmaydi: faqat matn rangi + kobalt + havorang.
