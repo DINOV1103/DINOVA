@@ -2,6 +2,7 @@ package uz.dinova.app
 
 import android.app.AlarmManager
 import android.content.Context
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -16,11 +17,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import uz.dinova.app.core.UzStrings
 import uz.dinova.app.data.AlarmEntity
@@ -28,6 +31,7 @@ import uz.dinova.app.data.AlarmRepository
 import uz.dinova.app.data.DinovaDatabase
 import uz.dinova.app.data.SettingsRepository
 import uz.dinova.app.notify.ReminderScheduler
+import java.util.concurrent.TimeUnit
 
 /** Budilnikni rejalash (haqiqiy AlarmManager.setAlarmClock). */
 @RunWith(AndroidJUnit4::class)
@@ -52,7 +56,13 @@ class AlarmSchedulingTest {
     }
 }
 
-/** Asosiy navigatsiya: 5 ta pastki bo'lim, profil va orqaga qaytish (o'zbekcha interfeys). */
+/**
+ * Asosiy navigatsiya: 5 ta pastki bo'lim, profil va orqaga qaytish (o'zbekcha interfeys).
+ *
+ * Bosh sahifada soniyalik soat va animatsiyalar doimiy ishlaydi, shuning uchun test soati qo'lda
+ * suriladi (autoAdvance = false). Tashqi Timeout qoidasi osilib qolishni xatoga aylantiradi va
+ * qotgan oqimning stek izini chiqaradi.
+ */
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
     private val s = UzStrings
@@ -68,34 +78,51 @@ class NavigationTest {
 
     private val compose = createAndroidComposeRule<MainActivity>()
 
-    @get:Rule val rules: TestRule = RuleChain.outerRule(prepare).around(compose)
+    private val timeout: TestRule = Timeout.builder()
+        .withTimeout(150, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
-    private fun tab(label: String) {
-        compose.onAllNodes(hasContentDescription(label)).onFirst().performClick()
-        compose.waitForIdle()
+    @get:Rule val rules: TestRule = RuleChain.outerRule(timeout).around(prepare).around(compose)
+
+    @Before fun manualClock() {
+        compose.mainClock.autoAdvance = false
     }
 
-    private fun waitFor(matcher: androidx.compose.ui.test.SemanticsMatcher) {
-        compose.waitUntil(10_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodes(matcher).onFirst().assertIsDisplayed()
+    private fun waitFor(matcher: SemanticsMatcher) {
+        val deadline = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < deadline) {
+            compose.mainClock.advanceTimeBy(250)
+            if (compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onAllNodes(matcher).onFirst().assertIsDisplayed()
+                return
+            }
+            Thread.sleep(250)
+        }
+        throw AssertionError("Topilmadi: ${matcher.description}")
+    }
+
+    private fun click(matcher: SemanticsMatcher) {
+        waitFor(matcher)
+        compose.onAllNodes(matcher).onFirst().performClick()
+        compose.mainClock.advanceTimeBy(800)
     }
 
     @Test fun bottomTabsProfileAndBack() {
         waitFor(hasContentDescription(s.newTask))
-        tab(s.navCalendar); waitFor(hasText(s.calendarSubtitle))
-        tab(s.navCurrency); waitFor(hasText(s.currencySubtitle))
-        tab(s.navWeather); waitFor(hasContentDescription(s.changeCity))
-        tab(s.navMore); waitFor(hasText(s.moreSubtitle))
-        tab(s.navHome); waitFor(hasContentDescription(s.newTask))
-        compose.onAllNodes(hasContentDescription(s.profile)).onFirst().performClick()
-        waitFor(hasText(s.profileSubtitle))
+        click(hasContentDescription(s.navCalendar)); waitFor(hasText(s.calendarSubtitle))
+        click(hasContentDescription(s.navCurrency)); waitFor(hasText(s.currencySubtitle))
+        click(hasContentDescription(s.navWeather)); waitFor(hasContentDescription(s.changeCity))
+        click(hasContentDescription(s.navMore)); waitFor(hasText(s.moreSubtitle))
+        click(hasContentDescription(s.navHome)); waitFor(hasContentDescription(s.newTask))
+        click(hasContentDescription(s.profile)); waitFor(hasText(s.profileSubtitle))
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeBy(800)
         waitFor(hasContentDescription(s.newTask))
     }
 
     @Test fun newTaskEditorOpensFromHeader() {
-        waitFor(hasContentDescription(s.newTask))
-        compose.onAllNodes(hasContentDescription(s.newTask)).onFirst().performClick()
+        click(hasContentDescription(s.newTask))
         waitFor(hasText(s.taskTitle))
     }
 }
