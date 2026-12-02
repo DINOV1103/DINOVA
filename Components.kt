@@ -128,6 +128,7 @@ fun GlassCard(
     } else SolidColor(c.border)
     Column(
         modifier
+            .fillMaxWidth()
             .then(
                 if (glow) Modifier.shadow(20.dp, shape, ambientColor = c.purple.copy(alpha = 0.35f), spotColor = c.purple.copy(alpha = 0.5f))
                 else if (!c.isDark) Modifier.shadow(6.dp, shape, ambientColor = c.purple.copy(alpha = 0.10f), spotColor = c.purple.copy(alpha = 0.12f))

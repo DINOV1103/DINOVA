@@ -56,6 +56,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan smoke-results
           git rm -rf . -q
+          git clean -ffdxq
           cp -r /tmp/res/* . 2>/dev/null || true
           git add -A
           git commit -q -m "smoke ${GITHUB_SHA::7}" || true

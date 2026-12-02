@@ -32,27 +32,27 @@
             android:id="@+id/btn_done"
             style="@style/DinovaNotifButton"
             android:layout_width="0dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1.25" />
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1.2" />
 
         <TextView
             android:id="@+id/btn_snooze10"
             style="@style/DinovaNotifButton"
             android:layout_width="0dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1" />
+            android:layout_marginEnd="5dp"
+            android:layout_weight="0.9" />
 
         <TextView
             android:id="@+id/btn_snooze30"
             style="@style/DinovaNotifButton"
             android:layout_width="0dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1" />
+            android:layout_marginEnd="5dp"
+            android:layout_weight="0.9" />
 
         <TextView
             android:id="@+id/btn_pick"
             style="@style/DinovaNotifButton"
             android:layout_width="0dp"
-            android:layout_weight="1.25" />
+            android:layout_weight="1.4" />
     </LinearLayout>
 </LinearLayout>
