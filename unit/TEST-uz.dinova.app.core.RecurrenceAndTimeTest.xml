@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="uz.dinova.app.core.RecurrenceAndTimeTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:56:58" hostname="runnervm5g69j" time="0.062">
+  <properties/>
+  <testcase name="monthlyKeepsLeapDay" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.001"/>
+  <testcase name="weeklyAddsSevenDays" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="annualDateAlreadyPassedMovesToNextYear" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.009"/>
+  <testcase name="atMinutesUsesAppZone" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.014"/>
+  <testcase name="customWithEmptyMaskFallsBackToDaily" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="monthlyClampsToEndOfShorterMonth" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="timeFormatting" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.031"/>
+  <testcase name="customJumpsToNextSelectedWeekday" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.001"/>
+  <testcase name="weekdayMaskHelpers" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="dailyAddsOneDay" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="noneKeepsDate" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <testcase name="annualDateOnFeb29InNonLeapYear" classname="uz.dinova.app.core.RecurrenceAndTimeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

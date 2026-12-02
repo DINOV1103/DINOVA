@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="uz.dinova.app.data.PreferencesAndOfflineTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:56:59" hostname="runnervm5g69j" time="0.496">
+  <properties/>
+  <testcase name="pomodoroStatePersists" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.292"/>
+  <testcase name="corruptedEnumValuesFallBackSafely" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.029"/>
+  <testcase name="currencyRecoversWhenOnline" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.025"/>
+  <testcase name="weatherOfflineServesCacheAndFlagsIt" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.021"/>
+  <testcase name="defaultsAreUzbekTashkentDark" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.01"/>
+  <testcase name="currencyOfflineKeepsCachedRatesAndFlagsFailure" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.009"/>
+  <testcase name="legacyClockModeIsIgnoredAndCleanedUp" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.039"/>
+  <testcase name="freshCurrencyIsNotRefetched" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.006"/>
+  <testcase name="weatherOnlineUpdatesCacheFile" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.008"/>
+  <testcase name="updateRoundTripAndLanguageMirror" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.018"/>
+  <testcase name="historyFailureDoesNotInventPoints" classname="uz.dinova.app.data.PreferencesAndOfflineTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

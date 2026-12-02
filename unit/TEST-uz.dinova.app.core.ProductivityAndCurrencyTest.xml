@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="uz.dinova.app.core.ProductivityAndCurrencyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:56:58" hostname="runnervm5g69j" time="0.098">
+  <properties/>
+  <testcase name="invalidRatesGiveNoResult" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.002"/>
+  <testcase name="percentIsFlooredNeverInflated" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.064"/>
+  <testcase name="amountParsing" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.023"/>
+  <testcase name="usdToUzs" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.001"/>
+  <testcase name="crossRateViaUzs" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <testcase name="nominalIsRespected" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <testcase name="allDoneIsHundred" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <testcase name="noTasksMeansZeroNotFull" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.001"/>
+  <testcase name="changePercentFromCbuDiff" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <testcase name="nothingDoneIsZeroPercent" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <testcase name="uzsToUsd" classname="uz.dinova.app.core.ProductivityAndCurrencyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

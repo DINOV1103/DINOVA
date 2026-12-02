@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="uz.dinova.app.data.ApiParsingTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-02T09:56:59" hostname="runnervm5g69j" time="0.117">
+  <properties/>
+  <testcase name="missingOptionalValuesStayNullNotZero" classname="uz.dinova.app.data.ApiParsingTest" time="0.05"/>
+  <testcase name="invalidDateIsDropped" classname="uz.dinova.app.data.ApiParsingTest" time="0.013"/>
+  <testcase name="cbuRatesAreParsedWithRealDate" classname="uz.dinova.app.data.ApiParsingTest" time="0.033"/>
+  <testcase name="zeroOrInvalidRatesAreDroppedNotShownAsZero" classname="uz.dinova.app.data.ApiParsingTest" time="0.001"/>
+  <testcase name="openMeteoIsMapped" classname="uz.dinova.app.data.ApiParsingTest" time="0.015"/>
+  <testcase name="missingTemperatureIsAnErrorNotFakeData" classname="uz.dinova.app.data.ApiParsingTest" time="0.0"/>
+  <testcase name="missingWeatherCodeIsAnErrorNotClearSky" classname="uz.dinova.app.data.ApiParsingTest" time="0.0"/>
+  <testcase name="cachedWeatherFromV2StillDecodes" classname="uz.dinova.app.data.ApiParsingTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

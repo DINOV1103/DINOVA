@@ -1,0 +1,5 @@
+total 2460
+-rw-r--r-- 1 runner runner 2510542 Dec  2 09:59 app-release-unsigned.apk
+drwxr-xr-x 4 runner runner    4096 Dec  2 09:59 baselineProfiles
+-rw-r--r-- 1 runner runner     730 Dec  2 09:59 output-metadata.json
+2528593 DINOVA.apk
